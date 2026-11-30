@@ -72,13 +72,42 @@ if bd.need_data():
 
 ## 5.3. Kích thước trung bình trước và sau lọc
 
-Kích thước mỗi bài cộng tất cả phiên bản rồi chia cho số bài quan sát, kể cả bài
-có bản ghi rỗng. Trước lọc là byte giải nén inventory ghi nhận; sau lọc là byte
-`.tex`/`.bib` thực giữ lại. Chênh lệch gồm hình ảnh và các loại tệp khác bị loại.
+Trên lượt preserve, mỗi bài được đo khi mọi version đã ghi nhận đều có số liệu
+đầy đủ. Bảng đọc audit của cùng lượt và phân biệt byte corpus M1, cache gốc và
+đầu vào dẫn xuất của M2. Tổng byte giải nén trước lọc gồm hình ảnh và các tệp
+phụ khác. Bản ghi thiếu số đo được đếm riêng.
 
 ```{code-cell} python
 :tags: [remove-input]
-if len(bd.m1_size_summary) and len(bd.m1_member_summary):
+import pandas as pd
+preserve = bd.read_json_data("m1_preserve_summary.json")
+if preserve:
+    means = preserve["mean_bytes_per_paper"]
+    observed = preserve["papers_measured"]
+    if preserve.get("scope"):
+        print(preserve["scope"])
+    print(f'Lượt đo {preserve["run_id"]} · {observed} bài đủ số đo trên '
+          f'{observed + preserve["papers_unmeasured"]} bài ghi nhận')
+    values = [
+        ("Trước lọc", means["before"], observed),
+        ("Tệp gốc .tex và .bib", means["rule"], observed),
+        ("Corpus M1 trong m1_source/", preserve["mean_m1_corpus_bytes_per_paper"],
+         preserve["m1_corpus_papers_measured"]),
+        ("Cache original_assets/", means["preserve"], observed),
+        ("Đầu vào M2 trong source/", means["m2_input"], observed),
+    ]
+    display(pd.DataFrame(values, columns=["Phạm vi", "Trung bình byte/bài", "Số bài có mẫu số"]))
+    scans = preserve["archive_scan_versions"]
+    print(f'{scans["complete"]} version được quét đủ, {scans["excluded"]} bị loại, '
+          f'gồm {scans.get("missing_version_directory", 0)} version thiếu thư mục.')
+    display(pd.DataFrame.from_dict(preserve["archive_skips"], orient="index").rename(columns={
+        "inventory_rows": "Dòng inventory",
+        "unique_paths": "Đường dẫn duy nhất theo version",
+        "affected_versions": "Version bị ảnh hưởng",
+        "successful_affected_versions": "Version extract hoàn tất",
+    }))
+elif len(bd.m1_size_summary) and len(bd.m1_member_summary):
+    print("Snapshot lịch sử trước khi tách corpus preserve.")
     sizes = bd.m1_size_summary.merge(
         bd.m1_member_summary[["member", "observed_publications"]],
         on="member", validate="one_to_one").set_index("member")

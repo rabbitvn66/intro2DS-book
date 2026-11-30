@@ -1,4 +1,5 @@
 """Nạp dữ liệu tóm tắt trong data/ cho mọi trang của sách. KHÔNG gọi mạng, KHÔNG đọc file ngoài data/."""
+import json
 from pathlib import Path
 import pandas as pd
 
@@ -39,3 +40,8 @@ def paper_success(config=None):
     p = p.copy()
     p["success"] = p["metadata_status"].eq("ok") & ~p["arxiv_id"].isin(bad)
     return p
+
+
+def read_json_data(name):
+    path = DATA / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None

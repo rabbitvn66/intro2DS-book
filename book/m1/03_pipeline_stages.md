@@ -100,9 +100,15 @@ Mỗi phiên bản có một `versions/vN/manifest.json`. Khâu Download điền
 
 ---
 
-## 3.3. Extract (Trích xuất chọn lọc .tex/.bib)
+## 3.3. Extract (Trích xuất nguồn)
 
-### Mục tiêu và luồng xử lý
+### Chính sách preserve/convert
+
+Các lượt chạy mới trên nhánh preserve/convert giữ nguyên các tệp văn bản được chọn trong `original_assets/`. Thư mục `m1_source/` chứa corpus M1, gồm bản sao nguyên byte của `.tex` và `.bib`, BibTeX chuyển đổi đầy đủ từ BBL và BBL gốc khi chuyển đổi còn thiếu. Thư mục `source/` chứa các tệp `.tex` và `.bib` dẫn xuất cho M2.
+
+Tệp `source_assets_audit.json` ghi nhận tệp được giữ hoặc lọc, dung lượng và kết quả chuyển đổi. Gói nguồn tải về được giữ để kiểm tra và chạy lại. Các số đo theo từng nhóm tệp nằm ở [mục 5.3](05_results.md).
+
+### Luồng trích xuất của các lượt đo lịch sử
 
 Extract chuyển gói nguồn (archive) đã tải thành tập tệp `.tex` và `.bib` phục vụ Milestone 2 — Parsing. Đầu vào gồm danh sách phiên bản trong `metadata.json`, manifest của từng phiên bản và tệp `source.archive` do Download tạo. Đầu ra là thư mục `versions/v<N>/source/` cùng manifest được bổ sung danh sách tệp, định dạng, dung lượng và trạng thái trích xuất. Extract xử lý tệp cục bộ; việc gửi yêu cầu mạng và thử tải lại thuộc module Download.
 

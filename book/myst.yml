@@ -19,10 +19,9 @@ project:
         - file: m1/05_results.md
         - file: m1/06_evaluation.md
         - file: m1/07_conclusion.md
-    # Milestone 2: thêm khối mới ở đây (xem docs/team_guide.md)
-    # - title: Milestone 2 — Parsing
-    #   children:
-    #     - file: m2/index.md
+    - title: Milestone 2 — Parsing
+      children:
+        - file: m2/index.md
 site:
   template: book-theme
   title: arXiv Project — Nhóm 5

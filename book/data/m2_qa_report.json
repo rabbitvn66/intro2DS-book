@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "scope": "Kiểm tra pilot offline trên 60 bài và 94 phiên bản nguồn lưu cục bộ.",
+  "versions": {
+    "counts": {
+      "publications": 60,
+      "versions": 94,
+      "versions_with_tex": 93,
+      "versions_with_tex_unknown": 0,
+      "by_status": {
+        "ok": 72,
+        "partial": 21,
+        "no_tex": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "tables": {
+    "element_dedup": {
+      "non_root_occurrences": 43475,
+      "unique_non_root_elements": 30454
+    },
+    "bibtex": {
+      "entries_before_dedup": 6633,
+      "entries_after_dedup": 4582
+    }
+  },
+  "benchmark": {
+    "available": false
+  },
+  "validation": {
+    "passed": true,
+    "error_total": 0,
+    "warning_total": 0
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "scope": "Historical M2 state/export snapshot for member 24120058; not current code run, not the 60-paper pilot, not final M3.",
+  "source_book_commit": "30bc2cfe44a3f680df0e73cc8f9c58d9d52af4ba",
+  "source_state_blob_sha": "cc82ebded857555b4a7ef3d14a0be2a8d07a6525",
+  "source_files": [
+    "m2_report.md",
+    "m2_report_data/state_metrics.csv",
+    "m2_report_data/validation_summary.json",
+    "m2_report_data/table_sizes.json"
+  ],
+  "aggregation": "5000 unique state rows, sum integer counters across all states; by_versions restricted to success/partial, grouped on n_versions > 1; zero_bib counts bib_after == 0; validation is copied from the historical validator, not rerun.",
+  "rows": 5000,
+  "unique_ids": 5000,
+  "status": {
+    "success": 4809,
+    "partial": 90,
+    "failed": 101
+  },
+  "sums": {
+    "n_versions": 8125,
+    "versions_parsed": 7366,
+    "versions_no_tex": 510,
+    "versions_bad": 249,
+    "bib_before": 1978709,
+    "bib_after": 1388479,
+    "elements_before": 4208356,
+    "elements_after": 2875825,
+    "rows_bibtex": 1388479
+  },
+  "by_versions": {
+    "multi": {
+      "publications": 2054,
+      "bib_before": 1087377,
+      "bib_after": 506494,
+      "zero_bib": 403
+    },
+    "single": {
+      "publications": 2845,
+      "bib_before": 891332,
+      "bib_after": 881985,
+      "zero_bib": 886
+    }
+  },
+  "no_bib_by_status": {
+    "success": 1282,
+    "failed": 101,
+    "partial": 7
+  },
+  "validation": {
+    "error_total": 0,
+    "warning_total": 94135,
+    "publications": 4524,
+    "versions_with_hierarchy": 7366,
+    "citation_coverage": {
+      "numerator": 182272,
+      "denominator": 229209,
+      "denominator_definition": "distinct (arxiv_id,key) pairs cited in elements.content that have a bibtex row / all distinct (arxiv_id,key) pairs cited in elements.content",
+      "value": 0.7952218281132067
+    },
+    "issues": {
+      "cite_key_missing": 46937,
+      "duplicate_edge": 21177,
+      "multi_parent": 26020,
+      "reference_heading": 1
+    }
+  }
+}

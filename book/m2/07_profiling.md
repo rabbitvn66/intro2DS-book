@@ -116,65 +116,9 @@ if p:
             plt.tight_layout()
             plt.show()
 else:
-    print("Chưa có artifact profiling đầy đủ; bên dưới chỉ là QA pilot, không phải phân phối cấu trúc nguồn.")
+    print("Chưa có artifact source profiling đầy đủ; không suy diễn phân phối cấu trúc nguồn từ số liệu QA.")
 ```
 
-## 7.4. Dữ liệu hiện có và giới hạn
+## 7.4. Vai trò của profiling đối với các bước tiếp theo
 
-```{code-cell} python
-:tags: [remove-input]
-p = locate("m2_qa_report.json")
-if p:
-    qa = json.loads(p.read_text(encoding="utf-8"))
-    print(qa.get("scope", ""))
-    counts = qa["versions"]["counts"]
-    display(pd.DataFrame({"Chỉ số": ["Publication", "Version", "Version có TeX"],
-                          "Số lượng": [counts["publications"], counts["versions"], counts["versions_with_tex"]]}))
-    status = pd.Series(counts["by_status"])
-    status.plot.bar(rot=0, ylabel="Số version", title="Trạng thái xử lý M2")
-    plt.tight_layout()
-    plt.show()
-else:
-    print("Chưa có snapshot QA.")
-```
-
-Pilot hiện có 93/94 version có TeX (98,94%); 72 version ok và 21 partial, một no_tex. Partial không đồng nghĩa với lỗi hoàn toàn: nó cho biết đầu ra cần được xem cùng chẩn đoán. Không thể suy ra phân phối root, BBL hay include từ các số đếm QA này. Snapshot chưa có benchmark Colab CPU và chưa phải khảo sát toàn bộ corpus.
-
-Kết quả profiling giúp ưu tiên xử lý multi-file, BBL và các trường hợp thiếu nguồn; kết quả QA sau parsing giúp kiểm tra liệu những ưu tiên đó có cải thiện dữ liệu đầu ra hay không. Cần chạy cùng một phạm vi và giữ provenance khi so sánh các lần cải tiến.
-
-## 7.5. Phân tích bổ sung từ state M2 lịch sử
-
-Snapshot lịch sử của thành viên 24120058 có 5.000 ID duy nhất. Các số dưới đây đo **trạng thái sau parsing** trong lượt chạy trước, không thay cho scan profiling chi tiết. Nguồn là [state_metrics.csv](https://github.com/rabbitvn66/intro2DS-book/blob/30bc2cfe44a3f680df0e73cc8f9c58d9d52af4ba/m2_report_data/state_metrics.csv) và [báo cáo cũ](https://github.com/rabbitvn66/intro2DS-book/blob/30bc2cfe44a3f680df0e73cc8f9c58d9d52af4ba/m2_report.md). Tất cả dữ liệu tổng hợp được lưu riêng với provenance; không trộn với pilot 60 bài.
-
-```{code-cell} python
-:tags: [remove-input]
-import json
-from pathlib import Path
-import pandas as pd
-import matplotlib.pyplot as plt
-from IPython.display import display
-
-p = locate("m2_24120058_historical.json")
-if p:
-    h = json.loads(p.read_text(encoding="utf-8"))
-    papers = pd.Series(h["status"], name="Số publication")
-    print("Trạng thái publication — snapshot cũ")
-    display(pd.DataFrame({"Số publication": papers, "Tỷ lệ (%)": (100*papers/h["rows"]).round(2)}))
-    s = h["sums"]
-    versions = pd.Series({"Đã parse":s["versions_parsed"], "No TeX":s["versions_no_tex"], "Bad":s["versions_bad"]})
-    display(pd.DataFrame({"Số version": versions, "Tỷ lệ (%)": (100*versions/s["n_versions"]).round(2)}))
-    fig, ax = plt.subplots(figsize=(7,3.5))
-    versions.plot.barh(ax=ax, title="Version outcomes — snapshot lịch sử", xlabel="Số version")
-    plt.tight_layout()
-    plt.show()
-else:
-    print("Chưa có thống kê lịch sử.")
-```
-
-Lượt cũ ghi nhận 4.809 success, 90 partial và 101 failed (lần lượt 96,18%, 1,80%, 2,02% trên 5.000 bài). Trạng thái success của state cấp publication không đồng nghĩa với tất cả version có hierarchy: bản ghi no_tex được giữ hợp lệ. Tổng 8.125 version gồm 7.366 parsed, 510 no_tex và 249 bad. Nếu tính trên toàn bộ version thì parsed đạt 90,66%; nếu chỉ loại no_tex khỏi mẫu số thì 7.366/7.615 ≈ 96,73%. Cả hai mẫu số đều hữu ích nhưng trả lời hai câu hỏi khác nhau. Không so sánh trực tiếp tỷ lệ này với pilot có trạng thái ở cấp version khác.
-
-## 7.6. Kế hoạch so sánh sau cải tiến
-
-Để kiểm chứng hiệu quả sửa parser và phục hồi source, thực hiện scan trên cùng danh sách ID, cố định snapshot đầu vào và lưu commit/hash. Sau đó đối chiếu theo khóa (arxiv_id, version), phân biệt version mới phục hồi, version thiếu từ trước, trạng thái cải thiện và regression. Bảng cần ghi rõ n trước, n sau, mẫu số từng tỷ lệ. Ví dụ khi số version có TeX tăng, tỷ lệ multi_file cũng có thể thay đổi chỉ vì mẫu số thay đổi chứ không phải cấu trúc nguồn thay đổi.
-
-Bộ thống kê cuối cần kết hợp source profiling, QA parser và benchmark Colab CPU. Không suy ra peak RAM từ source_bytes, không suy ra correctness từ số phần tử, và không gán các lỗi validator cũ cho implementation hiện tại khi chưa rerun. Đây là nguyên tắc giúp nhóm chứng minh cải tiến bằng dữ liệu thay vì chỉ mô tả code.
+Profiling mô tả đầu vào và giúp chọn ưu tiên cho gathering, xử lý bibliography và recovery. Khi khảo sát các snapshot khác nhau, cần đối chiếu cùng dải ID và khóa (arxiv_id, version), ghi rõ mẫu số, phiên bản code và provenance. Source profiling không thay thế kiểm thử parser hoặc benchmark. Độ bao phủ, trạng thái parsing, lỗi/cảnh báo và thống kê dedup được trình bày tập trung tại [Chương 08 — Parsing Results & Data Quality](08_results_qa.md); thời gian, RAM và dung lượng được trình bày tại [Chương 09 — Performance Evaluation](09_performance.md). Chương này chỉ sinh bảng và biểu đồ profiling từ artifact m2_profiling.json khi có dữ liệu.

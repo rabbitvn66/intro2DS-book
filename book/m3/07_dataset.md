@@ -135,9 +135,9 @@ flowchart TD
 
 SHA-256 được dùng để phát hiện dữ liệu thay đổi, kể cả field không được model sử dụng. Nếu M2 sửa BibTeX sau khi labeling thì tên citation key có thể còn giống nhưng identity thay đổi, làm nhãn cũ không còn hợp lệ. Vì vậy final export yêu cầu cả bibtex_snapshot_verified và manual_fingerprints_verified, kiểm tra snapshot ba bảng M2 ngay từ pairing và bảo toàn manifest liên kết. Với sharded snapshot, đường dẫn shard tương đối và checksum từng file phải nhất quán. Không vá manifest cũ để bypass kiểm tra.
 
-### 7.3.2. Các trường hợp checker phải phát hiện
+### 7.3.2. Các bất biến của dataset công bố
 
-| Invariant | Phản ví dụ | Hậu quả nếu bỏ qua |
+| Invariant | Trạng thái không hợp lệ | Hậu quả nếu bỏ qua |
 | --- | --- | --- |
 | Đúng 6 thư mục/config và schema | predictions có thêm cột nội bộ, thiếu config hierarchy | Viewer không đọc theo contract |
 | Phạm vi publication | Bảng chứa ID của member khác | Xuất nhầm dữ liệu |
@@ -150,7 +150,7 @@ SHA-256 được dùng để phát hiện dữ liệu thay đổi, kể cả fie
 
 Checker đọc Parquet theo batch, giữ chỉ mục SQLite trên đĩa cho kiểm tra hierarchy qua nhiều shard. Việc xác minh dựa trên splits gốc đã kiểm tra checksum, không dựng splits từ predictions. Nếu split paper mất tất cả BibTeX, checker báo lỗi ngay cả khi predictions cũng đã mất. Kiểm tra membership không yêu cầu ref_arxiv_id nằm trong papers vì papers là tập bài trích dẫn thuộc dải được giao. Kiểm tra ID theo valid_arxiv_id của M1 chỉ là kiểm tra cú pháp, không gọi API xác minh bài tồn tại.
 
-Bản preview có ích để kiểm tra sơ bộ schema trước khi có model, nhưng nới một số yêu cầu coverage. Vì vậy kết quả preview pass không được dùng thay cho kiểm định final. Các test liên quan: [test_export.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/tests/test_export.py), [test_snapshot_pipeline.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/tests/test_snapshot_pipeline.py), [test_provenance.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/tests/test_provenance.py).
+Bản preview có ích để kiểm tra sơ bộ schema trước khi có model, nhưng nới một số yêu cầu coverage. Vì vậy kết quả preview pass không được dùng thay cho kiểm định final. Đây là đặc tả các điều kiện mà bộ kiểm tra áp dụng cho bản xuất, không phải kết quả chạy test. Phần kiểm định chất lượng dữ liệu nguồn xem [M2 — Chương 08: Parsing Results & Data Quality](../m2/08_results_qa.md); kết quả kiểm thử và đánh giá pipeline matching xem [M3 — Chương 06: Experiments & Evaluation](06_evaluation.md).
 
 ## 7.4. Tái lập bản xuất của thành viên
 
@@ -186,7 +186,7 @@ Chưa có link Hugging Face cuối hoặc manifest export thực nghiệm trong 
 
 Nguồn: [pipeline.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/pipeline.py), [contracts.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/contracts.py), [export.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/export.py), [yêu cầu M3](https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/matching/).
 
-## 7.6. Cách đọc dataset sau khi công bố và ghi kết quả
+## 7.6. Cách đọc dataset sau khi công bố
 
 Ví dụ sử dụng sau khi có repo ID thực tế (không chạy mạng trong quá trình build Book):
 
@@ -202,17 +202,4 @@ for row in test_predictions.take(3):
 
 Lệnh trên chỉ dùng để minh họa cách đọc sau khi upload. Các thao tác so sánh ground truth và candidate cần xử lý null đúng cách. Để xác minh bản xuất, lưu manifest cùng run ID bên ngoài repo dataset và công bố một bản tổng hợp đã đối chiếu gồm row count, shard count, kích thước byte và checker status. Không tải dữ liệu Hub trong code cell của Book.
 
-Các con số chính cần báo khi có kết quả final:
-
-| Chỉ số | Cách tính/nguồn | Ý nghĩa |
-| --- | --- | --- |
-| Số publication | papers.num_rows và phạm vi assignments | Độ bao phủ dải |
-| Số reference arXiv | references.num_rows | Kích thước candidate pool |
-| Số element/hierarchy | manifest row_counts | Mức độ cấu trúc hóa |
-| Số BibTeX | bibtex.num_rows | Số query tiềm năng |
-| Số predictions | count theo partition | Độ bao phủ matching |
-| Ground truth non-null | count theo partition | Số nhãn có thể đánh giá |
-| Số shard và dung lượng | Parquet metadata, file sizes | Chi phí lưu trữ/truy cập |
-| Trạng thái checker | check_dataset với splits xác minh | Tính toàn vẹn của bản xuất |
-
-Không dùng số row của M2 lịch sử cho bảng final, đặc biệt khi đã sửa root recovery, bibliography và key mapping. Để tái lập, phải giữ đúng commit, seed 2026 (hoặc seed thực tế được ghi trong manifest), đường dẫn snapshot, phiên bản thư viện, assignments, nhãn đã review, split và artifact model. Các URL Hugging Face chỉ bổ sung khi đã xác minh viewer và repo thực tế.
+Thống kê vật lý của dataset công bố (số dòng, số shard, dung lượng, link Hub và trạng thái checker) là thông tin mô tả bản xuất, được bổ sung từ manifest export đã xác minh khi có. Không lặp lại MRR, ablation, thống kê nhãn hay đánh giá mô hình tại đây; các số liệu đó thuộc [Chương 06 — Experiments & Evaluation](06_evaluation.md). Để tái lập, cần giữ commit, seed, snapshot, phiên bản thư viện, assignments, nhãn đã review, split và manifest tương ứng.

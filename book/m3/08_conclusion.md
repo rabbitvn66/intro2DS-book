@@ -25,73 +25,13 @@ Các quyết định thiết kế liên kết trực tiếp với chất lượn
 - Loại chẩn đoán auto rule khỏi feature model tránh đưa trực tiếp quyết định sinh pseudo-label vào đầu vào huấn luyện.
 - Kiểm tra checksum xuyên suốt và kiểm định sáu bảng giúp phát hiện sự không nhất quán giữa các lượt chạy.
 
-## 8.2. Những gì dữ liệu hiện tại chứng minh
+## 8.2. Tổng hợp ý nghĩa của kết quả
 
-Snapshot QA M2 trong Book ghi nhận pilot offline 60 publication, 94 version, trong đó 93 version có TeX. Số entry bibliography giảm từ 6.633 xuống 4.582 sau dedup. Đây là bằng chứng về khả năng giảm dư thừa trên phạm vi pilot; không phải phép đo precision/recall dedup hoặc chất lượng matching.
+Ba milestone giải quyết ba tầng vấn đề phụ thuộc lẫn nhau: độ bao phủ nguồn, chất lượng biểu diễn có cấu trúc và khả năng đối sánh tham chiếu. Dữ liệu thiếu ở M1 không thể được khôi phục chỉ bằng mô hình ở M3; lỗi extraction hoặc canonical key ở M2 có thể làm sai đầu vào matching; một ranking hợp lệ về schema chưa chứng minh ground truth đúng. Do đó cần đọc kết quả theo toàn bộ chuỗi thay vì chỉ nhìn vào điểm MRR.
 
-```{code-cell} python
-:tags: [remove-input]
-import json
-from pathlib import Path
-import pandas as pd
-from IPython.display import display
+Số liệu thu thập xem [M1 — Chương 05: Kết quả thu thập dữ liệu](../m1/05_results.md). Kết quả parsing, dedup và kiểm thử chất lượng xem [M2 — Chương 08: Parsing Results & Data Quality](../m2/08_results_qa.md), hiệu năng xem [M2 — Chương 09: Performance Evaluation](../m2/09_performance.md). Các kết quả baseline, so sánh model, ablation, mask ID và MRR@5 theo từng nhóm được tập trung tại [M3 — Chương 06: Experiments & Evaluation](06_evaluation.md). Tình trạng dataset công bố xem [Chương 07 — Final Dataset & Reproducibility](07_dataset.md).
 
-paths = [Path("data/m2_qa_report.json"), Path("../data/m2_qa_report.json"), Path("book/data/m2_qa_report.json")]
-p = next((p for p in paths if p.is_file()), None)
-if p:
-    qa = json.loads(p.read_text(encoding="utf-8"))
-    b = qa["tables"]["bibtex"]
-    e = qa["tables"]["element_dedup"]
-    rows = [("BibTeX", b["entries_before_dedup"], b["entries_after_dedup"]),
-            ("Non-root elements", e["non_root_occurrences"], e["unique_non_root_elements"])]
-    df = pd.DataFrame(rows, columns=["Đối tượng", "Trước", "Sau"])
-    df["Giảm (%)"] = ((df["Trước"]-df["Sau"])/df["Trước"].where(df["Trước"]!=0)*100).round(2)
-    print(qa.get("scope", ""))
-    display(df)
-else:
-    print("Chưa có snapshot QA M2.")
-```
-
-Repo code có các thí nghiệm Logistic Regression, LightGBM Ranker và đánh giá MRR@5. Tuy nhiên, [EXPERIMENTS.md](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/docs/EXPERIMENTS.md) phân biệt rõ các ví dụ test tổng hợp với kết quả trên corpus thật. Tại snapshot Book đang viết chưa có metrics.json, experiments.json hoặc kết quả Hugging Face final được xác minh. Vì vậy chưa thể kết luận model nào tốt nhất, MRR test đạt bao nhiêu hoặc mức độ cải thiện khi thêm feature.
-
-### 8.2.1. Đối chiếu với kết quả lịch sử của thành viên
-
-Ngoài pilot, snapshot 5.000 publication của 24120058 trong Book cho thấy pipeline từng xử lý 8.125 version; 7.366 version có trạng thái parsed trong state cũ. Bảng dưới đây được sinh từ tổng hợp có provenance, không phải dữ liệu cuối M3.
-
-```{code-cell} python
-:tags: [remove-input]
-import json
-from pathlib import Path
-import pandas as pd
-from IPython.display import display
-
-p = next((p for p in [Path("data/m2_24120058_historical.json"), Path("../data/m2_24120058_historical.json"), Path("book/data/m2_24120058_historical.json")] if p.is_file()), None)
-if p:
-    h = json.loads(p.read_text(encoding="utf-8"))
-    s = h["sums"]
-    rows = [("BibTeX", s["bib_before"], s["bib_after"]), ("Elements",s["elements_before"],s["elements_after"])]
-    df = pd.DataFrame(rows, columns=["Đối tượng","Trước","Sau"])
-    df["Giảm (%)"] = (100*(1-df["Sau"]/df["Trước"])).round(2)
-    display(df)
-    cov = h["validation"]["citation_coverage"]
-    print(f"Citation coverage: {cov['numerator']:,}/{cov['denominator']:,} ({100*cov['value']:.2f}%) — validator cũ.")
-else:
-    print("Chưa có snapshot lịch sử.")
-```
-
-Các kết quả này phản ánh quy mô xử lý và khả năng giảm dư thừa của lượt cũ. Tuy nhiên validation cũ ghi nhận 94.135 cảnh báo, gồm 46.937 cite_key_missing, 21.177 duplicate_edge, 26.020 multi_parent và một reference_heading. Không thể coi các cảnh báo này là đã được khắc phục trên toàn bộ corpus chỉ vì code hiện tại có regression tests hoặc checker nghiêm ngặt hơn. Đây là lý do phải tách bằng chứng lịch sử, pilot sau cải tiến và kết quả final.
-
-### 8.2.2. Trạng thái bằng chứng và kết luận được phép
-
-| Câu hỏi nghiên cứu | Bằng chứng hiện có | Kết luận hiện tại |
-| --- | --- | --- |
-| Có giảm trùng bibliography không? | Pilot và snapshot M2 cũ có số trước/sau | Có giảm số lượng; cần kiểm tra false merge |
-| Có bảo toàn cây qua version không? | Chính sách occurrence pool, graph validator và test trong code | Có cơ chế bảo vệ; cần QA corpus cuối |
-| Feature nào hiệu quả nhất? | Công thức và công cụ feature_analysis | Chưa đủ số liệu train thực để kết luận |
-| Model nào đạt MRR cao nhất? | Thiết kế CV, baseline, LR và LightGBM | Chưa có metrics của corpus cuối |
-| Dataset cuối hợp lệ? | Schema, export pipeline và checker | Chưa có artifact final/link đã xác minh |
-
-Phân tích này tránh suy luận từ test tổng hợp sang dữ liệu thật. Các phép đo MRR, số lượng nhãn và CI phải đến từ cùng một lượt chạy, sau khi M1/M2 và fingerprint được chốt.
+Phần kết luận chỉ tổng hợp ý nghĩa của các kết quả đã được xác minh ở các chương trên, không tạo một bộ bảng hay biểu đồ thực nghiệm riêng. Hiện chưa có artifact M3 cuối trong Book, nên chưa khẳng định model thắng hoặc MRR cụ thể.
 
 ## 8.3. Hạn chế
 
@@ -103,31 +43,8 @@ Việc benchmark M2 trên Colab CPU và đánh giá M3 trên dữ liệu thực 
 
 ## 8.4. Hướng đánh giá và cải tiến
 
-Ưu tiên hoàn tất nhãn manual trên snapshot cuối, báo số cặp theo publication, owner và mức độ khó. Dùng cùng split để so sánh baseline và các mô hình; trình bày MRR@5 toàn test cùng manual/auto, và easy/hard khi đủ metadata. Thí nghiệm mask ID giúp đánh giá mức phụ thuộc vào định danh trực tiếp, nhưng cần giữ kết quả không mask làm chính.
+Ưu tiên hoàn tất nhãn manual trên snapshot cuối, tăng độ bao phủ candidate, xử lý các ca metadata thiếu hoặc mơ hồ và giữ quy trình split nhất quán. Thảo luận phương pháp và số liệu đánh giá easy/hard, baseline, mask ID tại [Chương 06 — Experiments & Evaluation](06_evaluation.md); không tách thêm một mục thực nghiệm tại chương kết luận.
 
 Sau khi xuất dataset, đối chiếu số dòng, shard, partition, candidate coverage và checker với manifest gốc, rồi kiểm tra viewer trên Hugging Face. Có thể nghiên cứu mở rộng candidate ngoài arXiv hoặc phương pháp semantic matching trong thí nghiệm riêng, với quy định external knowledge và schema phù hợp; không coi đây là phần đã triển khai.
 
-Khi có kết quả thực nghiệm cuối, cập nhật kết luận bằng số liệu từ cùng một run đã xác minh, nêu rõ tập dữ liệu, mẫu số, model được chọn, hạn chế và link dataset. Poster nên ưu tiên những đóng góp có bằng chứng định lượng thay vì chỉ liệt kê các module đã viết.
-
-## 8.5. Phân tích lỗi theo chuỗi nguyên nhân
-
-Một matching error có thể bắt nguồn từ nhiều công đoạn, không chỉ từ model:
-
-| Nhóm lỗi | Biểu hiện | Cách phân tích |
-| --- | --- | --- |
-| Candidate coverage | Reference đúng không có trong R_p | Đối chiếu metadata M1 và candidate catalog; ranking không thể khôi phục candidate không tồn tại |
-| Bibliography extraction | Title sai/thiếu, tác giả thiếu, key không resolve | Đối chiếu TeX/BibTeX/BBL gốc, diagnostics M2 |
-| Identity merge | Hai công trình bị gộp hoặc một công trình bị tách nhiều key | Review cluster, DOI/arXiv ID và mapping theo version |
-| Labeling | Nhãn sai hoặc không nhất quán với snapshot | Kiểm tra fingerprint, evidence và review manual |
-| Feature ambiguity | Nhiều candidate có title/author tương tự | Xem score, title margin, year/identifier và các ca hard |
-| Ranking | Ground truth tồn tại nhưng ngoài top-5 | So sánh rank, baseline và model trên cùng candidate pool |
-
-Các trường hợp easy thường có bằng chứng trực tiếp hoặc metadata rõ; hard có thể thiếu title, khác định dạng tên hoặc nhiều candidate gần nhau. Đây là mô tả các dạng khó, không tự động gán difficulty nếu chưa review. Khi phân tích MRR riêng easy/hard, cần nêu số lượng từng nhóm và không dùng các ca test để chọn threshold, feature hay hyperparameter.
-
-## 8.6. Kết luận thực nghiệm M3 cần hoàn thiện
-
-Sau khi run cuối có artifacts đã xác minh, phần kết luận nên trả lời theo trình tự: candidate pool và Q có đủ hay không; random/title baseline đạt bao nhiêu; model được chọn theo CV; chênh lệch MRR@5 valid/test; manual so với auto; easy so với hard; thay đổi khi mask ID; sau cùng là ý nghĩa, CI và giới hạn. Nếu LightGBM không khả dụng hoặc một mức mask bị skip, phải ghi nguyên nhân thay vì xem kết quả thiếu là 0.
-
-Các nguồn cần lấy: metrics.json (model cuối, train_counts, valid/test, scope), experiments.json (data_summary, candidate_distribution, baseline, ablation, mask, by_difficulty), manifest.json (checksum và commit) và báo cáo export. Tất cả số liệu phải thuộc cùng snapshot; một lần rerun M2 có thể làm thay đổi citation key, số entry, labels và cả MRR. Đó là lý do quy trình provenance đóng vai trò thiết yếu, không chỉ là bước hành chính cuối.
-
-Về phương pháp, điểm nổi bật của pipeline là kết hợp xử lý ngôn ngữ học thuật có cấu trúc, quy tắc identity thận trọng, supervised ranking cục bộ và contract dữ liệu xuyên ba milestone. Về kết quả, những gì đã được xác minh tại thời điểm viết là số liệu M2 lịch sử và pilot; chất lượng M3 cuối vẫn cần được chứng minh bằng artifact thực nghiệm. Phần này sẽ là cơ sở để nhóm tổng hợp các kết quả được kiểm chứng vào README và poster A2 theo yêu cầu môn học.
+Khi có kết quả thực nghiệm cuối, cập nhật phần tổng hợp bằng các nhận định rút ra từ chương Evaluation và dẫn chiếu tới kết quả đã xác minh ở đó. Poster nên ưu tiên những đóng góp có bằng chứng định lượng thay vì chỉ liệt kê các module đã viết.

@@ -86,15 +86,9 @@ Nguồn: [inputs.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae
 
 Catalog giữ crawl status riêng: nguồn references thiếu hoặc crawl failed không đồng nghĩa tập reference rỗng hợp lệ. Reference dedup hợp nhất các field bổ sung cho cùng (arxiv_id, ref_arxiv_id). Pairing cần biết số reference kỳ vọng độc lập từ catalog để xác minh đủ mọi candidate, không chỉ nhìn vào các cặp còn sót.
 
-### 1.2.2. Tại sao nhóm kết hợp nhiều tín hiệu?
+### 1.2.2. Phân công các công đoạn học máy
 
-Title có thể bị cắt, đổi hoa thường, dấu cách hoặc ký hiệu LaTeX. Một điểm title similarity duy nhất không đủ phân biệt hai bài cùng chủ đề. Theo [FEATURES.md](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/docs/FEATURES.md), nhóm bổ sung token-set, partial, compact, token Jaccard, char trigram và length ratio; tác giả được so sánh qua họ đầu/cuối, overlap và chênh lệch số lượng; năm là hiệu tuyệt đối; arxiv_id_match chỉ có giá trị khi trích được ID. Các feature tương đối như title rank, gap tới điểm cao nhất và margin giúp model xét candidate trong bối cảnh các đối thủ cùng query. Giá trị thiếu được giữ null hoặc feature missing riêng thay vì gán điểm giống nhau với mismatch.
-
-Mô hình Logistic Regression thực hiện median imputation, standard scaling và class weighting; LightGBM Ranker sử dụng objective lambdarank và group size theo query. Cột ground truth, partition, owner, label_source và toàn bộ tiền tố auto_ không được đưa vào feature. Với nhãn auto, đây là một biện pháp chống leakage trực tiếp; vẫn cần đánh giá nhãn manual độc lập vì một phần tín hiệu metadata được dùng cả trong luật auto và model.
-
-### 1.2.3. Quy trình chọn model thực tế
-
-Code [experiments.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/experiments.py) làm CV ở cấp publication trong tập train, tối đa năm fold, yêu cầu đủ paper có nhãn để các fold huấn luyện có cả hai lớp. Điều này khác với việc chia ngẫu nhiên từng pair hoặc chọn model trực tiếp bằng test. Các hyperparameter được đánh giá trên các publication train giữ lại theo fold; [run_tv3.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/run_tv3.py) chọn model bằng CV-MRR@5 (hòa ưu tiên logistic_regression), fit lại trên train và đối chiếu MRR từ predictions cuối với kết quả experiment. Valid/test là các tập báo cáo riêng. Chương Modeling và Evaluation sẽ trình bày chi tiết các biến thể và công thức.
+Các đặc trưng title, author, year, arXiv ID và tín hiệu tương đối được xây dựng để biểu diễn mức độ phù hợp của mỗi cặp. Chi tiết công thức, lý do chọn và phân tích định lượng của từng feature nằm tại [Chương 04 — Feature Engineering & Analysis](04_features.md). Hai hướng mô hình Logistic Regression và LightGBM Ranker cùng quy trình train-only publication-level CV được trình bày tại [Chương 05 — Model Design & Training](05_modeling.md). So sánh baseline, model, ablation và thí nghiệm mask ID nằm tại [Chương 06 — Experiments & Evaluation](06_evaluation.md).
 
 ## 1.3. Ràng buộc thiết kế
 
@@ -104,34 +98,12 @@ Nhóm giữ bài toán chính arXiv-only và sử dụng dữ liệu cục bộ 
 
 ## 1.4. Tiêu chí đánh giá
 
-Với Q là tập entry có nhãn trong test, điểm được tính:
+Đầu ra của bài toán là danh sách tối đa năm reference được xếp hạng cho mỗi entry. Tiêu chí chính là MRR@5 trên tập entry test có nhãn; kết quả cần phân biệt manual và auto vì pseudo-label không thay thế kiểm chứng bằng nhãn người. Công thức chi tiết, mẫu số, ví dụ tính điểm, các baseline và kết quả thực nghiệm được trình bày tập trung tại [Chương 06 — Experiments & Evaluation](06_evaluation.md).
 
-$$
-\operatorname{MRR@5}=\frac{1}{|Q|}\sum_{q\in Q} RR_5(q),
-\qquad
-RR_5(q)=\begin{cases}1/r_q & r_q\leq 5,\\0 & \text{otherwise.}\end{cases}
-$$
+Phần M3 trong Book là tài liệu bổ sung; theo Q&A STT 10, sản phẩm chính thức vẫn là README, dataset và poster theo yêu cầu.
 
-Trong đó r là thứ hạng của reference đúng. MRR phản ánh cả khả năng tìm đúng ứng viên và chất lượng thứ tự xếp hạng. Điểm manual và auto nên được đọc riêng cùng số query; nhãn auto là pseudo-label và không thay thế kiểm chứng độc lập bằng nhãn người.
-
-Chương này trình bày thiết kế đã hiện thực trong repo code; chưa công bố điểm thực nghiệm M3 vì Book hiện chưa chứa artifact model trên corpus thật. Các chương tiếp theo mô tả chi tiết preprocessing, labeling, features, modeling và evaluation. Phần M3 trong Book là tài liệu bổ sung; theo Q&A STT 10, sản phẩm đánh giá chính thức vẫn là README, dataset và poster theo yêu cầu.
-
-## 1.5. Chiến lược gán nhãn, chia tập và đánh giá minh họa
+## 1.5. Liên hệ giữa các ràng buộc dữ liệu và labeling
 
 Auto quota theo mỗi thành viên dùng ceil(0,10 × (assigned − manual)). Ví dụ giả định được giao 5.000 ID và đăng ký đúng 5 manual publication, mức tối thiểu auto là ceil(499,5) = 500. Đây là quota lý thuyết, không phải số publication đã auto-label thành công. Ngưỡng 10 nhãn auto cho paper được chọn valid/test là lựa chọn chất lượng của nhóm, không phải quota của giảng viên. Manual packet lưu fingerprint của title và có thể lưu easy/hard, reason, evidence_url; khi M2 thay đổi snapshot cần review lại các nhãn, không giả định citation key cũ vẫn đại diện cùng công trình.
 
-```{code-cell} python
-:tags: [remove-input]
-import pandas as pd
-from IPython.display import display
-
-# Ví dụ lý thuyết, không phải dữ liệu dự án.
-demo = pd.DataFrame({"Query":["A","B","C","D"], "Rank đúng":[1,2,5,None]})
-demo["RR@5"] = demo["Rank đúng"].map(lambda r: 1/r if pd.notna(r) and 1<=r<=5 else 0.0)
-display(demo)
-print(f"MRR@5 minh họa = {demo['RR@5'].mean():.3f}")
-```
-
-Ví dụ bốn query có rank 1, 2, 5 và ngoài top-5 thì MRR@5 = (1 + 1/2 + 1/5 + 0)/4 = 0,425. Random baseline lý thuyết cho một query có n candidate là tổng 1/k với k từ 1 đến min(5,n), chia cho n; candidate ít làm random baseline cao hơn. Vì vậy khi báo cáo kết quả cần kèm phân bố candidate count và Q, tránh so sánh MRR giữa hai tập có độ khó khác nhau mà không giải thích.
-
-Chỉ đánh giá các entry có ground truth thuộc partition tương ứng. Thiếu prediction cho entry test có nhãn là lỗi, không được âm thầm bỏ khỏi mẫu số. MRR chung là trung bình theo entry; khi phân tích manual/auto, easy/hard hoặc theo thành viên, phải ghi số query từng nhóm. Khoảng tin cậy bootstrap theo paper được model báo để phản ánh phụ thuộc giữa các query cùng publication. Đây là khung giải thích kết quả; các giá trị thực nghiệm phải lấy từ artifact cuối.
+Chi tiết quy trình review manual, luật auto, quota, registry và chia tập được trình bày tại [Chương 03 — Data Labelling](03_labelling.md). Sau khi có snapshot dữ liệu và kết quả thực nghiệm đã xác minh, xem [Chương 06 — Experiments & Evaluation](06_evaluation.md) để đối chiếu MRR@5 và các phân tích theo nhóm.

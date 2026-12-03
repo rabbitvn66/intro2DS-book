@@ -52,16 +52,16 @@ flowchart LR
 | `hierarchy` | Quan hệ node–parent trong một version | `arxiv_id`, `version`, `element_id`, `parent_id` |
 | `bibtex` | Entry sau hợp nhất trong một publication | Citation key, loại entry, title, authors, year, DOI, journal, URL |
 
-Root không có parent. Một element có thể gắn với parent khác ở các version khác nhau; hai parent phân biệt cho cùng node trong cùng version là lỗi cấu trúc. Các bảng cuối không thay thế manifest và QA nội bộ: không có dòng element chưa đủ để kết luận version đã được xử lý hay bị bỏ sót. Định nghĩa và kiểm tra cây được mô tả trong [chương 6](06_element_dedup.md); xuất sáu bảng toàn dự án thuộc [M3](../m3/07_dataset.md).
+Root không có parent. Một element có thể gắn với parent khác ở các version khác nhau; hai parent phân biệt cho cùng node trong cùng version là lỗi cấu trúc. Các bảng cuối không thay thế manifest và QA nội bộ: không có dòng element chưa đủ để kết luận version đã được xử lý hay bị bỏ sót. Cách dựng cây được mô tả trong [chương 3](03_hierarchy.md); schema và kiểm tra sáu bảng xuất cuối thuộc [M3](../m3/07_dataset.md).
 
 ## 1.4. Cách đọc số liệu và mức bằng chứng
 
 Các kết quả theo range được đọc từ `data/corpus_results/` tại [chương 8](08_results_qa.md), kèm nguồn snapshot và phạm vi coverage. Pilot kiểm tra chức năng không được gộp vào corpus toàn range hoặc dùng thay số đo trên corpus đó. [Profiling](07_profiling.md) khảo sát cấu trúc đầu vào từ artifact riêng; nó không thay thế trạng thái xử lý, validator hay benchmark parser.
 
-Với bản gộp chỉ xác minh được hợp `ok/partial`, Book giữ nhóm đếm đó và để
-trống strict `ok/partial` riêng. Tổng hợp toàn nhóm vẫn tính được usage từ số
-publication có output, nhưng không tự điền strict ok rate bằng 0 hoặc loại
-range thiếu phân loại khỏi mẫu số chung.
+Trạng thái publication được tổng hợp từ từng version trong processing report,
+đối chiếu với root và hierarchy của các bảng xuất. Mẫu số toàn nhóm giữ cả
+publication không có TeX, lỗi và thiếu kết quả; strict `ok` được tách khỏi
+usage `ok + partial`.
 
 Coverage M1 và M2 cần được đọc riêng. State thu thập có thể chứng minh một ID đã được thử nhưng chưa có corpus bàn giao; nếu report M2 không có record cho ID đó thì giữ trạng thái thiếu output, không tự gán parser `failed` hoặc `no_tex`. Nguyên nhân download và References cũng phải phân biệt, vì lỗi S2 không tự chứng minh source TeX không có.
 

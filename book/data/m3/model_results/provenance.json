@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "source": {
+    "name": "model_r2_20261203.zip",
+    "file_id": "1FOEfN1eRMe4TMaTwduqzSiXpkumnIM1D",
+    "bytes": 3513556,
+    "sha256": "1b67f93957ae42e772273288bce3ff64c7086f5aa882807632dc89bc580114ee",
+    "url": "https://drive.google.com/drive/folders/1iZz2TpGrALcVPCsjpc8daHgOM8hyzrf4"
+  },
+  "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "source_input_checksums_recorded": {
+    "auto_publications": {
+      "auto_publications.parquet": "756663c94554e4815dd591c2ae35df661edd4af451c721f9f28bcc3594149329"
+    },
+    "labels": {
+      "labels.parquet": "76814101f7c90ae78834a045d1eb31bf70d11fb1bda8934aef53d5999fd2c3ee"
+    },
+    "manual_publications": {
+      "manual_publications.parquet": "94536f3f396905dc2165f7b542e904a671da0d3a61883496f34d9746fe0b8abb"
+    },
+    "pairs": {
+      "pairs.parquet": "ffceb20ad930f2f236f0094f75985515a2fda95437443ef40a1642b757b5881f"
+    },
+    "queries": {
+      "queries.parquet": "c4d820ee6d2e733a1e358e256e8a2371d5f988d56a0f7f77f28dcb8822ed54bc"
+    },
+    "splits": {
+      "splits.parquet": "b9289fe45e26aeb261cd30d9a8627787c9200d06e59cec341a2020117d4d161a"
+    }
+  },
+  "original_input_bytes_reverified": false,
+  "files_sha256": {
+    "experiments.json": "333bb902d81f7b89cf4d1244b2a882a757b3ce29c4f4519d3097cb7e6bbc016f",
+    "label_snapshot_comparison.csv": "a6d6b96a61995c7ff1ac29754f9695a66ac1fe6ca45968b79c023d5775e7f14a",
+    "label_snapshot_differences.csv": "259b838096bf2c50b6a97772c7a751bff7317129e9b4a1bc85fd768e627171c8",
+    "manifest.json": "22bc217999a7a272802c2e7a789c56c04cc18d68d3d1d8749a637d7e5bbc78e2",
+    "metrics.json": "0e8899dc6f7c156eb5e888d0ff0f3cf0771281d84bb9bd7d84af120beef2d063",
+    "split_summary.csv": "7fdcc2b342fc33d2f4c681ac0da1c811860db237ac317e589acecdf4244acfde",
+    "summary.json": "5ff539dc86600a9c28426e8e7e73e59b161336354357b20d88c4bfc0f734adb9",
+    "test_entries.csv": "9be62447c014720ebc6f6d664bbde0a7d373100d556a9c48054cd932d1fbd083",
+    "timing.json": "88879c8e1ae6fb59ca301930647ca239589a037019c688e77f3c63bf45207682"
+  },
+  "source_audit_files_sha256_lf": {
+    "book/data/label_audit/summary_manual_papers.csv": "342f522769c7bf88a15824ab543b2c9dc894401f62f558c6582e142ad97eccb9",
+    "book/data/label_audit/summary_manual_normalized.csv": "95ed189fbb235a48a8da0f7a045ea790f971eb0a973ae4b250e8d5fb4a49164e"
+  },
+  "source_audit_hash_definition": "UTF-8 source text bytes with CRLF normalized to LF",
+  "source_replay_cases": {
+    "path": "D:\\GitHub\\intro2DS\\tmp\\manual_auto_v8_20261203_drive58\\case_details.csv",
+    "sha256": "99b4d8b33606f7ce8aa6f0caeb59c819dc7b68ab5653f2244775016b84ee88a8"
+  }
+}

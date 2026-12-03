@@ -16,6 +16,8 @@ Each available range JSON contains:
 
 Publication denominators include every assigned ID. Version denominators include every recorded version, including no-TeX and failures. M2 usage success is status-based `ok + partial`, not validated completeness or guaranteed usability for every task. A partial output can contain only a document root. `m2_usable_versions` preserves status/output coverage; `m2_hierarchy_versions` measures actual hierarchy edges and remains null when no table QA is available. No-TeX and missing records are excluded from the usage numerator. M1 completeness and M2 parsing output are separate measurements.
 
+`m2.version_status_file`, when present, contains one row per parsed publication/version with status, has_tex and diagnostic codes. Its usable-version identities must match the independently observed table roots. The source processing reports for 24120085 are selected whole-publication in the merged-table order; the complete version CSV resolves strict ok/partial classifications without changing the M1 snapshot or its measured bytes.
+
 For corpus-size comparisons, `before_bytes` and `after_m1_bytes` must be paired over the same `papers_measured` publications with complete measurements for all versions; excluded publications are counted in `papers_unmeasured`. Parser-derived source bytes are never substituted for the M1 corpus view.
 
 New ranges use the same available JSON and coverage CSV schema; tables and charts scan these files automatically. Keep source provenance and validate sums before rebuilding.

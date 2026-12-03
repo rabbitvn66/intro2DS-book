@@ -63,19 +63,20 @@
   },
   "m2": {
     "versions": 8814,
-    "versions_with_tex": null,
-    "status_detail_available": false,
+    "versions_with_tex": 8359,
+    "status_detail_available": true,
     "publication_status": {
-      "ok_or_partial": 4617,
+      "partial": 2456,
+      "ok": 2161,
       "no_tex": 295,
       "failed": 88
     },
     "publications_reported": 5000,
     "version_status": {
-      "ok_or_partial": 8182,
-      "no_tex": 454,
+      "partial": 3777,
+      "ok": 4405,
       "failed": 178,
-      "skipped": 0
+      "no_tex": 454
     },
     "elements_before": 4825571,
     "elements_after": 3151547,
@@ -104,8 +105,8 @@
     "validation_warnings": 1444,
     "citation_found": 244260,
     "citation_total": 245702,
-    "missing_table_versions": null,
-    "unexpected_table_versions": null,
+    "missing_table_versions": 0,
+    "unexpected_table_versions": 0,
     "output_root_versions": 8182,
     "hierarchy_versions": 8182,
     "root_only_versions": 0,
@@ -119,12 +120,36 @@
       "scope": "Independent current-code validator over checksum-verified merged Parquet, including public/internal hierarchy; not a parser rerun or manual full-text audit."
     },
     "unavailable_measurements": {
-      "bibtex_before": "Per-publication pre-dedup counts for the selected merged scope are absent. Summing run totals would count seven overlapping publications twice.",
-      "parser_status": "Per-publication/version processing_report.json is not shared; ok/partial remain a combined statistical bucket, not a parser status.",
-      "version_table_consistency": "No independent complete version-status registry for the merged scope."
+      "bibtex_before": "Per-publication pre-dedup counts for the selected merged scope are absent. Summing run totals would count seven overlapping publications twice."
     },
     "reported_failed_publications": 85,
-    "publications_missing": 0
+    "publications_missing": 0,
+    "version_status_file": "24120085_m2_versions.csv",
+    "partial_qa_file": "qa/24120085_partial_publications.csv",
+    "partial_qa": {
+      "member": "24120085",
+      "assigned_publications": 5000,
+      "validator_batches": 1,
+      "validator_passed": true,
+      "structural_errors": 0,
+      "validator_warnings": 1444,
+      "partial_publications": 2456,
+      "partial_with_elements": 2456,
+      "partial_with_hierarchy": 2456,
+      "partial_without_bibtex": 32,
+      "partial_missing_citation_keys": 124,
+      "partial_missing_citation_keys_total": 1442,
+      "usable_roots": 8182,
+      "versions_with_hierarchy": 8182,
+      "root_only_versions": [],
+      "reported_partial_versions": 3777,
+      "bib_review_partial_publications": 1117,
+      "unresolved_conditional_partial_publications": 363,
+      "include_issue_partial_publications": 60,
+      "partial_versions_with_affecting_reason": 3777,
+      "scope": "Read-only QA of unchanged checksum-verified merged Parquet and publication/version diagnostics; no parser rerun or semantic full-text manual audit.",
+      "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc"
+    }
   },
   "coverage_file": "24120085_papers.csv",
   "versions_file": "24120085_versions.csv",
@@ -132,7 +157,7 @@
     "url": "https://drive.google.com/drive/folders/1iZz2TpGrALcVPCsjpc8daHgOM8hyzrf4",
     "snapshot_policy": "Whole-paper latest validated M1 in README order; retain latest failed snapshot when none validates. M2 follows merge_report newest-wins order with seven overlapping publications.",
     "m1_assets": "Only JSON/JSONL shared; source status and byte sizes are reported from manifest/audit, not remeasured TeX/archive assets.",
-    "m2_status_detail": "Per-version processing reports absent. Combined ok/partial comes from verified output roots; complete failure lists and publication registries identify no_tex/failed among publications without output.",
+    "m2_status_detail": "Whole-publication processing report selected in merge_report order. Every usable version identity matches the checksum-verified merged table roots; failure identities match the complete source QA list.",
     "audit_file": "evidence/24120085_source_audit.json"
   },
   "evidence": {
@@ -291,6 +316,56 @@
         "file": "tmp\\corpus_results\\24120085\\normalized_m2.json",
         "sha256": "b41c9b94d812d72b8765768f34c1047b23deaa40de1402f694d1e01d48bc4196",
         "definition": "Merged Parquet coverage measured independently; no_tex/failure version counts from five source QA reports whose only overlap consists of seven usable selected/manual papers. The complete 178 failed-version examples and all publication registries are retained: without-output publications having any failed version are failed (88); all remaining without-output publications have only no_tex (295), since skipped=0. Strict ok/partial remain unknown. Benchmark counts 85 all-failed/skipped publications, excluding three mixed failed/no_tex publications. Bibliography after count is merged table rows, not unique scholarly works."
+      },
+      {
+        "name": "m2_processing_reports.tar.gz",
+        "file_id": "1R1NRiANxtB9Vlv-pz4pUza0a-IWKozDJ",
+        "bytes": 16983881,
+        "sha256": "baf12648c211840cccb7ad98867a2446bbda1c3bb9d14b4ef8f529172c6844e7",
+        "selected_runs": [
+          "selected_r1",
+          "autoreserve_r1",
+          "manual15_r2",
+          "rest_r1",
+          "rest_d1_r1"
+        ],
+        "selected_report_members": [
+          {
+            "run": "autoreserve_r1",
+            "path": "m2_autoreserve/autoreserve_r1/processing_report.json",
+            "bytes": 3960061,
+            "sha256": "0fbabc2d3ce51f93aabb5dfef816fd26dfd73c23225b18235f6b088074b80807",
+            "publications": 100
+          },
+          {
+            "run": "manual15_r2",
+            "path": "m2_manual15/manual15_r2/processing_report.json",
+            "bytes": 688140,
+            "sha256": "b3e1911526c1f2a56ed3684bd7ce46286f3cf3ef2f3402128d3797c4353cf14c",
+            "publications": 15
+          },
+          {
+            "run": "rest_r1",
+            "path": "m2_rest/rest_r1/processing_report.json",
+            "bytes": 96156843,
+            "sha256": "b7cf104537a06d96d573d4cdcbf6401ea7b630857efa2707304108d3215c985f",
+            "publications": 3001
+          },
+          {
+            "run": "rest_d1_r1",
+            "path": "m2_rest_d1/rest_d1_r1/processing_report.json",
+            "bytes": 44187467,
+            "sha256": "adb5ee6c0f8e120c01645056ad206cab32a7ed0fafe695fdfe33c0e193bb4488",
+            "publications": 1384
+          },
+          {
+            "run": "selected_r1",
+            "path": "m2_selected/selected_r1/processing_report.json",
+            "bytes": 20856684,
+            "sha256": "7d75d798dccdcdddc7de5fc8e577f97533acfaa13a893779dda3b41e703881dc",
+            "publications": 507
+          }
+        ]
       }
     ]
   },
@@ -298,7 +373,7 @@
     "m1_complete": "Metadata ok, expected/observed version sets equal and contiguous, every version download ok and extraction ok/empty. References measured separately.",
     "m2_ok": "At least one ok version; all other recorded versions ok/no_tex.",
     "m2_partial": "At least one ok/partial version with output, but some recorded version is partial/failed/skipped. Output can be root-only; usefulness depends on diagnostics and the downstream task.",
-    "m2_usage_success": "Status-based ok + partial, not verified content completeness; no_tex, failed, skipped, missing are excluded from numerator. Assigned publications form the publication denominator; recorded M2 versions form the version denominator. For a merged snapshot with combined ok_or_partial counts, the same union is measured by checksum-verified root coverage and source QA export contracts; strict ok and partial rates are unavailable.",
+    "m2_usage_success": "Status-based ok + partial, not verified content completeness; no_tex, failed, skipped, missing are excluded from numerator. Assigned publications form the publication denominator; recorded M2 versions form the version denominator.",
     "m2_hierarchy_versions": "Versions with actual hierarchy edges; distinct from versions with only a document root. Unknown measurements stay null.",
     "m2_publication_no_output": "With no output, any failed version yields failed (88), including three mixed failed/no_tex publications; otherwise no_tex (295). Complete source QA failures, registries and zero skipped versions support this classification. Benchmark publications_failed=85 counts only all-failed/skipped papers."
   }

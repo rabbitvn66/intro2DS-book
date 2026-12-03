@@ -83,7 +83,7 @@ flowchart LR
   M -.-> F
 ```
 
-Ở cấu hình `A_PIPELINE`, Extract và References trở thành hai worker độc lập chạy song song với khâu tải của luồng chính, còn Storage và Validation chỉ chạy khi cả hai worker đã xử lý xong bài đó. Chiến lược này được trình bày ở [](02_bounded_pipeline.md). Cả hai kiến trúc dùng chung các module stage và cùng định dạng dữ liệu đầu ra.
+Ở cấu hình `A_PIPELINE`, Extract và References là hai nhánh xử lý độc lập, chồng lấp với khâu tải của luồng chính. Nhánh Extract có một hoặc nhiều worker theo `pipeline_extract_workers`; nhánh References có một worker. Storage và Validation chỉ chạy khi cả hai nhánh đã xử lý xong publication. Chiến lược này được trình bày ở [](02_bounded_pipeline.md). Cả hai kiến trúc dùng chung các module stage và cùng định dạng dữ liệu đầu ra. Số worker thực sự gắn với benchmark được đối chiếu riêng ở [](06_evaluation.md).
 
 ## 1.4. Cấu trúc dữ liệu đầu ra
 

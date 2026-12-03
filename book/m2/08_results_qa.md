@@ -46,7 +46,6 @@ if pending:
 | `no_tex` | Version không có nguồn TeX để parsing, được giữ trong coverage thay vì tạo element giả |
 | `failed` / `skipped` | Không được tính vào nhóm có đầu ra theo status |
 | `missing` | ID thuộc range nhưng không có kết quả trong snapshot report; không tự đổi thành `no_tex` |
-| Nhóm đếm `ok_or_partial` | Bản gộp có output, nhưng thiếu processing report để tách hai trạng thái; đây không phải một status mới của parser |
 
 **Usage success rate = `(ok + partial) / mẫu số`** đo tỷ lệ có đầu ra theo
 trạng thái parser, không phải tỷ lệ nội dung đã được xác nhận dùng được cho mọi tác vụ.
@@ -67,13 +66,12 @@ xác nhận đã xử lý ở upstream nhưng chưa có output trong snapshot M2
 ở nhóm thiếu kết quả, không tự gán parser `failed` hay `no_tex`. Chỉ đưa các
 range có số liệu vào tổng.
 
-Với bản gộp `24120085`, Parquet và merge report xác định được tập publication
-có output. QA từng lượt xác nhận root chỉ được xuất cho version `ok/partial`,
-nhưng không thay thế registry trạng thái từng ID/version sau hợp nhất. Vì vậy
-usage được đếm từ hợp `ok/partial` có root; strict `ok` và `partial` riêng được
-để chưa xác định. Số bài không có dòng bảng không tự trở thành parser `failed`.
-Danh sách version lỗi trong QA nguồn đầy đủ cho phép tách nhóm không có output
-thành 88 publication `failed` và 295 `no_tex`. Trong 88 bài có 85 bài toàn
+Với `24120085`, processing report được chọn nguyên theo publication với cùng
+thứ tự ưu tiên của bản Parquet gộp. Tập version `ok/partial` khớp từng ID/version
+có root trong bảng; bảy publication xuất hiện ở nhiều report chỉ tính một lần.
+Trạng thái `ok`, `partial`, `no_tex` và `failed` được tổng hợp từ các version
+được giữ lại. Trong nhóm không có output có 88 publication `failed` và 295
+`no_tex`. Trong 88 bài có 85 bài toàn
 version failed/skipped và 3 bài có cả version lỗi lẫn `no_tex`
 (`2505.16057`, `2505.19638`, `2505.20327`). Benchmark chỉ đếm nhóm toàn lỗi,
 nên `publications_failed=85` không cùng định nghĩa với trạng thái publication
@@ -99,7 +97,9 @@ total = {k: cr.total_known(x[k] for x in paper_rows) for k in count_cols}
 paper_rows.append({"Range": "Tổng có dữ liệu", **total,
     "Ok rate": total["ok"]/total["Được giao"] if total["ok"] is not None else None,
     "Usage success rate": sum(cr.usage_count(r["m2"], "publication") for r in ranges)/total["Được giao"]})
-display(cr.table(paper_rows, percent=["Ok rate", "Usage success rate"]))
+paper_table = paper_rows if any(row["ok/partial chưa tách"] for row in paper_rows) else [
+    {key:value for key,value in row.items() if key != "ok/partial chưa tách"} for row in paper_rows]
+display(cr.table(paper_table, percent=["Ok rate", "Usage success rate"]))
 fig = go.Figure()
 for column,color in [("Ok rate", "#168678"), ("Usage success rate", "#4C72B0")]:
     fig.add_bar(x=[r["Range"] for r in paper_rows[:-1]],
@@ -139,7 +139,9 @@ total = {key: cr.total_known(row[key] for row in version_rows) for key in versio
 version_rows.append({"Range": "Tổng có dữ liệu", **total,
     "Ok rate": total["ok"] / total["Version M2 ghi nhận"] if total["ok"] is not None else None,
     "Usage success rate": sum(cr.usage_count(r["m2"], "version") for r in ranges) / total["Version M2 ghi nhận"]})
-display(cr.table(version_rows, percent=["Ok rate", "Usage success rate"]))
+version_table = version_rows if any(row["ok/partial chưa tách"] for row in version_rows) else [
+    {key:value for key,value in row.items() if key != "ok/partial chưa tách"} for row in version_rows]
+display(cr.table(version_table, percent=["Ok rate", "Usage success rate"]))
 cr.stacked(ranges, "m2", "Trạng thái parsing M2 theo version").show()
 ```
 
@@ -285,7 +287,7 @@ if partial_rows:
     fig.show()
 for r in ranges:
     q = r["m2"].get("table_qa")
-    if q:
+    if q and not r["m2"].get("partial_qa"):
         root_rows.append({"Range": r["member"], "Lỗi cấu trúc": q["structural_errors"],
             "Version có root": q["usable_roots"], "Version có hierarchy": q["versions_with_hierarchy"],
             "Version chỉ có root": q["root_only_versions"]})

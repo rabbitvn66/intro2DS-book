@@ -226,4 +226,9 @@ Labeling xuất nhãn manual/auto cùng assignments, registries, splits và mani
 
 Kết quả replay ủng hộ việc dùng rule để tạo các match có độ đồng thuận cao với manual trong tập kiểm tra, đồng thời chỉ ra 38 match bị bỏ qua và rủi ro candidate trộn metadata. Chất lượng nhãn auto production cần đánh giá riêng trên phạm vi đó. MRR@5 đo model xếp hạng trên split và được báo cáo ở [chương 6](06_evaluation.md), không suy từ precision/recall của rule.
 
+Tập nhãn của gói model và tập replay rule có checksum/phạm vi riêng. Số GT
+manual và các entry khác nhau giữa hai tập được đối chiếu ở chương 6; không
+ghép thêm GT từ replay vào predictions của lần train đã ghi. Các bảng trong
+chương này giữ nguyên phạm vi replay trên 20 paper manual.
+
 Nguồn số liệu: các bảng CSV trong `data/label_audit/`; `provenance.json` lưu checksum và phạm vi nguồn báo cáo. Các bảng và biểu đồ của chương được tính khi biên dịch, không đọc corpus ngoài repo và không gọi API để dựng kết quả.

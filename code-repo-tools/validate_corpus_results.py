@@ -36,6 +36,18 @@ def validate(root):
         else:
             assert m2.get("unavailable_measurements", {}).get("bibtex_before")
         assert 0 <= m2["citation_found"] <= m2["citation_total"]
+        if m2.get("version_status_file"):
+            with (root / m2["version_status_file"]).open(encoding="utf-8") as stream:
+                parser_versions = list(csv.DictReader(stream))
+            assert len(parser_versions) == len({(r["arxiv_id"], r["version"]) for r in parser_versions}) == m2["versions"]
+            assert dict(Counter(r["status"] for r in parser_versions)) == m2["version_status"]
+            assert {r["arxiv_id"] for r in parser_versions} == {p["arxiv_id"] for p in papers if p["m2_status"] != "missing"}
+            assert sum(r["has_tex"] == "True" for r in parser_versions) == m2["versions_with_tex"]
+            if m2.get("table_coverage_file"):
+                with (root / m2["table_coverage_file"]).open(encoding="utf-8") as stream:
+                    output_versions = {(r["arxiv_id"], r["version"]) for r in csv.DictReader(stream)}
+                expected = {(r["arxiv_id"], r["version"]) for r in parser_versions if r["status"] in ("ok", "partial")}
+                assert output_versions == expected
         if "ok_or_partial" in m2["version_status"]:
             assert m2["status_detail_available"] is False
             assert m2["version_status"]["ok_or_partial"] == m2["output_root_versions"]

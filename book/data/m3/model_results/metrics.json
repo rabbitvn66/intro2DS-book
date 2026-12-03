@@ -1,0 +1,481 @@
+{
+  "commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "features_dropped_all_null": [],
+  "features_used": [
+    "title_similarity",
+    "first_author_match",
+    "year_diff",
+    "arxiv_id_match",
+    "title_token_set_similarity",
+    "title_partial_similarity",
+    "title_similarity_rank",
+    "title_similarity_gap_best",
+    "title_similarity_margin",
+    "title_similarity_z",
+    "title_compact_gap_best",
+    "candidate_count",
+    "title_compact_similarity",
+    "title_exact_match",
+    "title_token_jaccard",
+    "title_char_ngram_similarity",
+    "author_overlap",
+    "last_author_match",
+    "author_count_diff",
+    "title_length_ratio",
+    "title_missing",
+    "author_missing",
+    "year_missing"
+  ],
+  "git_dirty": false,
+  "hyperparameters": {
+    "deterministic": true,
+    "learning_rate": 0.1,
+    "min_child_samples": 5,
+    "n_estimators": 100,
+    "n_jobs": 1,
+    "num_leaves": 8,
+    "objective": "lambdarank",
+    "random_state": 2026
+  },
+  "inputs": {
+    "auto_publications": {
+      "path": "/home/thuylinh/m3work/merged/model_input/auto_publications.parquet",
+      "rows": 2000
+    },
+    "labels": {
+      "path": "/home/thuylinh/m3work/merged/model_input/labels.parquet",
+      "rows": 39459
+    },
+    "manual_publications": {
+      "path": "/home/thuylinh/m3work/merged/model_input/manual_publications.parquet",
+      "rows": 20
+    },
+    "pairs": {
+      "path": "/home/thuylinh/m3work/merged/model_input/pairs.parquet",
+      "rows": 3254681
+    },
+    "queries": {
+      "path": "/home/thuylinh/m3work/merged/model_input/queries.parquet",
+      "rows": 113719
+    },
+    "splits": {
+      "path": "/home/thuylinh/m3work/merged/model_input/splits.parquet",
+      "rows": 2020
+    }
+  },
+  "masked_pairs_levels": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "predictions": {
+    "papers_in_queries_not_in_splits": [],
+    "rows": 113719,
+    "scope": "all_entries"
+  },
+  "scope": "all_entries",
+  "seed": 2026,
+  "selected_model": {
+    "cv_mrr_at_5": {
+      "lightgbm_ranker": 0.9995567375886525,
+      "logistic_regression": 0.9986605766265804
+    },
+    "estimator": "lgbm_ranker",
+    "name": "lightgbm_ranker",
+    "reason": "CV-MRR: lightgbm_ranker 0.9996 > logistic_regression 0.9987",
+    "rule": "chọn theo CV-MRR@5; hòa thì logistic_regression"
+  },
+  "test": {
+    "auto": {
+      "ci95": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "n_boot": 1000
+      },
+      "ci95_entry": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "n_boot": 1000
+      },
+      "entries": 98,
+      "evaluated_entries": 98,
+      "mrr_at_5": 1.0,
+      "papers_total": 4,
+      "papers_with_labels": 4,
+      "papers_without_labels": 0,
+      "unlabeled_publication_ids": []
+    },
+    "by_difficulty": {
+      "auto": {
+        "entries": 98,
+        "mrr_at_5": 1.0
+      },
+      "easy": {
+        "entries": 178,
+        "mrr_at_5": 1.0
+      },
+      "hard": {
+        "entries": 11,
+        "mrr_at_5": 0.8333333333333333
+      },
+      "unspecified": {
+        "entries": 112,
+        "mrr_at_5": 1.0
+      }
+    },
+    "by_member": {
+      "24120027": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 91,
+        "mrr_at_5": 1.0
+      },
+      "24120046": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 65,
+        "mrr_at_5": 1.0
+      },
+      "24120058": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 0.9841954022988505,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 0.9674153645833334,
+          "n_boot": 1000
+        },
+        "entries": 128,
+        "mrr_at_5": 0.9856770833333334
+      },
+      "24120085": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 115,
+        "mrr_at_5": 1.0
+      }
+    },
+    "ci95": {
+      "high": 1.0,
+      "level": 0.95,
+      "low": 0.9894630959472279,
+      "n_boot": 1000
+    },
+    "ci95_entry": {
+      "high": 1.0,
+      "level": 0.95,
+      "low": 0.9895572263993317,
+      "n_boot": 1000
+    },
+    "entries": 399,
+    "evaluated_entries": 399,
+    "manual": {
+      "ci95": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 0.9865525672371638,
+        "n_boot": 1000
+      },
+      "ci95_entry": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 0.9856035437430787,
+        "n_boot": 1000
+      },
+      "entries": 301,
+      "evaluated_entries": 301,
+      "mrr_at_5": 0.9939091915836102,
+      "papers_total": 4,
+      "papers_with_labels": 4,
+      "papers_without_labels": 0,
+      "unlabeled_publication_ids": []
+    },
+    "mrr_at_5": 0.995405179615706,
+    "papers_total": 8,
+    "papers_with_labels": 8,
+    "papers_without_labels": 0,
+    "per_paper": {
+      "2505.19584": {
+        "entries": 61,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      },
+      "2505.20641": {
+        "entries": 54,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2507.01848": {
+        "entries": 116,
+        "mrr_at_5": 0.9841954022988506,
+        "pool": "manual"
+      },
+      "2507.05324": {
+        "entries": 12,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2507.12438": {
+        "entries": 51,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      },
+      "2507.16118": {
+        "entries": 14,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2507.23253": {
+        "entries": 18,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2507.23277": {
+        "entries": 73,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      }
+    },
+    "unlabeled_publication_ids": []
+  },
+  "test_note": "chấm đúng một lần với model đã chọn qua CV; CI 95% là bootstrap theo paper (1000 lần)",
+  "train_counts": {
+    "entries": 38703,
+    "negative": 1429183,
+    "positive": 38703
+  },
+  "valid": {
+    "auto": {
+      "ci95": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "n_boot": 1000
+      },
+      "ci95_entry": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "n_boot": 1000
+      },
+      "entries": 103,
+      "evaluated_entries": 103,
+      "mrr_at_5": 1.0,
+      "papers_total": 4,
+      "papers_with_labels": 4,
+      "papers_without_labels": 0,
+      "unlabeled_publication_ids": []
+    },
+    "by_difficulty": {
+      "auto": {
+        "entries": 103,
+        "mrr_at_5": 1.0
+      },
+      "easy": {
+        "entries": 130,
+        "mrr_at_5": 1.0
+      },
+      "hard": {
+        "entries": 3,
+        "mrr_at_5": 1.0
+      },
+      "unspecified": {
+        "entries": 121,
+        "mrr_at_5": 1.0
+      }
+    },
+    "by_member": {
+      "24120027": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 100,
+        "mrr_at_5": 1.0
+      },
+      "24120046": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 104,
+        "mrr_at_5": 1.0
+      },
+      "24120058": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 99,
+        "mrr_at_5": 1.0
+      },
+      "24120085": {
+        "ci95": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "ci95_entry": {
+          "high": 1.0,
+          "level": 0.95,
+          "low": 1.0,
+          "n_boot": 1000
+        },
+        "entries": 54,
+        "mrr_at_5": 1.0
+      }
+    },
+    "ci95": {
+      "high": 1.0,
+      "level": 0.95,
+      "low": 1.0,
+      "n_boot": 1000
+    },
+    "ci95_entry": {
+      "high": 1.0,
+      "level": 0.95,
+      "low": 1.0,
+      "n_boot": 1000
+    },
+    "entries": 357,
+    "evaluated_entries": 357,
+    "manual": {
+      "ci95": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "n_boot": 1000
+      },
+      "ci95_entry": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "n_boot": 1000
+      },
+      "entries": 254,
+      "evaluated_entries": 254,
+      "mrr_at_5": 1.0,
+      "papers_total": 4,
+      "papers_with_labels": 4,
+      "papers_without_labels": 0,
+      "unlabeled_publication_ids": []
+    },
+    "mrr_at_5": 1.0,
+    "papers_total": 8,
+    "papers_with_labels": 8,
+    "papers_without_labels": 0,
+    "per_paper": {
+      "2505.17402": {
+        "entries": 19,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2505.17828": {
+        "entries": 35,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      },
+      "2507.01949": {
+        "entries": 88,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      },
+      "2507.03810": {
+        "entries": 11,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2507.13081": {
+        "entries": 18,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2507.15701": {
+        "entries": 86,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      },
+      "2508.00366": {
+        "entries": 55,
+        "mrr_at_5": 1.0,
+        "pool": "auto"
+      },
+      "2508.02516": {
+        "entries": 45,
+        "mrr_at_5": 1.0,
+        "pool": "manual"
+      }
+    },
+    "unlabeled_publication_ids": []
+  },
+  "versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "python": "3.12.16",
+    "scikit-learn": "1.9.1"
+  }
+}

@@ -289,7 +289,7 @@ Vì `arxiv_id_match` có thể cung cấp bằng chứng rất mạnh, kết qu�
 
 Với các entry được chọn, `arxiv_id_match` chuyển thành `null` cho toàn bộ ứng viên của entry. Dữ liệu nguồn, ground truth, split và tập khóa cặp không thay đổi; các feature khác, bao gồm các cột `auto_*` chẩn đoán, phải giữ nguyên. Cơ chế kiểm tra masking xác minh điều này theo khóa cặp thay vì thứ tự dòng. Model không được dùng các cột `auto_*` nên không thể lấy lại trực tiếp tín hiệu ID chưa che từ chúng.
 
-Thí nghiệm mask được áp dụng nhất quán trên các partition sử dụng cùng bộ khóa. Thí nghiệm chính vẫn dùng cặp không mask theo Q&A M3 được nhóm đối chiếu. Ngoài ra, code model hỗ trợ ablation theo nhóm feature, trong đó năm đặc trưng tương đối về tiêu đề thuộc nhóm `title_relative`. Ablation đánh giá đóng góp của một nhóm feature trong bối cảnh mô hình; khác với phân tích AUC riêng lẻ ở mục sau. Kết quả MRR của các thí nghiệm được trình bày ở [chương 6](#m3-06-evaluation) khi có artifact thực tế.
+Thí nghiệm mask được áp dụng nhất quán trên các partition sử dụng cùng bộ khóa. Thí nghiệm chính vẫn dùng cặp không mask theo Q&A M3 được nhóm đối chiếu. Ablation bỏ từng nhóm feature, trong đó năm đặc trưng tương đối về tiêu đề thuộc nhóm `title_relative`. Phép đo này đánh giá đóng góp của một nhóm trong bối cảnh mô hình, khác với phân tích AUC riêng lẻ ở mục sau. Kết quả MRR của ablation và masking được đọc từ report model tại [chương 6](#m3-06-evaluation).
 
 Mã nguồn: [masking.py](https://github.com/qaztyhn/intro2DS/blob/main/m3/src/masking.py), [EXPERIMENTS.md](https://github.com/qaztyhn/intro2DS/blob/main/m3/docs/EXPERIMENTS.md).
 
@@ -383,7 +383,7 @@ if path is not None:
 
 ### Hướng diễn giải kết quả
 
-Các giả thuyết cần kiểm tra khi có thống kê chính thức:
+Các giả thuyết thiết kế được đối chiếu bằng các nhóm số đo sau:
 
 - Với nhóm similarity, kỳ vọng các cặp dương có điểm cao hơn các cặp âm; so sánh cả mean, median và AUC để xem phép đo nào phân biệt tốt hơn.
 - Với `year_diff`, rank và gap, kỳ vọng cặp dương có giá trị thấp hơn; cần đọc AUC theo chiều của feature thay vì tự động loại các feature có AUC dưới 0,5.
@@ -394,11 +394,16 @@ Các giả thuyết cần kiểm tra khi có thống kê chính thức:
 Các phân tích trên là giả thuyết thiết kế, không phải kết luận thực nghiệm đã được xác nhận. Thống kê từng cặp cũng có thể chịu ảnh hưởng của các publication có nhiều ứng viên, và nhãn auto không độc lập với luật dựa trên metadata. Vì vậy cần kết hợp kết quả ablation, masking và MRR trên tập manual để đánh giá đóng góp của các feature một cách thận trọng.
 
 :::{note}
-Chương này sử dụng `book/data/m3/feature_analysis.json` làm đường dẫn dữ liệu tóm tắt cho Jupyter Book. Khi chưa có artifact của lượt chạy chính thức, các cell không tạo số liệu giả. Các ví dụ công thức ở những mục trước chỉ nhằm giải thích feature. Cần bổ sung nhận xét định lượng dựa trên kết quả thật trước khi chốt báo cáo và poster.
+Phân tích phân phối, ROC-AUC và tỷ lệ thiếu theo từng feature dùng artifact
+train riêng tại `book/data/m3/feature_analysis.json`. Gói report model được
+đối chiếu trong Book cung cấp ablation theo nhóm và masking tại
+[chương 6](06_evaluation.md); các phép đo đó không thay thế ROC-AUC từng
+feature. Các ví dụ công thức ở trên là minh họa hành vi, không phải thống kê
+corpus khi không có artifact phân tích tương ứng.
 :::
 
 Mã nguồn phân tích: [feature_analysis.py](https://github.com/qaztyhn/intro2DS/blob/main/m3/src/tools/feature_analysis.py).
 
 ## 4.9. Tổng kết
 
-Bộ đặc trưng kết hợp tín hiệu tiêu đề, tác giả, năm, định danh và ngữ cảnh tập ứng viên, đồng thời phân biệt dữ liệu thiếu với dữ liệu không khớp. Các cột chẩn đoán luật được tách khỏi feature model. Code hỗ trợ masking và ablation để khảo sát mức phụ thuộc vào từng nhóm tín hiệu; mức đóng góp thực tế phải được xác định từ kết quả đánh giá, không suy từ việc có feature hoặc công cụ thí nghiệm. Vector đặc trưng theo từng cặp là đầu vào cho quá trình huấn luyện và xếp hạng ở [chương 5](#m3-05-modeling).
+Bộ đặc trưng kết hợp tín hiệu tiêu đề, tác giả, năm, định danh và ngữ cảnh tập ứng viên, đồng thời phân biệt dữ liệu thiếu với dữ liệu không khớp. Các cột chẩn đoán luật được tách khỏi feature model. Đối chứng ablation và masking ở chương 6 giới hạn nhận định về từng nhóm theo split đã đo; việc có một feature chưa chứng minh nó làm tăng MRR. Vector đặc trưng theo từng cặp là đầu vào cho quá trình huấn luyện và xếp hạng ở [chương 5](#m3-05-modeling).

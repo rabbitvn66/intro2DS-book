@@ -2,6 +2,8 @@
 title: 7. Final Dataset & Reproducibility
 short_title: 07. Dataset
 label: m3-07-dataset
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -180,9 +182,32 @@ if not report["ok"]:
 
 Sau khi kiểm tra thành công, upload thư mục dataset lên Hugging Face Dataset repository công khai, kiểm tra sáu config trong viewer, và dùng link thực tế để nộp. Không upload nhầm manifest nội bộ hay dữ liệu ngoài phạm vi member.
 
-## 7.5. Trạng thái công bố
+## 7.5. Phạm vi artifact bàn giao
 
-Chưa có link Hugging Face cuối hoặc manifest export thực nghiệm trong snapshot Book được đối chiếu. Do đó không khẳng định dataset đã upload hoặc checker đã pass trên bản cuối. Khi có artifact kiểm định thực tế, cần bổ sung link, run ID, số dòng và shard từng bảng, checksum và kết quả kiểm tra; không dùng số liệu pilot M2 để thay cho thống kê dataset M3.
+Gói kết quả model cung cấp predictions trên các publication thuộc split cùng
+manifest của stage `run_tv3`. Các số dưới mô tả bảng dự đoán nguồn dùng cho
+export; chúng chưa phải số dòng/shard của dataset sáu bảng sau khi lọc member.
+
+```{code-cell} python
+:tags: [remove-input]
+import sys
+from pathlib import Path
+from IPython.display import display
+for base in [Path.cwd(), *Path.cwd().parents]:
+    if (base / "model_results.py").is_file():
+        sys.path.insert(0, str(base)); break
+import model_results as mr
+result = mr.load()
+display(mr.table([{"Stage manifest": result["manifest"]["stage"],
+    "Phạm vi dự đoán": result["manifest"]["scope"],
+    "Publication": result["summary"]["publications"], "Dòng predictions": result["summary"]["predictions"],
+    "SHA-256 predictions nguồn": result["manifest"]["output_sha256"]["predictions.parquet"]}]))
+```
+
+Nguồn chia sẻ không kèm manifest export, checker của dataset cuối hoặc link
+Hugging Face đã xác minh. Phạm vi kiểm tra ở đây là outputs model và contract
+bàn giao. Kiểm định sáu bảng, số shard và phạm vi member thuộc bước export
+riêng; điểm model được trình bày tại chương 6.
 
 Nguồn: [pipeline.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/pipeline.py), [contracts.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/contracts.py), [export.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/export.py), [yêu cầu M3](https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/matching/).
 

@@ -8,6 +8,7 @@ Code cell không gọi crawler, API hoặc đọc corpus ngoài repo.
 | `m1_colab_time_ram.json` | Trích đoạn report benchmark Colab, tách khỏi snapshot corpus và giữ nguồn của phép đo |
 | `evaluation_benchmarks.json` | Số đo từng run pilot M1, với commit nguồn và điều kiện thực nghiệm riêng |
 | `label_audit/` | Replay rule trên manual, không phải kết quả model hoặc đánh giá toàn auto pool |
+| `m3/model_results/` | Report model toàn nhóm, split, test-entry ranks và checksum nguồn; MRR/CI đã tính lại từ predictions, tách khỏi replay nhãn và kiểm định dataset cuối |
 | `m1_preserve_summary.json`, `m2_qa_report.json` | Pilot offline 60 publication/94 version, không cộng vào kết quả toàn range |
 
 Mỗi phép đo cần giữ scope, snapshot, mẫu số và provenance tương ứng. State xác

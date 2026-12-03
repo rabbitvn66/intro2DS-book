@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "definition": "Two independent trainings of the same code on the same recorded inputs. Bytes compared with SHA-256; experiments.json is compared after removing metadata.run_at (the only field that differs); manifests are compared after removing output_sha256.",
+  "runs": {
+    "run_a": "model_r1",
+    "run_b": "model_r2"
+  },
+  "run_at": {
+    "run_a": "2026-12-02T16:27:03+00:00",
+    "run_b": "2026-12-03T10:58:08+00:00"
+  },
+  "manifest_without_outputs_identical": true,
+  "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "files": {
+    "predictions.parquet": {
+      "sha256_run_a": "019db100c4b182eaadcae7eeaff84abaf9711b13a28694a6fd367964fd0070d5",
+      "sha256_run_b": "019db100c4b182eaadcae7eeaff84abaf9711b13a28694a6fd367964fd0070d5",
+      "byte_identical": true,
+      "bytes": 3788182,
+      "rows": 113719
+    },
+    "metrics.json": {
+      "sha256_run_a": "0e8899dc6f7c156eb5e888d0ff0f3cf0771281d84bb9bd7d84af120beef2d063",
+      "sha256_run_b": "0e8899dc6f7c156eb5e888d0ff0f3cf0771281d84bb9bd7d84af120beef2d063",
+      "byte_identical": true,
+      "bytes": 10562
+    },
+    "experiments.json": {
+      "sha256_run_a": "e935411df20f25c2adf5ad19a1b262d736f46f3654e315884b9ff94f30efc438",
+      "sha256_run_b": "333bb902d81f7b89cf4d1244b2a882a757b3ce29c4f4519d3097cb7e6bbc016f",
+      "byte_identical": false,
+      "identical_after_removing": "metadata.run_at",
+      "content_identical_after_removal": true
+    }
+  },
+  "scope": "Shows determinism of this pipeline in the recorded environment (library versions are part of metrics.json). It does not show the same bytes on other library versions or hardware, and the original input bytes are not re-verified."
+}

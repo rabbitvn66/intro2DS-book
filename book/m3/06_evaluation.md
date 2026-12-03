@@ -245,10 +245,18 @@ display(mr.table([{"Wall toàn gói (s)": timing["wall_seconds"],
     "Peak RSS getrusage (GiB)": timing["peak_rss_bytes_getrusage"]/2**30,
     "Mẫu RSS": timing["rss_sampled"]["n"]}],
     decimals=["Wall toàn gói (s)", "Wall toàn gói (phút)", "Peak RSS getrusage (GiB)"]))
-stages = [{"Công đoạn": name, "Wall (s)": seconds}
-          for name, seconds in timing["group_wall_seconds"].items()
-          if name != "run_experiments (tổng các thí nghiệm)"]
-display(mr.table(stages, decimals=["Wall (s)"]))
+groups = {name: seconds for name, seconds in timing["group_wall_seconds"].items()
+          if name != "run_experiments (tổng các thí nghiệm)"}
+stages = [{"Công đoạn": name, "Wall (s)": seconds} for name, seconds in groups.items()]
+unassigned = timing["wall_seconds"] - sum(groups.values())
+def timing_row(name, seconds):
+    return {"Công đoạn": name, "Wall (s)": f"{seconds:,.1f}", "Wall (phút)": f"{seconds/60:,.2f}",
+            "% wall toàn gói": f"{100*seconds/timing['wall_seconds']:.2f}%"}
+display(mr.table([timing_row(r["Công đoạn"], r["Wall (s)"]) for r in stages]
+                 + [timing_row("Phần wall chưa gán cho công đoạn nào ở trên", unassigned)]))
+mask_seconds = groups["mask (thí nghiệm che)"]
+print(f"Bỏ thí nghiệm che: {timing['wall_seconds']:,.1f} - {mask_seconds:,.1f} = "
+      f"{timing['wall_seconds']-mask_seconds:,.1f} s, khoảng {(timing['wall_seconds']-mask_seconds)/60:.1f} phút.")
 fig = go.Figure(go.Bar(x=[r["Wall (s)"] for r in stages], y=[r["Công đoạn"] for r in stages],
                       orientation="h", hovertemplate="%{y}<br>%{x:.3f} s<extra></extra>"))
 fig.update_layout(template="plotly_white", height=480, title="Thời gian theo công đoạn của gói thí nghiệm", xaxis_title="Giây")
@@ -257,7 +265,11 @@ fig.show()
 
 Wall toàn gói gồm CV theo lưới, ablation, masking, refit, predict và evaluate.
 `run_experiments` là công đoạn cha đã chứa các thí nghiệm con nên không được
-cộng thêm vào tổng các con. Report ghi môi trường Linux trên WSL2; RAM trong
+cộng thêm vào tổng các con. Mẫu số của cột phần trăm là wall toàn gói; dòng cuối
+là phần wall không thuộc công đoạn nào được đo riêng ở trên (gồm cả phần chi phí
+của `run_experiments` ngoài các thí nghiệm con). Thí nghiệm che chiếm phần lớn
+thời gian, nên nếu bỏ nó thì phần còn lại khoảng 13 phút. Con số này chỉ là phép
+trừ từ báo cáo, không phải một lần chạy lại không có thí nghiệm che. Report ghi môi trường Linux trên WSL2; RAM trong
 bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có
 phạm vi riêng với benchmark thu thập M1 và benchmark parser M2. Chưa có đối
 chứng tốc độ giữa các model trong cùng điều kiện đo.

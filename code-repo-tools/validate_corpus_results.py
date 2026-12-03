@@ -30,8 +30,25 @@ def validate(root):
         assert sum(m2["version_status"].values()) == m2["versions"]
         assert m1["sizes"]["papers_measured"] + m1["sizes"]["papers_unmeasured"] == len(papers)
         assert 0 <= m2["elements_after"] <= m2["elements_before"]
-        assert 0 <= m2["bibtex_after"] <= m2["bibtex_before"]
+        assert m2["bibtex_after"] >= 0
+        if m2["bibtex_before"] is not None:
+            assert m2["bibtex_after"] <= m2["bibtex_before"]
+        else:
+            assert m2.get("unavailable_measurements", {}).get("bibtex_before")
         assert 0 <= m2["citation_found"] <= m2["citation_total"]
+        if "ok_or_partial" in m2["version_status"]:
+            assert m2["status_detail_available"] is False
+            assert m2["version_status"]["ok_or_partial"] == m2["output_root_versions"]
+            assert m2["publication_status"]["ok_or_partial"] == sum(int(p["m2_usable_versions"]) > 0 for p in papers)
+            assert "ok" not in m2["publication_status"] and "partial" not in m2["publication_status"]
+        if m2.get("version_failures_file"):
+            with (root / m2["version_failures_file"]).open(encoding="utf-8") as stream:
+                failures = list(csv.DictReader(stream))
+            assert len(failures) == len({(r["arxiv_id"], r["version"]) for r in failures}) == m2["version_status"]["failed"]
+            failed_ids = {r["arxiv_id"] for r in failures}
+            assert {p["arxiv_id"] for p in papers if p["m2_status"] == "failed"} == {
+                p["arxiv_id"] for p in papers if p["arxiv_id"] in failed_ids and int(p["m2_usable_versions"]) == 0}
+            assert all(p["arxiv_id"] not in failed_ids and int(p["m2_usable_versions"]) == 0 for p in papers if p["m2_status"] == "no_tex")
         if m1.get("collection_audit_file"):
             audit_path = root / m1["collection_audit_file"]
             audit = json.loads(audit_path.read_text(encoding="utf-8"))

@@ -2,6 +2,8 @@
 title: 10. Conclusion & Limitations
 short_title: 10. Conclusion
 label: m2-10-conclusion
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -25,7 +27,33 @@ Các ca không có source, không xác định được root, dependency thiếu
 
 Validator xác nhận những điều kiện được kiểm tra về schema, ID, khóa tham chiếu và cây. Một cây hợp lệ vẫn có thể thiếu nội dung do nguồn hoặc macro không được hỗ trợ. `multi_parent` và `duplicate_edge` trong cùng publication/version là vấn đề cấu trúc; không giải thích chúng như kết quả bình thường của dedup. Cùng element có parent khác giữa hai version vẫn có thể hợp lệ.
 
-Các bảng định lượng theo snapshot nằm tại [chương 8](08_results_qa.md). Chương kết luận giữ cách diễn giải và giới hạn xử lý, không dùng bảng pilot riêng làm kết quả chung của các range. Source profiling và benchmark có artifact, mẫu số và điều kiện đo riêng.
+Các bảng định lượng theo snapshot nằm tại [chương 8](08_results_qa.md).
+Tổng hợp publication sử dụng cùng nguồn dữ liệu với chương đó:
+
+```{code-cell} python
+:tags: [remove-input]
+import sys
+from pathlib import Path
+from IPython.display import display
+for base in [Path.cwd(), *Path.cwd().parents]:
+    if (base / "corpus_results.py").is_file():
+        sys.path.insert(0, str(base)); break
+import corpus_results as cr
+ranges, _ = cr.load_ranges()
+summary = cr.group_summary(ranges)
+display(cr.table([{"Range có số liệu": summary["ranges"], "ID được giao": summary["assigned"],
+    "Có output ok/partial": summary["m2_usable"], "Usage success rate": summary["m2_usage_rate"],
+    "no_tex": summary["m2_no_tex"], "Lỗi/skip": summary["m2_failed"],
+    "Thiếu kết quả": summary["m2_missing"], "Strict ok": summary["m2_ok"]}],
+    percent=["Usage success rate"]))
+```
+
+Tỷ lệ toàn nhóm lấy tổng tử số chia tổng ID được giao, không lấy trung bình
+các tỷ lệ đã làm tròn. Bản gộp `24120085` có đủ bằng chứng đếm hợp `ok/partial`
+nhưng chưa có processing report để tách hai trạng thái, nên strict `ok` và
+`partial` toàn nhóm chưa xác định. Phần output có cảnh báo vẫn cần được đánh
+giá theo tác vụ; không dùng usage làm tỷ lệ nội dung hoàn chỉnh. Source
+profiling và benchmark giữ artifact, mẫu số và điều kiện đo riêng.
 
 ## 10.3. Các giới hạn ảnh hưởng dữ liệu
 

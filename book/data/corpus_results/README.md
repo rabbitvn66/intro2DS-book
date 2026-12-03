@@ -18,7 +18,9 @@ Publication denominators include every assigned ID. Version denominators include
 
 For corpus-size comparisons, `before_bytes` and `after_m1_bytes` must be paired over the same `papers_measured` publications with complete measurements for all versions; excluded publications are counted in `papers_unmeasured`. Parser-derived source bytes are never substituted for the M1 corpus view.
 
-To add 24120085, replace its pending JSON with exported available data plus its two CSV files. No page edits, member arrays or chart edits are needed. Keep source provenance and validate sums before rebuilding.
+New ranges use the same available JSON and coverage CSV schema; tables and charts scan these files automatically. Keep source provenance and validate sums before rebuilding.
+
+For a verified merged snapshot without per-publication processing reports, `m2_verified_summary` may point to a normalized JSON containing `summary`, `publications`, `evidence`, and `definition`. `ok_or_partial` is a measurement bucket, not a parser status. It preserves known output coverage while strict ok/partial classification remains unknown. `status_detail_available: false` prevents reporting a strict ok rate from this bucket. Version no_tex/failure counts can be retained only when the source QA scopes and overlaps have been checked. Complete failure examples and publication registries may identify no-output publications as failed/no_tex separately. An unavailable pre-dedup count is null with its explanation in `unavailable_measurements`; never sum overlapping run totals.
 
 The CSVs contain per-publication/version coverage only, not article text. Raw JSON bundles and downloads stay outside this directory. The independent Colab benchmark in `../m1_colab_time_ram.json` is not a runtime measurement for these corpus snapshots.
 

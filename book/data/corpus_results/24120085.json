@@ -1,9 +1,305 @@
 {
   "schema_version": 1,
   "member": "24120085",
-  "status": "pending",
+  "status": "available",
   "expected_publications": 5000,
-  "m1": null,
-  "m2": null,
-  "source": null
+  "m1": {
+    "assigned": 5000,
+    "observed": 5000,
+    "complete": 4972,
+    "versions": 8814,
+    "incomplete_by_reason": {
+      "download_failed": 27,
+      "extract_failed": 1
+    },
+    "failure_counts": [
+      {
+        "stage": "download",
+        "error_code": "NOT_FOUND",
+        "versions": 32,
+        "publications": 27
+      },
+      {
+        "stage": "extract",
+        "error_code": "UNSUPPORTED_FORMAT",
+        "versions": 1,
+        "publications": 1
+      }
+    ],
+    "metadata_status": {
+      "ok": 5000
+    },
+    "extract_status": {
+      "ok": 8359,
+      "empty": 422,
+      "pending": 32,
+      "failed": 1
+    },
+    "references_status": {
+      "ok": 4758,
+      "empty": 240,
+      "failed": 2
+    },
+    "references_total": 227679,
+    "references_with_arxiv": 121615,
+    "version_histogram": {
+      "3": 570,
+      "1": 2536,
+      "2": 1582,
+      "4": 208,
+      "5": 71,
+      "6": 20,
+      "7": 9,
+      "8": 3,
+      "10": 1
+    },
+    "sizes": {
+      "papers_measured": 4972,
+      "papers_unmeasured": 28,
+      "before_bytes": 51426970344,
+      "after_m1_bytes": 5417961662,
+      "definition": "Paired publication totals over all recorded versions: original unpacked bytes from complete audit scans versus m1_source bytes. Missing measurements are excluded together."
+    }
+  },
+  "m2": {
+    "versions": 8814,
+    "versions_with_tex": null,
+    "status_detail_available": false,
+    "publication_status": {
+      "ok_or_partial": 4617,
+      "no_tex": 295,
+      "failed": 88
+    },
+    "publications_reported": 5000,
+    "version_status": {
+      "ok_or_partial": 8182,
+      "no_tex": 454,
+      "failed": 178,
+      "skipped": 0
+    },
+    "elements_before": 4825571,
+    "elements_after": 3151547,
+    "bibtex_before": null,
+    "bibtex_after": 4338872,
+    "elements_by_kind": {
+      "abstract": 4220,
+      "acknowledgements": 2253,
+      "equation": 178833,
+      "section": 41424,
+      "subsection": 54263,
+      "list_item": 89309,
+      "list": 23683,
+      "paragraph": 770583,
+      "document": 8182,
+      "sentence": 1878512,
+      "figure": 72357,
+      "appendix": 3394,
+      "paragraph_heading": 20015,
+      "subsubsection": 12583,
+      "subparagraph_heading": 68,
+      "part": 27,
+      "chapter": 23
+    },
+    "validation_errors": 0,
+    "validation_warnings": 1444,
+    "citation_found": 244260,
+    "citation_total": 245702,
+    "missing_table_versions": null,
+    "unexpected_table_versions": null,
+    "output_root_versions": 8182,
+    "hierarchy_versions": 8182,
+    "root_only_versions": 0,
+    "table_coverage_file": "qa/24120085_table_versions.csv",
+    "version_failures_file": "evidence/24120085_m2_version_failures.csv",
+    "table_qa": {
+      "structural_errors": 0,
+      "usable_roots": 8182,
+      "versions_with_hierarchy": 8182,
+      "root_only_versions": 0,
+      "scope": "Independent current-code validator over checksum-verified merged Parquet, including public/internal hierarchy; not a parser rerun or manual full-text audit."
+    },
+    "unavailable_measurements": {
+      "bibtex_before": "Per-publication pre-dedup counts for the selected merged scope are absent. Summing run totals would count seven overlapping publications twice.",
+      "parser_status": "Per-publication/version processing_report.json is not shared; ok/partial remain a combined statistical bucket, not a parser status.",
+      "version_table_consistency": "No independent complete version-status registry for the merged scope."
+    },
+    "reported_failed_publications": 85,
+    "publications_missing": 0
+  },
+  "coverage_file": "24120085_papers.csv",
+  "versions_file": "24120085_versions.csv",
+  "source": {
+    "url": "https://drive.google.com/drive/folders/1iZz2TpGrALcVPCsjpc8daHgOM8hyzrf4",
+    "snapshot_policy": "Whole-paper latest validated M1 in README order; retain latest failed snapshot when none validates. M2 follows merge_report newest-wins order with seven overlapping publications.",
+    "m1_assets": "Only JSON/JSONL shared; source status and byte sizes are reported from manifest/audit, not remeasured TeX/archive assets.",
+    "m2_status_detail": "Per-version processing reports absent. Combined ok/partial comes from verified output roots; complete failure lists and publication registries identify no_tex/failed among publications without output.",
+    "audit_file": "evidence/24120085_source_audit.json"
+  },
+  "evidence": {
+    "m1": [
+      {
+        "directory": "tmp\\corpus_results\\24120085\\canonical_m1",
+        "ids_sha256": "5d54ec1acb77cb52abf81fa4e36f63a089bd6145bb6c18e8de87a76c5aeb1404",
+        "overlay_manifest_sha256": "35a7d0411b56faa8d2391b1f38b7133e1a1a5561b1e98a1ee4095bdcc2532232"
+      },
+      {
+        "name": "M1_autoreserve_24120085.json.tar.gz",
+        "file_id": "14MYCkcofboDOs0ykivR40gGWepKiY6HL",
+        "bytes": 851933,
+        "sha256": "766294e697491ac767be3d2247cc8a236f0200ad2b4b7b45d118a6aed1f417aa"
+      },
+      {
+        "name": "M1_manual15_24120085_v2.json.tar.gz",
+        "file_id": "1dT10TNpjHNHNobZWo5m3eJ3ppn9UybOc",
+        "bytes": 141055,
+        "sha256": "d7078c6fb6d6c8239636f6e78e27f16ca5a8b9f93c376c0bd8987240941e15d6"
+      },
+      {
+        "name": "M1_manual15_24120085.json.tar.gz",
+        "file_id": "1o5PZrAHFpYwsJaLcoJRRz0f79g9jis6F",
+        "bytes": 101920,
+        "sha256": "f54c5bca70e458b4b1dd5fb0a247aec07165a32172db0a4c83e20f164f437e8b"
+      },
+      {
+        "name": "M1_preserve_24120085_full.json.tar.gz",
+        "file_id": "1oP1IDwFBMAXTdvk0nSOHdmJKDoxTLKt7",
+        "bytes": 15753889,
+        "sha256": "882b9fdb6c6db7100ecad1b616b1314ed5ed8f2f912f554662cf31dde26c65e3"
+      },
+      {
+        "name": "M1_rest_24120085.json.tar.gz",
+        "file_id": "1dr4RPKpmPKRgeYZ3Pl4H0d1Y355cPXOI",
+        "bytes": 33295649,
+        "sha256": "993181d6328f2f74de0908cc3c88d98aeedf77798c4b26383dd1a9a60109baa6"
+      },
+      {
+        "name": "M1_rest_d1_24120085.json.tar.gz",
+        "file_id": "1KpwTvRE932wVZW1YcP41YrkdB8J5tcDb",
+        "bytes": 16096826,
+        "sha256": "1c0b14ff87684819356871c75fd60930fdefb3cb3ae7da94c12746566ae27f5e"
+      },
+      {
+        "name": "M1_selected_24120085_b.json.tar.gz",
+        "file_id": "1bQB3ioIcmwq5G5lMIWNr8_pS-x21iS_b",
+        "bytes": 4814971,
+        "sha256": "2c5ae70b4eba9a6a65fd93d2e650dd0e1db5dc3cbe97609456edf058252551f5"
+      },
+      {
+        "name": "M1_selected_24120085.json.tar.gz",
+        "file_id": "1wCYVDsmUc-iyGx78C9NKQ0V1lxCD_I1t",
+        "bytes": 25973,
+        "sha256": "597826ffd04abeb2f2b4fbee3ce6be7f8b1db039c6541b6132fa5ace53ae0bff"
+      }
+    ],
+    "m2": [
+      {
+        "name": "bibtex.parquet",
+        "bytes": 444922392,
+        "sha256": "ae1ede4c0a7394867826cf83b3ec5e00069d9c202b67fdd58e91d1a953b3b5fc",
+        "source_checksum_verified": true,
+        "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+      },
+      {
+        "name": "hierarchy_internal.parquet",
+        "bytes": 52008276,
+        "sha256": "4f53908dc80ae2a3222c20e0ab6030eea67b4bef18984d5425d24dd735c833d2",
+        "source_checksum_verified": false,
+        "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+      },
+      {
+        "name": "hierarchy.parquet",
+        "bytes": 34790419,
+        "sha256": "ffa0e1748063d979eb0863e0cdc20adab398833f2fcfe81be0ee8905f88b2cbd",
+        "source_checksum_verified": true,
+        "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+      },
+      {
+        "name": "elements.parquet",
+        "bytes": 321426758,
+        "sha256": "f26e544416f4c86ebdf398d3658039a8e826788bf3b191303716de08b66b46bd",
+        "source_checksum_verified": true,
+        "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+      },
+      {
+        "file": "m2_reports.tar.gz",
+        "sha256": "424d4745ca6a5ad95ec8fd0284c3bf8e59cce9cfd725b873720ba2b1e728889d",
+        "records": [
+          {
+            "path": "m2_autoreserve/benchmark_autoreserve_r1.json",
+            "bytes": 4473,
+            "sha256": "594e29d68f4d0007fc8b4ed46002307b66cf4cfb19af517697e6af283626aa29"
+          },
+          {
+            "path": "m2_manual15/benchmark_manual15_r2.json",
+            "bytes": 4441,
+            "sha256": "878ab24721cf89e68c8e21f36d653392dd31dc356ecc2db11f37a88ae2ff31ac"
+          },
+          {
+            "path": "m2_rest/benchmark_rest_r1.json",
+            "bytes": 13682,
+            "sha256": "0729bc95a62198b70470e50c4b5ecb4de90e28cffe947c968faebecb30416fd4"
+          },
+          {
+            "path": "m2_rest_d1/benchmark_rest_d1_r1.json",
+            "bytes": 8177,
+            "sha256": "32f9ac23fb24e8f23b3097ea1b15871e7dd52b46b49c6aa77719083a6985be5b"
+          },
+          {
+            "path": "m2_selected/benchmark_selected_r1.json",
+            "bytes": 4473,
+            "sha256": "4e918d7d96baca7bf6bdbcd82caf608958154b9be52e339f6b9f854f84301efe"
+          },
+          {
+            "path": "m2_autoreserve/autoreserve_r1/tables/qa_report.json",
+            "bytes": 46829,
+            "sha256": "be51651dbe5bafcb775e80d9d35d3aa586577e23ed2d01ae1e4c7d12290e9b35"
+          },
+          {
+            "path": "m2_manual15/manual15_r2/tables/qa_report.json",
+            "bytes": 17357,
+            "sha256": "331fad9f1b0466a2e714b2ec25bf87a27687f5c9d30924c3aa63a51a7291372a"
+          },
+          {
+            "path": "m2_rest/rest_r1/tables/qa_report.json",
+            "bytes": 1396857,
+            "sha256": "986763fd7e6a5554f91b25e105092c02c627918aa959938e4a3b90cd0dcfea11"
+          },
+          {
+            "path": "m2_rest_d1/rest_d1_r1/tables/qa_report.json",
+            "bytes": 652946,
+            "sha256": "da619a1935d027577f3bb5cec5508c8a3719c098ff5efd7b6d01e00b407bd599"
+          },
+          {
+            "path": "m2_selected/selected_r1/tables/qa_report.json",
+            "bytes": 188785,
+            "sha256": "cdaa207bfbd6c807fb92f5d9d93c8d6e4beaebed4df4b7606d25621dd974ff12"
+          }
+        ]
+      },
+      {
+        "file": "merge_report.json",
+        "sha256": "06fce8704168c688d39b7676642bb1e05dcaf57651c1777d0f58f6f4f2cb95c0",
+        "removed_duplicate_publications": 7,
+        "removed_duplicate_usable_versions": 12
+      },
+      {
+        "file": "validation.json",
+        "sha256": "7be08bd3b9b07b93959fcaaa4122445e584b5cfe64cee067e33a166024df9614",
+        "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc"
+      },
+      {
+        "file": "tmp\\corpus_results\\24120085\\normalized_m2.json",
+        "sha256": "b41c9b94d812d72b8765768f34c1047b23deaa40de1402f694d1e01d48bc4196",
+        "definition": "Merged Parquet coverage measured independently; no_tex/failure version counts from five source QA reports whose only overlap consists of seven usable selected/manual papers. The complete 178 failed-version examples and all publication registries are retained: without-output publications having any failed version are failed (88); all remaining without-output publications have only no_tex (295), since skipped=0. Strict ok/partial remain unknown. Benchmark counts 85 all-failed/skipped publications, excluding three mixed failed/no_tex publications. Bibliography after count is merged table rows, not unique scholarly works."
+      }
+    ]
+  },
+  "definitions": {
+    "m1_complete": "Metadata ok, expected/observed version sets equal and contiguous, every version download ok and extraction ok/empty. References measured separately.",
+    "m2_ok": "At least one ok version; all other recorded versions ok/no_tex.",
+    "m2_partial": "At least one ok/partial version with output, but some recorded version is partial/failed/skipped. Output can be root-only; usefulness depends on diagnostics and the downstream task.",
+    "m2_usage_success": "Status-based ok + partial, not verified content completeness; no_tex, failed, skipped, missing are excluded from numerator. Assigned publications form the publication denominator; recorded M2 versions form the version denominator. For a merged snapshot with combined ok_or_partial counts, the same union is measured by checksum-verified root coverage and source QA export contracts; strict ok and partial rates are unavailable.",
+    "m2_hierarchy_versions": "Versions with actual hierarchy edges; distinct from versions with only a document root. Unknown measurements stay null.",
+    "m2_publication_no_output": "With no output, any failed version yields failed (88), including three mixed failed/no_tex publications; otherwise no_tex (295). Complete source QA failures, registries and zero skipped versions support this classification. Benchmark publications_failed=85 counts only all-failed/skipped papers."
+  }
 }

@@ -140,33 +140,98 @@ là easy. Khoảng tin cậy chạm 1 không bảo đảm mọi publication ngo�
 
 ## 6.4. Ablation theo nhóm feature
 
-Ablation dùng Logistic Regression, giữ `C` đã chọn của mô hình đủ feature rồi
-bỏ lần lượt một nhóm. Các nhóm gồm title base, title fuzzy, title relative,
-author, year, ID và other. Đây là phép thử theo nhóm trong cùng pipeline,
-không phải điểm đóng góp độc lập của từng feature.
+Ablation trong pipeline chính dùng Logistic Regression: hàm `_ablation` gắn cứng
+`estimator="logreg"` và giữ `C` tốt nhất của LR CV, không phụ thuộc mô hình được
+chọn ([`experiments.py`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/experiments.py#L350-L373)).
+Vì mô hình được chọn là LightGBM ranker, nhóm đã chạy thêm cùng quy trình với
+LightGBM, là một lần chạy riêng ngoài gói `model_r2`. Cấu hình được giữ cố định là
+`n_estimators=100`, `num_leaves=8`, `min_child_samples=5`, seed 2026. Mỗi lần bỏ một
+nhóm đi qua `_fit_select` với lưới một cấu hình: CV năm fold theo paper train, fit
+trên train rồi chấm valid/test một lần. Chỉ estimator khác với ablation LR.
+
+Các nhóm gồm title base, title fuzzy, title relative, author, year, ID và other. Đây
+là phép thử theo nhóm trong cùng pipeline, không phải điểm đóng góp độc lập của
+từng feature. Δ là MRR@5 khi bỏ nhóm trừ MRR@5 đủ feature của cùng mô hình, nên Δ
+âm nghĩa là nhóm có ích. ΔCV dùng macro-MRR@5 trên paper manual train như ở
+[](#m3-05-modeling); Δtest là MRR@5 micro trên entry test. Điểm valid bằng 1,0000 ở
+mọi cấu hình của cả hai mô hình, nên không đưa vào bảng.
 
 ```{code-cell} python
 :tags: [remove-input]
-full = experiments["logistic_regression"]["test"]["mrr_at_5"]
-ablation = []
-for name, item in experiments["ablation"]["runs"].items():
-    ablation.append({"Nhóm bị bỏ": item["dropped_group"], "Số cột bị bỏ": len(item["dropped_columns"]),
-        "C giữ cố định": item["hyperparameters"]["C"], "Test MRR@5": item["test"]["mrr_at_5"],
-        "Delta so với LR đủ feature": item["test"]["mrr_at_5"] - full})
-display(mr.table(ablation, decimals=["Test MRR@5", "Delta so với LR đủ feature"]))
-fig = go.Figure(go.Bar(x=[r["Delta so với LR đủ feature"] for r in ablation],
-    y=[r["Nhóm bị bỏ"] for r in ablation], orientation="h",
-    hovertemplate="Bỏ %{y}<br>Delta MRR@5 %{x:+.6f}<extra></extra>"))
+import hashlib
+import json
+folder = mr.DATA.parent / "ablation_lgbm"
+provenance = json.loads((folder / "provenance.json").read_text(encoding="utf-8"))
+for name, digest in provenance["files_sha256"].items():
+    raw = (folder / name).read_bytes().replace(b"\r\n", b"\n")  # tolerate CRLF checkouts
+    assert hashlib.sha256(raw).hexdigest() == digest, name
+lgbm = json.loads((folder / "ablation_lgbm.json").read_text(encoding="utf-8"))["ablation_lgbm"]
+groups = ["title_base", "title_fuzzy", "title_relative", "author", "year", "id", "other"]
+lr_full, lgbm_full = experiments["logistic_regression"], lgbm["reference"]
+assert abs(lgbm_full["test_mrr_at_5"] - experiments["lightgbm_ranker"]["test"]["mrr_at_5"]) < 1e-12
+assert abs(lgbm_full["cv_mrr_at_5"] - experiments["lightgbm_ranker"]["selection"]["cv_mrr_at_5"]) < 1e-12
+delta = {"LightGBM Ranker": {"cv": [], "test": []}, "Logistic Regression": {"cv": [], "test": []}}
+for group in groups:
+    run = lgbm["runs"][f"drop_{group}"]
+    delta["LightGBM Ranker"]["cv"].append(run["selection"]["cv_mrr_at_5"] - lgbm_full["cv_mrr_at_5"])
+    delta["LightGBM Ranker"]["test"].append(run["test"]["mrr_at_5"] - lgbm_full["test_mrr_at_5"])
+    run = experiments["ablation"]["runs"][f"drop_{group}"]
+    delta["Logistic Regression"]["cv"].append(run["selection"]["cv_mrr_at_5"] - lr_full["selection"]["cv_mrr_at_5"])
+    delta["Logistic Regression"]["test"].append(run["test"]["mrr_at_5"] - lr_full["test"]["mrr_at_5"])
+def signed(x):
+    return "0.0000" if abs(x) < 5e-5 else f"{x:+.4f}".replace("-", "−")
+display(mr.table([{"Model": "LightGBM Ranker", "CV manual macro": lgbm_full["cv_mrr_at_5"],
+        "Valid MRR@5": lgbm_full["valid_mrr_at_5"], "Test MRR@5": lgbm_full["test_mrr_at_5"]},
+    {"Model": "Logistic Regression", "CV manual macro": lr_full["selection"]["cv_mrr_at_5"],
+        "Valid MRR@5": lr_full["valid"]["mrr_at_5"], "Test MRR@5": lr_full["test"]["mrr_at_5"]}],
+    decimals=["CV manual macro", "Valid MRR@5", "Test MRR@5"]))
+display(mr.table([{"Nhóm bị bỏ": group,
+    "LGBM ΔCV": signed(delta["LightGBM Ranker"]["cv"][i]), "LGBM Δtest": signed(delta["LightGBM Ranker"]["test"][i]),
+    "LR ΔCV": signed(delta["Logistic Regression"]["cv"][i]), "LR Δtest": signed(delta["Logistic Regression"]["test"][i])}
+    for i, group in enumerate(groups)]))
+one_entry = 0.5 / metrics["test"]["entries"]  # one test entry moving from rank 1 to rank 2
+def reference_lines(show):
+    if not show:
+        return [], []
+    shapes = [dict(type="line", x0=s*one_entry, x1=s*one_entry, y0=0, y1=1, yref="paper",
+                   line=dict(color="#B04A4A", dash="dot")) for s in (-1, 1)]
+    notes = [dict(x=s*one_entry, y=1.02, yref="paper", text=f"{s*one_entry:+.4f}: 1 entry hạng 1→2".replace("-", "−"),
+                  showarrow=False, font=dict(size=11, color="#B04A4A")) for s in (-1, 1)]
+    return shapes, notes
+fig = go.Figure()
+for model, color in [("LightGBM Ranker", "#168678"), ("Logistic Regression", "#4C72B0")]:
+    fig.add_bar(y=groups, x=delta[model]["test"], orientation="h", name=model, marker_color=color,
+                hovertemplate="Bỏ %{y}<br>Δ %{x:+.6f}<extra>%{fullData.name}</extra>")
+buttons = []
+for key, label, title, show in [("test", "Δtest", "Ablation: thay đổi test MRR@5 khi bỏ nhóm", True),
+                                ("cv", "ΔCV", "Ablation: thay đổi CV macro-MRR@5 khi bỏ nhóm", False)]:
+    shapes, notes = reference_lines(show)
+    buttons.append(dict(label=label, method="update", args=[
+        {"x": [delta[m][key] for m in delta]},
+        {"title": title, "shapes": shapes, "annotations": notes}]))
+shapes, notes = reference_lines(True)
+fig.update_layout(barmode="group", template="plotly_white", shapes=shapes, annotations=notes,
+                  title="Ablation: thay đổi test MRR@5 khi bỏ nhóm", xaxis_title="MRR sau khi bỏ nhóm − MRR đủ feature",
+                  yaxis=dict(autorange="reversed", title="Nhóm feature"),
+                  updatemenus=[dict(buttons=buttons, x=0, y=1.25, xanchor="left")])
 fig.add_vline(x=0, line_color="#555555")
-fig.update_layout(template="plotly_white", title="Ablation: thay đổi test MRR so với LR đủ feature",
-                  xaxis_title="MRR sau khi bỏ nhóm − MRR đủ feature", yaxis_title="Nhóm feature")
 fig.show()
+max_delta = {m: max(abs(v) for v in d["test"]) for m, d in delta.items()}
+print(f"Δtest lớn nhất theo giá trị tuyệt đối: LightGBM {max_delta['LightGBM Ranker']:.4f}, "
+      f"LR {max_delta['Logistic Regression']:.4f}; một entry hạng 1→2 = 0,5/{metrics['test']['entries']} = {one_entry:.4f}.")
 ```
 
-Bỏ nhóm tác giả làm điểm giảm trong thử nghiệm này; các phép bỏ nhóm khác có
-thể tăng nhẹ điểm test. Kết quả không ủng hộ kết luận mọi nhóm đều cần thiết
-hoặc thêm feature luôn tốt hơn. Các biến tương quan có thể thay thế nhau và
-holdout nhỏ làm chênh lệch vài thứ hạng thay đổi MRR quan sát được.
+Bỏ riêng từng nhóm làm MRR@5 test thay đổi tối đa 0,0002 với LightGBM và 0,0013
+với LR. Với 399 entry test, 0,0013 tương ứng 0,5/399, tức chỉ một entry tụt từ hạng
+1 xuống hạng 2. Mức này nhỏ hơn nhiều so với độ rộng CI95 của điểm test
+(0,9895–1,0000), và điểm valid đã bão hòa ở 1,0. Vì vậy mọi Δ đều ở mức nhiễu và
+không nhóm nào là không thể thiếu: các nhóm mang thông tin trùng lặp, đặc biệt ba
+nhóm title, và bài toán trên dữ liệu này gần bão hòa. LR và LightGBM cho cùng kết
+luận.
+
+Ablation bỏ từng nhóm vì thế không đủ để xếp hạng tầm quan trọng của các nhóm; dấu
+của Δ trong bảng, kể cả dấu dương ở LR, không nên đọc như thứ tự đóng góp. Hai hướng
+mở rộng chưa chạy là bỏ đồng thời cả ba nhóm title, hoặc chỉ giữ lại một nhóm.
 
 ## 6.5. Masking tín hiệu ID
 
@@ -269,7 +334,9 @@ cộng thêm vào tổng các con. Mẫu số của cột phần trăm là wall 
 là phần wall không thuộc công đoạn nào được đo riêng ở trên (gồm cả phần chi phí
 của `run_experiments` ngoài các thí nghiệm con). Thí nghiệm che chiếm phần lớn
 thời gian, nên nếu bỏ nó thì phần còn lại khoảng 13 phút. Con số này chỉ là phép
-trừ từ báo cáo, không phải một lần chạy lại không có thí nghiệm che. Report ghi môi trường Linux trên WSL2; RAM trong
+trừ từ báo cáo, không phải một lần chạy lại không có thí nghiệm che.
+Ablation LightGBM ở mục 6.4 là lần chạy riêng ngoài gói `model_r2`, mất 9,8 phút
+(589,2 s, gồm 79,5 s fit tham chiếu); thời gian này không cộng vào wall của gói. Report ghi môi trường Linux trên WSL2; RAM trong
 bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có
 phạm vi riêng với benchmark thu thập M1 và benchmark parser M2. Chưa có đối
 chứng tốc độ giữa các model trong cùng điều kiện đo.

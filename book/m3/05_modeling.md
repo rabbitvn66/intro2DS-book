@@ -125,7 +125,8 @@ display(mr.table([{"Model được chọn": mr.MODELS[metrics["selected_model"][
 Model được chọn theo CV rồi fit lại trên tập train. Valid/test dùng để báo cáo
 holdout và các so sánh đã định nghĩa; điểm test không tham gia quy tắc chọn
 model của code. Kết quả test của một model có thể cao hơn model được chọn bởi
-CV, như thể hiện trong [chương đánh giá](06_evaluation.md).
+CV, như thể hiện trong [chương đánh giá](06_evaluation.md). Ablation của pipeline gắn
+cứng Logistic Regression; kết quả ablation với cả hai mô hình nằm ở chương 6, mục 6.4.
 
 ## 5.5. Top-5 và phạm vi tái lập
 

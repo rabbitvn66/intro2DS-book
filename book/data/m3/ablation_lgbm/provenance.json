@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source_file": {
+    "name": "ablation_lgbm.json",
+    "sha256": "a2decbca24ce514592812cddc8834028ebbda39c5c8ca333b9b9a55b2a0b2de8",
+    "bytes": 545352
+  },
+  "script": {
+    "name": "ablation_lgbm.py",
+    "sha256": "5342e09b0a5aeb5d3a576f43b3f2a0c94649decddf49639bd5301fa51cc87825"
+  },
+  "files_sha256": {
+    "ablation_lgbm.json": "8972d6eda43cc570f291b8e083ae9204944b688e8b225c8ef19345370d6f160d"
+  },
+  "transformation": "JSON re-serialized with sorted keys and indent 2; the only content change is that the fields source.experiments_json, source.model_input, source.label_meta (local absolute paths) are set to null",
+  "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "seed": 2026,
+  "source_experiments_sha256": "e935411df20f25c2adf5ad19a1b262d736f46f3654e315884b9ff94f30efc438",
+  "reference_check_against_book": {
+    "status": "ok",
+    "compared": [
+      "cv_mrr_at_5",
+      "valid_mrr_at_5",
+      "test_mrr_at_5",
+      "test_ci95",
+      "fixed_params",
+      "logistic regression ablation deltas"
+    ],
+    "cv_mrr_at_5": 0.9995567375886525,
+    "valid_mrr_at_5": 1.0,
+    "test_mrr_at_5": 0.995405179615706
+  }
+}

@@ -2,6 +2,8 @@
 title: 4. Feature Engineering & Analysis
 short_title: 04. Features
 label: m3-04-features
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -321,67 +323,65 @@ Công cụ không tự xác minh toàn bộ chuỗi manifest, vì vậy cần d�
 
 ### Kết quả thống kê và phân bố giá trị thiếu
 
+Phân tích chẩn đoán dùng pairs của input local `24120046`; chỉ lấy các
+publication thuộc train theo predictions của gói model. Ground truth là
+trường GT có sẵn trong output, không lấy candidate model dự đoán làm nhãn.
+Khóa query được đối chiếu khớp và GT đều thuộc candidate pool của pairs.
+Chưa có byte pairs gốc của lần train toàn nhóm để xác minh hai input giống
+nhau, nên các số dưới không được coi là thống kê feature của toàn nhóm.
+
 ```{code-cell} python
 :tags: [remove-input]
-from pathlib import Path
+import hashlib
 import json
+from pathlib import Path
 import pandas as pd
+import plotly.graph_objects as go
+import plotly.io as pio
 from IPython.display import display
-
-roots = [Path.cwd(), *Path.cwd().parents]
-path = next((p / 'data/m3/feature_analysis.json' for p in roots
-             if (p / 'data/m3/feature_analysis.json').is_file()), None)
-if path is None:
-    print('Chưa có feature_analysis.json của lượt chạy chính thức trong data/m3/.')
-else:
-    report = json.loads(path.read_text(encoding='utf-8'))
-    rows = [{'Feature': name, 'Mean (+)': v['positive']['mean'],
-             'Mean (-)': v['negative']['mean'], 'Median (+)': v['positive']['median'],
-             'Median (-)': v['negative']['median'], 'Null rate': v['null_rate'],
-             'ROC-AUC': v['auc']} for name, v in report.items()]
-    stats = pd.DataFrame(rows, columns=['Feature','Mean (+)','Mean (-)','Median (+)',
-                                        'Median (-)','Null rate','ROC-AUC'])
-    display(stats.style.hide(axis='index').format(precision=3, na_rep='N/A',
-            formatter={'Null rate':'{:.1%}'}).set_properties(**{'text-align':'left'}, subset=['Feature']))
+pio.renderers.default="plotly_mimetype"
+root=next(base/"data/m3" for base in [Path.cwd(),*Path.cwd().parents]
+          if (base/"data/m3/feature_analysis.json").is_file())
+scope=json.loads((root/"feature_analysis.provenance.json").read_text(encoding="utf-8"))
+for name,key in [("feature_analysis.json","feature_analysis_sha256"),("feature_analysis_manual.json","manual_analysis_sha256")]:
+    assert hashlib.sha256((root/name).read_bytes()).hexdigest()==scope[key]
+reports={"Train có GT (manual + auto)":json.loads((root/"feature_analysis.json").read_text(encoding="utf-8")),
+         "Chỉ manual train":json.loads((root/"feature_analysis_manual.json").read_text(encoding="utf-8"))}
+overview={"Range":scope["member"],"Paper train":scope["train_publications"],
+    "Paper train có GT":scope["train_publications_with_gt"],"Entry có GT":scope["train_labeled_entries"],
+    "Entry manual":scope["train_manual_entries"],"Entry auto":scope["train_auto_entries"],
+    "Cặp dương":scope["positive_pairs"],"Cặp âm":scope["negative_pairs"]}
+display(pd.DataFrame([overview]).style.hide(axis="index").format({k:"{:,.0f}" for k in overview if k!="Range"},escape="html"))
+for label,report in reports.items():
+    rows=[{"Pool":label,"Feature":name,"Mean (+)":v["positive"]["mean"],"Mean (-)":v["negative"]["mean"],
+        "Median (+)":v["positive"]["median"],"Median (-)":v["negative"]["median"],
+        "Null rate":v["null_rate"],"ROC-AUC":v["auc"]} for name,v in report.items()]
+    display(pd.DataFrame(rows).style.hide(axis="index").format({k:"{:.4f}" for k in rows[0] if k not in ["Pool","Feature"]},na_rep="Không tính được",escape="html"))
 ```
-
-*Bảng 4.4. Mean, median, tỷ lệ thiếu và ROC-AUC trên các cặp thuộc entry train đã gán nhãn. Bảng chỉ được tạo khi có artifact của lượt chạy.*
 
 ```{code-cell} python
 :tags: [remove-input]
-from pathlib import Path
-import json
-import pandas as pd
-import matplotlib.pyplot as plt
-
-roots = [Path.cwd(), *Path.cwd().parents]
-path = next((p / 'data/m3/feature_analysis.json' for p in roots
-             if (p / 'data/m3/feature_analysis.json').is_file()), None)
-if path is not None:
-    report = json.loads(path.read_text(encoding='utf-8'))
-    auc = pd.Series({name: v['auc'] for name,v in report.items()}, dtype=float).dropna().sort_values()
-    missing = pd.Series({name: v['null_rate'] for name,v in report.items()}, dtype=float).dropna().sort_values()
-    if not auc.empty:
-        fig, ax = plt.subplots(figsize=(8, max(3,len(auc)*0.28)))
-        ax.barh(auc.index, auc.values)
-        ax.axvline(.5, ls='--', color='gray', label='AUC = 0.5')
-        ax.set(xlim=(0,1), xlabel='ROC-AUC (giá trị feature gốc)', title='Khả năng phân biệt từng feature trên train')
-        ax.legend()
-        fig.tight_layout()
-        plt.show()
-        plt.close(fig)
-    if not missing.empty:
-        fig, ax = plt.subplots(figsize=(8, max(3,len(missing)*0.28)))
-        ax.barh(missing.index, missing.values * 100)
-        ax.set(xlim=(0,100), xlabel='Tỷ lệ thiếu (%)', title='Tỷ lệ thiếu dữ liệu theo feature trên train')
-        fig.tight_layout()
-        plt.show()
-        plt.close(fig)
+for metric,title,axis in [("auc","ROC-AUC theo giá trị feature gốc","ROC-AUC"),
+                          ("null_rate","Tỷ lệ cặp thiếu feature","Tỷ lệ thiếu")]:
+    fig=go.Figure()
+    for position,(label,report) in enumerate(reports.items()):
+        values=sorted([(key,value[metric]) for key,value in report.items() if value[metric] is not None],key=lambda x:x[1])
+        fig.add_bar(x=[v for _,v in values],y=[k for k,_ in values],orientation="h",name=label,
+            visible=position==1,hovertemplate="%{y}<br>%{x:.4f}<extra>%{fullData.name}</extra>")
+    if metric=="auc":fig.add_vline(x=.5,line_dash="dash",line_color="gray")
+    buttons=[dict(label=label,method="update",args=[{"visible":[i==j for i in range(len(reports))]},
+             {"title":title+" — "+label}]) for j,label in enumerate(reports)]
+    fig.update_layout(template="plotly_white",height=780,title=title+" — Chỉ manual train",
+        xaxis=dict(title=axis,range=[0,1],tickformat=".0%" if metric=="null_rate" else ".2f"),
+        showlegend=False,yaxis=dict(automargin=True),updatemenus=[dict(buttons=buttons,x=1,xanchor="right",y=1.12)])
+    fig.show()
 ```
 
-*Hình 4.4–4.5. ROC-AUC và tỷ lệ thiếu theo feature; chỉ hiển thị các giá trị có thể tính được từ artifact.*
-
-### Hướng diễn giải kết quả
+Hai pool dùng cùng train split và feature input. Phần auto chiếm đa số nhãn
+và được tạo từ các tín hiệu metadata tương tự feature, nên AUC trên pool gộp
+có thể phản ánh độ khớp với pseudo-label. Pool manual nhỏ giúp đối chiếu riêng,
+chưa đại diện cho toàn bộ manual của nhóm. AUC được tính trên cặp có giá trị
+hữu hạn; null rate dùng mọi cặp có nhãn trong phạm vi tương ứng.
 
 Các giả thuyết thiết kế được đối chiếu bằng các nhóm số đo sau:
 
@@ -394,8 +394,9 @@ Các giả thuyết thiết kế được đối chiếu bằng các nhóm số 
 Các phân tích trên là giả thuyết thiết kế, không phải kết luận thực nghiệm đã được xác nhận. Thống kê từng cặp cũng có thể chịu ảnh hưởng của các publication có nhiều ứng viên, và nhãn auto không độc lập với luật dựa trên metadata. Vì vậy cần kết hợp kết quả ablation, masking và MRR trên tập manual để đánh giá đóng góp của các feature một cách thận trọng.
 
 :::{note}
-Phân tích phân phối, ROC-AUC và tỷ lệ thiếu theo từng feature dùng artifact
-train riêng tại `book/data/m3/feature_analysis.json`. Gói report model được
+Phân tích mean/median, ROC-AUC và tỷ lệ thiếu dùng artifact train local
+`24120046` tại `book/data/m3/feature_analysis*.json`, kèm checksum và phạm vi.
+Đây là phân tích chẩn đoán trên input có sẵn. Gói report model được
 đối chiếu trong Book cung cấp ablation theo nhóm và masking tại
 [chương 6](06_evaluation.md); các phép đo đó không thay thế ROC-AUC từng
 feature. Các ví dụ công thức ở trên là minh họa hành vi, không phải thống kê

@@ -88,7 +88,7 @@ Catalog giữ crawl status riêng: nguồn references thiếu hoặc crawl faile
 
 ### 1.2.2. Đặc trưng, mô hình và đánh giá
 
-Các đặc trưng title, author, year, arXiv ID và tín hiệu tương đối biểu diễn mức độ phù hợp của mỗi cặp. Công thức, lý do chọn và phương pháp phân tích từng feature nằm tại [Chương 04 — Feature Engineering & Analysis](04_features.md); artifact thống kê riêng lẻ chưa có trong bộ dữ liệu Book. Hai mô hình Logistic Regression và LightGBM Ranker cùng quy trình train-only publication-level CV được trình bày tại [Chương 05 — Model Design & Training](05_modeling.md). Kết quả baseline, model, ablation theo nhóm và thí nghiệm mask ID nằm tại [Chương 06 — Experiments & Evaluation](06_evaluation.md); chúng không thay thế phân tích ROC-AUC của từng feature.
+Các đặc trưng title, author, year, arXiv ID và tín hiệu tương đối biểu diễn mức độ phù hợp của mỗi cặp. Công thức, lý do chọn và phân tích chẩn đoán từng feature trên train của input local `24120046` nằm tại [Chương 04 — Feature Engineering & Analysis](04_features.md). Hai mô hình Logistic Regression và LightGBM Ranker cùng quy trình train-only publication-level CV được trình bày tại [Chương 05 — Model Design & Training](05_modeling.md). Kết quả baseline, model, ablation theo nhóm và thí nghiệm mask ID của lần train toàn nhóm nằm tại [Chương 06 — Experiments & Evaluation](06_evaluation.md). Phân tích feature local và report model giữ phạm vi input riêng.
 
 ## 1.3. Ràng buộc thiết kế
 

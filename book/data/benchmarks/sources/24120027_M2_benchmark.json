@@ -1,0 +1,34 @@
+{
+  "label": "total_5000",
+  "publications_attempted": 5000,
+  "counts": {
+    "ok": 2249,
+    "partial": 2331,
+    "no_tex": 413,
+    "failed": 7,
+    "bibtex_entries": 1920049,
+    "publications_with_bibliography": 4547
+  },
+  "rates": {
+    "ok": 0.4498,
+    "partial": 0.4662,
+    "no_tex": 0.0826,
+    "failed": 0.0014,
+    "ok_or_partial": 0.916
+  },
+    "timing": {
+        "mean_seconds_per_measured_publication": 1.4086267741935485,
+        "estimated_total_processing_seconds": 7043.133870967743,
+        "estimated_total_processing_minutes": 117.38556451612905,
+        "estimated_publications_per_second": 0.7099112542231131,
+        "end_to_end_wall_seconds": 7747.447258064517,
+        "peak_rss_bytes": 2684354560
+
+    },
+    "output": {
+        "parquet_bytes": 578780021,
+        "zip_bytes": 535329491,
+        "parquet_mb": 578.780021,
+        "zip_mb": 535.329491
+    }
+}

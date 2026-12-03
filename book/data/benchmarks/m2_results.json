@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "member": "24120027",
+      "kind": "provided_summary_with_estimate",
+      "environment": "Không ghi môi trường",
+      "attempted": 5000,
+      "wall_seconds": 7747.447258064517,
+      "estimated_processing_seconds": 7043.133870967743,
+      "reported_mean_seconds_per_measured_publication": 1.4086267741935485,
+      "peak_rss_bytes": 2684354560,
+      "output_bytes": 578780021,
+      "stages": null,
+      "source_file": "sources/24120027_M2_benchmark.json",
+      "code_commit": null,
+      "interpretation": "Supplied summary contains an estimated total; measured sample size, environment and wall-time protocol are unspecified. Do not treat it as a verified Colab full-range run."
+    },
+    {
+      "member": "24120046",
+      "kind": "measured_local",
+      "environment": "Windows / Python 3.12.7",
+      "attempted": 5000,
+      "wall_seconds": 9517.618782899997,
+      "mean_seconds_per_publication": 1.9035237565799994,
+      "peak_rss_bytes": 1853857792,
+      "output_bytes": 559724799,
+      "stages": {
+        "checksum": 1.0008639000006951,
+        "end_to_end": 9517.618782899997,
+        "export_parts": 340.5884580002312,
+        "merge": 407.4133171000067,
+        "pipeline": 8652.17883260038,
+        "validate": 48.98821830000088
+      },
+      "code_commit": "0f48d32ba01a2d99ef8d614f0fffab45c717a9ab",
+      "source_file": "sources/24120046_M2_benchmark.json",
+      "qa_source_sha256": "24b960444235e7f5e864284c8101d5a5c17e1f843b6a628d97781f0f56032d2b",
+      "interpretation": "Measured local full-range parser benchmark; not Colab. publications_ok counts completion, including no_tex."
+    },
+    {
+      "member": "24120058",
+      "kind": "measured_local_pilot",
+      "environment": "macOS arm64 / Python 3.14.8",
+      "attempted": 20,
+      "wall_seconds": 5.14354908399946,
+      "mean_seconds_per_publication": 0.257177454199973,
+      "peak_rss_bytes": 205619200,
+      "output_bytes": 2098988,
+      "output_final_three_tables_bytes": 1867565,
+      "stages": {
+        "checksum": 0.0011114999997516861,
+        "end_to_end": 5.14354908399946,
+        "export_parts": 0.6243409989983775,
+        "merge": 0.13831949999985227,
+        "pipeline": 4.377249618999485,
+        "validate": 0.07308762499997101
+      },
+      "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+      "source_file": "sources/24120058_M2_benchmark.json",
+      "interpretation": "Measured local 20-paper pilot, 31 versions. Output total includes hierarchy_internal.parquet. No controlled cache/code comparison or extrapolation to 5000 papers."
+    }
+  ],
+  "scope": "Separate reported/measured workloads; no controlled cross-machine speed comparison.",
+  "measurement_definition": "Local rows use end_to_end for pipeline, export and merge; validation and checksums are separate stages."
+}

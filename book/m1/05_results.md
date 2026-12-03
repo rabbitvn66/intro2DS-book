@@ -270,6 +270,12 @@ display(cr.table(ref_rows, percent=["Tỷ lệ hoàn tất truy vấn"], decimal
 Bảng này dùng các trích đoạn report benchmark Colab được cung cấp, tách khỏi evidence corpus/state ở mục 5.1–5.4. Chỉ hiển thị benchmark của các range đang được thống kê và giữ nguyên số đo được cung cấp. Đường dẫn nguồn được lưu cùng số liệu; các trích đoạn này chưa có checksum file report gốc trong bộ evidence corpus, nên việc kiểm tra số đếm/QA corpus không đồng nghĩa đã xác minh lại phép đo Colab.
 Số liệu thời gian và RAM từ các report được lưu trong `data/m1_colab_time_ram.json`.
 
+Gói `M1_benchmark_24120058_main_222d1a4.zip` trong Drive ghi trạng thái
+`NOT_MEASURED` cho workload benchmark của gói. Các nguồn Drive được kiểm tra
+chưa cung cấp file report Colab gốc để đối chiếu bảng trích đoạn này. Kết quả
+kiểm tra nguồn và phân biệt benchmark local/Colab nằm tại
+[phần đối chiếu benchmark](../m2/09_performance.md).
+
 ```{code-cell} python
 :tags: [remove-input]
 import json

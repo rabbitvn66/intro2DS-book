@@ -9,7 +9,8 @@
     "complete": 4956,
     "versions": 8056,
     "incomplete_by_reason": {
-      "missing_record": 44
+      "download_failed": 37,
+      "collection_failed": 7
     },
     "failure_counts": [],
     "metadata_status": {
@@ -49,7 +50,21 @@
       "after_m1_bytes": 2592698731,
       "definition": "Paired publication totals over all recorded versions: original unpacked bytes from complete audit scans versus m1_source bytes. Missing measurements are excluded together."
     },
-    "collection_audit_file": "evidence/24120058_collection_audit.json"
+    "collection_audit_file": "evidence/24120058_collection_audit.json",
+    "collection_failure_counts": [
+      {
+        "stage": "collection",
+        "error_code": "paper:NOT_FOUND",
+        "versions": null,
+        "publications": 41
+      },
+      {
+        "stage": "collection",
+        "error_code": "paper:HTTP_429",
+        "versions": null,
+        "publications": 3
+      }
+    ]
   },
   "m2": {
     "versions": 8056,
@@ -68,7 +83,8 @@
       "ok": 2145,
       "partial": 2389,
       "no_tex": 374,
-      "failed": 48
+      "failed": 48,
+      "upstream_failed": 44
     },
     "publications_reported": 4956,
     "version_status": {
@@ -152,7 +168,7 @@
       "validator_sha256": "be5416511191ac31460be12556624fb3731d8b955539fd0320576d6be9ac8328",
       "scope": "Read-only exported table validation and existing diagnostics, not parser re-execution or a semantic full-text manual audit."
     },
-    "publications_missing": 44,
+    "publications_missing": 0,
     "table_coverage_file": "qa/24120058_table_versions.csv",
     "partial_qa_file": "qa/24120058_partial_publications.csv"
   },

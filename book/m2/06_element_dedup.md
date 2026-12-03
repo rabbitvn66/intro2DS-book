@@ -1,6 +1,6 @@
 ---
-title: 6. Element Deduplication & Schema
-short_title: 06. Dedup & Schema
+title: 7. Khử trùng phần tử và lược đồ dữ liệu
+short_title: 07. Khử trùng phần tử
 label: m2-06-element-dedup
 jupytext:
   text_representation:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 6. Element Deduplication & Schema
+# 7. Khử trùng phần tử và lược đồ dữ liệu
 
 Chương này mô tả bước cuối của parser: hợp nhất các node của mọi version trong
 một publication thành bảng `elements`, ghi quan hệ cha–con theo từng version
@@ -19,11 +19,11 @@ vào `hierarchy`, rồi xuất Parquet. Nội dung được viết theo mã ngu�
 [`222d1a4`](https://github.com/qaztyhn/intro2DS/tree/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing).
 Tài liệu quyết định kỹ thuật ban đầu của thành viên phụ trách bước này (các
 mục D1–D12) ghi trạng thái "Đề xuất"; ở chỗ code khác tài liệu thì chương này
-theo code, và các khác biệt được liệt kê ở mục 6.6. Số liệu định lượng của chương
+theo code, và các khác biệt được liệt kê ở mục 7.6. Số liệu định lượng của chương
 này chỉ là pilot 60 publication; số liệu theo từng range nằm ở
 [](#m2-08-results-qa).
 
-## 6.1. Bài toán
+## 7.1. Bài toán
 
 Một publication có thể có nhiều version, và phần lớn nội dung giữ nguyên giữa
 các version liên tiếp. Nếu mỗi version lưu riêng mọi node thì cùng một câu hay
@@ -53,7 +53,7 @@ flowchart LR
 
 *Sơ đồ 6.1. Luồng từ cây của từng version đến các bảng Parquet.*
 
-## 6.2. Khóa dedup và `element_id`
+## 7.2. Khóa dedup và `element_id`
 
 **Khóa.** Mọi node không phải root được khớp theo cặp `(kind, content)` chính xác
 trong phạm vi một publication. `content` là chuỗi do hierarchy parser chuẩn hóa.
@@ -121,7 +121,7 @@ một node theo nghĩa ngữ nghĩa khi nội dung lặp lại mà không có nh
 | `list_item` | `i` |
 | `kind` khác | `x`, kèm cảnh báo `DEDUP_UNKNOWN_KIND` |
 
-*Bảng 6.1. Tiền tố `element_id` theo `kind` (hằng số `KIND_PREFIX`).*
+*Bảng 7.1. Tiền tố `element_id` theo `kind` (hằng số `KIND_PREFIX`).*
 
 `n` là bộ đếm riêng cho từng tiền tố trong một publication, tăng mỗi khi tạo
 element mới. Version được xử lý theo số tăng dần, và trong mỗi version cây được
@@ -146,7 +146,7 @@ lệ. Trước khi trả kết quả, mỗi version còn được kiểm tra kh�
 trình; nếu có, hàm ném `DedupError` kèm `arxiv_id`, `version`, `element_id` và
 không trả bảng cho publication đó.
 
-## 6.3. Thống kê dedup và mẫu số
+## 7.3. Thống kê dedup và mẫu số
 
 Tỷ lệ giảm do dedup được tính bằng
 
@@ -208,7 +208,7 @@ display(cr.table([{"Occurrence không phải root": occurrences, "Element không
     "Dedup rate": 1 - unique / occurrences}], percent=["Dedup rate"]))
 ```
 
-*Bảng 6.2. Ví dụ hai version: `elements`, `hierarchy` (có `position`) và tỷ lệ 1 − 6/8 = 25%.*
+*Bảng 7.2. Ví dụ hai version: `elements`, `hierarchy` (có `position`) và tỷ lệ 1 − 6/8 = 25%.*
 
 Section `h1` và câu `s1` được dùng chung ở hai version; `p2` và `s3` chỉ xuất hiện ở
 version 2 vì nội dung khác; hai root không gộp. Có 8 occurrence không phải root
@@ -248,7 +248,7 @@ fig.update_layout(barmode="group", template="plotly_white", yaxis_title="Số oc
 fig.show()
 ```
 
-*Bảng 6.3 và hình 6.1. Pilot 60 publication / 94 version. Mẫu số của dòng element
+*Bảng 7.3 và hình 7.1. Pilot 60 publication / 94 version. Mẫu số của dòng element
 là occurrence không phải root; mẫu số của dòng BibTeX là tổng entry trước hợp nhất
 qua các version trong từng publication.*
 
@@ -258,7 +258,7 @@ khác nhau và đo hai cơ chế hợp nhất khác nhau, nên không so sánh c
 chỉ số duy nhất. Mẫu 60 bài cũng chưa đủ để suy ra tỷ lệ của một range; số theo
 range (với cùng định nghĩa element) nằm ở mục 8.4 của [](#m2-08-results-qa).
 
-## 6.4. Schema đầu ra
+## 7.4. Schema đầu ra
 
 Exporter ghi bốn file Parquet. Ba bảng đầu là bảng công bố; `hierarchy_internal`
 chỉ phục vụ nội bộ.
@@ -286,7 +286,7 @@ order_rows = [("elements", "element_id"), ("hierarchy", "arxiv_id, version, posi
 display(pd.DataFrame(order_rows, columns=["Bảng", "Khóa sắp xếp dòng"]).style.hide(axis="index").format(escape="html"))
 ```
 
-*Bảng 6.4 và 6.5. Schema và thứ tự dòng, theo `ELEMENTS_SCHEMA`, `HIERARCHY_SCHEMA`,
+*Bảng 7.4 và 6.5. Schema và thứ tự dòng, theo `ELEMENTS_SCHEMA`, `HIERARCHY_SCHEMA`,
 `HIERARCHY_INTERNAL_SCHEMA`, `BIBTEX_SCHEMA` và `SORT_KEYS` trong
 [`export.py`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing/export.py#L41-L84).*
 
@@ -315,14 +315,14 @@ Một số điểm cần đọc cùng bảng:
   `"Ada"` thành `['A', 'd', 'a']` hoặc cắt `2020.5` thành `2020`. Cột ngoài schema
   bị từ chối.
 
-## 6.5. Xuất Parquet tất định và an toàn
+## 7.5. Xuất Parquet tất định và an toàn
 
 **Định dạng cố định.** Parquet phiên bản 2.6, data page 1.0, nén `snappy`, có
 dictionary và thống kê cột, row group tối đa 1.048.576 dòng, không ghi timestamp.
-Dòng được sắp theo khóa ở bảng 6.5 trước khi ghi, nên kết quả không phụ thuộc thứ
+Dòng được sắp theo khóa ở bảng 7.5 trước khi ghi, nên kết quả không phụ thuộc thứ
 tự đầu vào. Cùng dòng thì cho cùng file **chỉ khi cùng phiên bản `pyarrow`**, vì
-phiên bản này được ghi trong trường `created_by` của file; benchmark vì thế phải
-ghi lại phiên bản `pyarrow`, như ở [](#m2-09-performance).
+phiên bản này được ghi trong trường `created_by` của file. Khi đối chiếu byte,
+cần giữ cùng phiên bản thư viện xuất Parquet.
 
 **Ghi an toàn.** `export_tables` dựng và kiểm tra cả bốn bảng trước, ghi vào một
 thư mục tạm riêng nằm trong `output_dir`, rồi mới đổi tên (`os.replace`) từng file
@@ -341,7 +341,7 @@ và điều này trước khi gộp. Kết quả gộp có **cùng các dòng v�
 xuất trực tiếp, nhưng **byte khác** vì mỗi part là một row group riêng. Byte của
 kết quả gộp ổn định khi các part giống hệt nhau.
 
-## 6.6. Kiểm tra, giới hạn và khác biệt so với tài liệu quyết định
+## 7.6. Kiểm định và giới hạn
 
 **Validator.** `validate_tables` đọc lại các file Parquet và kiểm tra độc lập với
 exporter: schema được khai báo riêng trong `validation.py`, không import từ
@@ -363,7 +363,7 @@ checks = [
 display(pd.DataFrame(checks, columns=["Nhóm", "Mã kiểm tra", "Mức"]).style.hide(axis="index").format(escape="html"))
 ```
 
-*Bảng 6.6. Các nhóm kiểm tra của `validate_tables` ở commit `222d1a4`
+*Bảng 7.6. Các nhóm kiểm tra của `validate_tables` ở commit `222d1a4`
 ([`validation.py`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing/validation.py#L89-L100)).*
 
 Các đồ thị được kiểm tra theo từng cặp `(arxiv_id, version)`; mỗi version có
@@ -373,7 +373,7 @@ coi là chu trình vì các version không tạo thành một đồ thị chung.
 [](#m2-08-results-qa); validator hợp lệ không chứng minh rằng mọi câu, công thức
 hay bibliography đã được khôi phục đúng.
 
-**Điểm đặc tả không quy định mà nhóm tự chọn.**
+**Các lựa chọn triển khai.**
 
 - tên file, thứ tự dòng, và việc có thêm `hierarchy_internal.parquet` với cột
   `position`;
@@ -391,36 +391,9 @@ hay bibliography đã được khôi phục đúng.
 
 - Khớp chính xác nên khác biệt nhỏ về văn bản (một dấu câu, một macro được chuẩn
   hóa khác nhau) tạo element mới; dedup không đo mức độ giống nhau.
-- Khớp theo thứ tự xuất hiện như ở mục 6.2 chỉ bảo đảm cấu trúc từng version,
+- Khớp theo thứ tự xuất hiện như ở mục 7.2 chỉ bảo đảm cấu trúc từng version,
   không bảo đảm cùng ID là cùng node ngữ nghĩa khi nội dung lặp lại.
 - Các ca kiểm thử của dedup và export dùng dữ liệu tổng hợp; chúng không thay thế
   số liệu trên dữ liệu thật ở chương 8.
 - Hiệu quả dung lượng của việc lặp văn bản giữa `sentence` và `paragraph` chưa
   được đo riêng trong chương này.
-
-**Khác biệt giữa tài liệu quyết định ban đầu và code.** File
-[`decisions/dedup_export.md`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/docs/decisions/dedup_export.md)
-nay được đánh dấu là tài liệu lịch sử. Các điểm khác nhau:
-
-| Mục | Tài liệu quyết định ban đầu | Code ở `222d1a4` |
-|:--|:--|:--|
-| D2, khóa dedup | Hai nhóm: `(kind, content)` cho câu, công thức, hình, đoạn; `(kind, content, parent_ref, n)` cho heading, list và các kind còn lại | Một khóa `(kind, content)` cho mọi kind không phải root, kèm pool đại diện theo occurrence; cha và vị trí không nằm trong khóa |
-| D2, chống chu trình | Nhóm A tạo element mới và cảnh báo khi khớp tổ tiên | Pool bảo đảm mỗi occurrence có ID riêng, cộng một bước kiểm tra tự trỏ/chu trình cuối cùng (`DedupError`) |
-| D7, nhiều cha và dòng lặp trong một version | Cho phép; validator chỉ cảnh báo | Không tạo ra; `multi_parent` và `duplicate_edge` là lỗi của validator |
-| D8, version `no_tex` | Một root rỗng `content = "Version N root"`, không có cạnh | Không có root và không có dòng bảng; version chỉ còn trong QA |
-| D1, D4, D5, D6, D9, D10 | Root riêng từng version, tiền tố, định dạng ID, `position` nội bộ, schema, công thức dedup | Khớp với code |
-
-*Bảng 6.7. Khác biệt giữa D1–D12 và code.*
-
-Về mức nghiêm trọng của `multi_parent` và `duplicate_edge`: ở
-[`222d1a4`](https://github.com/qaztyhn/intro2DS/commit/222d1a4bc07043feae1df593b61f409445d55fcc),
-commit mà chương này mô tả, hai kiểm tra này là lỗi (commit `e9a1f08` nâng chúng từ
-cảnh báo lên lỗi). Ở
-[`7b378f4`](https://github.com/qaztyhn/intro2DS/commit/7b378f4528135b8518c3b525e68956ff2e6d88cb),
-commit cũ hơn 71 commit và là nơi các lượt chạy M2 của range `24120085` ở
-[](#m2-09-performance) được thực hiện, chúng chỉ là cảnh báo. Trong thư mục `m2/`,
-hai commit chỉ khác nhau ở đúng thay đổi này, test tương ứng và một đoạn trong tài
-liệu tích hợp; mã dedup và export không đổi. Vì dedup theo pool không tạo cha trùng hay cạnh lặp,
-sự khác biệt này không ảnh hưởng tới cách dedup được mô tả ở trên. Bảng gộp của
-`24120085` được kiểm lại bằng validator của `222d1a4` và không có lỗi, như trình
-bày ở [](#m2-08-results-qa).

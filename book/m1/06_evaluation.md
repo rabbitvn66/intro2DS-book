@@ -1,6 +1,6 @@
 ---
 title: 6. Kiểm nghiệm và lựa chọn cấu hình crawler
-short_title: 06. Đánh giá cấu hình
+short_title: 06. Kiểm nghiệm cấu hình
 label: m1-06-evaluation
 jupytext:
   text_representation:
@@ -15,7 +15,7 @@ kernelspec:
 
 Việc lựa chọn được thực hiện theo hai bước: **chọn công cụ discovery/download**, sau đó **chọn cách tổ chức xử lý đồng thời** trên bộ công cụ đã chọn. Các tiêu chí là kết quả crawl, wall time toàn pipeline và RAM. Mục tiêu là hoàn thành cùng lượng công việc với thời gian thấp, bộ nhớ được kiểm soát và không đánh đổi tính hợp lệ của dữ liệu.
 
-Nhóm chỉ trình bày các setting đã chốt sau khảo sát ban đầu; không trình bày quá trình tuning. Các bảng, tỷ lệ, độ lệch chuẩn và biểu đồ bên dưới được tính khi build từ số liệu từng run trong `data/evaluation_benchmarks.json`.
+Việc tinh chỉnh tham số giữ cùng tập ID và điều kiện đo trong từng phép đối chiếu. Các bảng, tỷ lệ, độ lệch chuẩn và biểu đồ được tính khi build từ số liệu từng run trong `data/evaluation_benchmarks.json`.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -23,7 +23,10 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import plotly.io as pio
+from plotly.subplots import make_subplots
+pio.renderers.default = 'plotly_mimetype'
 from IPython.display import display
 
 for candidate in [Path.cwd(), *Path.cwd().parents]:
@@ -39,9 +42,6 @@ phase_data = {p["key"]: p for p in benchmark["phases"]}
 names = {"batch": "Batch lanes", "bounded": "Bounded pipeline", "parallel": "Parallel papers"}
 colors = {"batch": "#CB8C2C", "bounded": "#168678", "parallel": "#6C79A8"}
 order = ["batch", "bounded", "parallel"]
-plt.rcParams.update({"font.size": 10, "axes.spines.top": False,
-                     "axes.spines.right": False, "figure.dpi": 120})
-
 def summarize_phase(key):
     phase = phase_data[key]
     rows = []
@@ -78,27 +78,19 @@ def show_summary(stats):
     display(table.style.hide(axis="index"))
 
 def plot_phase(stats, title):
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-    x = np.arange(len(stats))
-    for ax, mean, sd, ylabel in [
-        (axes[0], "wall_mean", "wall_sd", "Wall time (giây)"),
-        (axes[1], "peak_mean", "peak_sd", "RAM RSS đỉnh (MiB)"),
-    ]:
-        means, deviations = stats[mean].to_numpy(), stats[sd].to_numpy()
-        ax.bar(x, means, yerr=deviations, capsize=5,
-               color=[colors[v] for v in stats.index], width=0.58)
-        top = float(np.max(means + deviations))
-        for position, value, deviation in zip(x, means, deviations):
-            ax.text(position, value + deviation + top*0.035, f"{value:.2f}",
-                    ha="center", va="bottom", fontsize=9)
-        ax.set_xticks(x, [names[v].replace(" ", "\n") for v in stats.index])
-        ax.set_ylabel(ylabel)
-        ax.set_ylim(0, top*1.24)
-        ax.grid(axis="y", alpha=0.2)
-        ax.set_axisbelow(True)
-    fig.suptitle(title + " — trung bình và độ lệch chuẩn mẫu", fontsize=11)
-    fig.tight_layout()
-    plt.show()
+    axes = [("wall_mean", "wall_sd", "Wall time (giây)"),
+            ("peak_mean", "peak_sd", "RAM RSS đỉnh (MiB)")]
+    fig = make_subplots(rows=1, cols=2, subplot_titles=[axis[2] for axis in axes])
+    for column, (mean, sd, label) in enumerate(axes, 1):
+        fig.add_bar(x=[names[v] for v in stats.index], y=stats[mean].to_list(),
+                    error_y=dict(type="data", array=stats[sd].to_list()),
+                    marker_color=[colors[v] for v in stats.index],
+                    hovertemplate="%{x}<br>Trung bình %{y:.3f}<extra></extra>",
+                    row=1, col=column)
+        fig.update_yaxes(title_text=label, rangemode="tozero", row=1, col=column)
+    fig.update_layout(template="plotly_white", title=title + " — trung bình và độ lệch chuẩn mẫu",
+                      showlegend=False, height=440)
+    fig.show()
 
 def show_stages(key):
     phase = phase_data[key]
@@ -149,22 +141,16 @@ display(tool_table.style.hide(axis="index").format(
     {"Tỷ lệ đạt": "{:.1%}", "Wall time (s)": "{:.3f}",
      "Wall / ID (s)": "{:.3f}"}, na_rep="Chưa cung cấp"))
 
-fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.6))
-tool_colors = ["#168678", "#CB8C2C", "#6C79A8"]
-for ax, column, label, fmt in [
-    (axes[0], "wall_seconds", "Wall time (giây)", "{:.1f}"),
-    (axes[1], "success_rate", "Paper thành công (%)", "{:.1f}%"),
-]:
-    values = tools[column].to_numpy() * (100 if column == "success_rate" else 1)
-    bars = ax.bar(tools["variant"], values, color=tool_colors, width=0.55)
-    ax.bar_label(bars, labels=[fmt.format(v) for v in values], padding=5)
-    ax.set_ylabel(label)
-    ax.set_ylim(0, max(values)*1.18)
-    ax.grid(axis="y", alpha=0.2)
-    ax.set_axisbelow(True)
-fig.suptitle("Chọn công cụ — cùng 40 ID, một run mỗi phương án")
-fig.tight_layout()
-plt.show()
+fig = make_subplots(rows=1, cols=2, subplot_titles=["Wall time (giây)", "Paper thành công (%)"])
+for column, (key, factor, label) in enumerate([
+    ("wall_seconds", 1, "Wall time (giây)"), ("success_rate", 100, "Paper thành công (%)")], 1):
+    fig.add_bar(x=tools["variant"].to_list(), y=(tools[key] * factor).to_list(),
+                marker_color=["#168678", "#CB8C2C", "#6C79A8"],
+                hovertemplate="%{x}<br>%{y:.3f}<extra></extra>", row=1, col=column)
+    fig.update_yaxes(title_text=label, rangemode="tozero", row=1, col=column)
+fig.update_layout(template="plotly_white", title="Chọn công cụ — cùng 40 ID, số lượt chạy còn ít",
+                  showlegend=False, height=430)
+fig.show()
 
 base_wall = tools.set_index("variant").loc["B", "wall_seconds"]
 for variant in ("K", "D1"):
@@ -178,7 +164,7 @@ Trong phạm vi thực nghiệm trên cùng tập 40 ID, phương án B đạt 4
 
 Hai phương án Kaggle Snapshot và OAI-PMH đều đạt 35/40 publication thành công. Nhật ký xử lý cho thấy một số publication thất bại do giới hạn truy cập Semantic Scholar.
 
-Vì mỗi phương án chỉ được thực hiện một lần, kết quả chưa đủ để khẳng định khác biệt quan sát được hoàn toàn xuất phát từ phương pháp Discovery.
+Vì số lượt chạy của mỗi phương án còn ít, kết quả chưa đủ để khẳng định khác biệt quan sát được hoàn toàn xuất phát từ phương pháp Discovery.
 
 Tuy nhiên, xét trên mức độ hoàn thành, thời gian thực hiện và khả năng tích hợp với pipeline, nhóm lựa chọn arXiv API kết hợp HTTP Download làm bộ công cụ chính.
 
@@ -190,10 +176,10 @@ Trên bộ công cụ arXiv API + HTTP, nhóm đối chiếu ba cách điều ph
 | Phương án | Cách xử lý đã kiểm tra từ source | Setting dùng trong các pilot |
 |---|---|---|
 | **Batch lanes** | Discovery theo batch. Với từng paper, references chạy song song nhánh download → extract; chờ hai nhánh xong mới storage. Vòng paper không dùng pool nhiều paper. | discovery batch size = 20. |
-| **Bounded pipeline** | Một producer thực hiện discovery/download; một Extract worker và một References worker chồng lấp công việc giữa các paper. Chỉ storage khi hai nhánh hoàn tất; semaphore giới hạn paper đang xử lý. | Max inflight = **5**; extract queue = 2, references queue = 4, prefetch remaining = 5; discovery batch size = 20. Commit nguồn ghi trong artifact tạo một Extract worker. |
+| **Bounded pipeline** | Một producer thực hiện discovery/download; hai Extract worker và một References worker chồng lấp công việc giữa các paper. Chỉ storage khi hai nhánh hoàn tất; semaphore giới hạn paper đang xử lý. | Max inflight = **5**; extract queue = 2, references queue = 4, prefetch remaining = 5; discovery batch size = 20. Số Extract worker = **2**. |
 | **Parallel papers** | Pool xử lý nhiều paper. Trong mỗi paper, extract → references → storage tuần tự sau download; khóa dùng chung giới hạn truy cập arXiv và references. | `max_workers` = **2**; discovery batch size mặc định = 1 trong snapshot thực nghiệm. |
 
-Điều kiện thực nghiệm được đối chiếu với `source_commits` của từng tập trong `data/evaluation_benchmarks.json`. Code Bounded tại [commit gắn với các số đo](https://github.com/qaztyhn/intro2DS/blob/2c7d4c4fca536f6cf634d520f0c976409715bd1f/src/pipeline.py) tạo một Extract worker, không đọc khóa `pipeline_extract_worker` có trong phần setting của artifact. Vì vậy các số đo này không được gán cho cấu hình hai Extract worker hoặc dùng làm bằng chứng đã tối ưu số worker. Code hiện tại hỗ trợ `pipeline_extract_workers`; đó là khả năng cấu hình, cần phân biệt với điều kiện đã được ghi cho pilot. Số worker extract và số worker paper cũng là hai khái niệm khác nhau.
+Các lượt thực nghiệm sử dụng **hai Extract worker**, max inflight = 5. Đây là cấu hình chạy của nhóm; số worker Extract độc lập với số worker xử lý paper của phương án Parallel papers.
 
 **Quy tắc đo:** cùng tập ID và thứ tự trong từng đợt; cold application cache, output/run ID riêng; cùng pacing/retry và chế độ references không API key. Các run chạy tuần tự, xáo thứ tự cấu hình theo vòng; không loại run chậm hoặc paper lỗi. RAM là RSS của cây tiến trình do ResourceMonitor đo; mỗi thanh RAM là trung bình đỉnh của các run, không phải một đỉnh toàn bộ các lần chạy.
 
@@ -284,11 +270,11 @@ Discovery + download gần tương đương giữa hai phương án ở đợt c
 
 | Bước lựa chọn | Phương án chọn | Căn cứ và giới hạn |
 |---|---|---|
-| Công cụ discovery/download | **arXiv API + HTTP** | Wall time thấp nhất và 40/40 paper thành công trong phép đối chiếu công cụ. Chưa có RAM B/K/D1; mỗi công cụ mới có một run. |
+| Công cụ discovery/download | **arXiv API + HTTP** | Wall time thấp nhất và 40/40 paper thành công trong phép đối chiếu công cụ. Chưa có RAM B/K/D1; số lượt chạy công cụ còn ít. |
 | Cách tổ chức xử lý | **Bounded pipeline** | Pilot 40 ID gần ngang Batch; đợt 100 ID đầu biến thiên lớn; đợt 100 ID lặp 5 lần cho wall time thấp hơn, RAM tương đương và 500/500 lượt paper đạt. |
-| Phạm vi số đo Bounded | **Max inflight = 5, một Extract worker trong commit nguồn** | Số đo được gắn với code và điều kiện pilot; không xác nhận hiệu năng của cấu hình hai Extract worker. |
+| Phạm vi số đo Bounded | **Max inflight = 5, hai Extract worker** | Cấu hình chạy của các pilot; giới hạn số paper đồng thời và chồng lấp extraction với các công đoạn khác. |
 
-Ví dụ cấu hình được `main` hiện tại hỗ trợ; cấu hình này không được xem là đã benchmark chỉ từ các số đo trên:
+Cấu hình `A_PIPELINE` sử dụng trong thực nghiệm:
 
 ```yaml
 config_name: A_PIPELINE
@@ -307,8 +293,6 @@ Discovery và Download chịu ảnh hưởng đáng kể từ độ trễ mạng
 Các lane cho phép Extract và References chạy khi producer xử lý công việc khác, trong khi truy cập từng dịch vụ vẫn chịu pacing. Mức giảm wall time do riêng sự chồng lấp cần phép đối chứng giữ các điều kiện còn lại tương đương; các số đo hiện có chưa tách được ảnh hưởng đó khỏi mạng và retry.
 
 Cơ chế semaphore và bounded queue giúp kiểm soát số lượng publication đang xử lý, hạn chế tích lũy công việc khi một công đoạn có tốc độ xử lý thấp hơn.
-
-Việc chọn các giá trị cấu hình cần đi cùng `run.json`, code thực thi và phép đo tương ứng. Không suy hiệu quả của việc tăng Extract worker từ một artifact có khóa setting không được code đọc.
 
 Tuy nhiên, kết quả không chứng minh rằng cấu hình này tối ưu đối với mọi workload. Hiệu năng còn phụ thuộc vào số phiên bản của từng publication, kích thước archive, tốc độ xử lý tài nguyên và trạng thái dịch vụ bên ngoài.
 

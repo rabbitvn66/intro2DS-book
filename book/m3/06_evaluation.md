@@ -1,6 +1,6 @@
 ---
-title: 6. Experiments & Evaluation
-short_title: 06. Evaluation
+title: 6. Thí nghiệm và đánh giá
+short_title: 06. Thí nghiệm
 label: m3-06-evaluation
 execute:
   cache: false
@@ -13,7 +13,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 6. Experiments & Evaluation
+# 6. Thí nghiệm và đánh giá
 
 ## 6.1. Phạm vi, ground truth và MRR@5
 
@@ -23,8 +23,7 @@ partition được chấm. Entry GT trống không được biến thành một 
 một nhãn âm đã xác minh. Phạm vi `all_entries` của predictions rộng hơn tập Q
 đánh giá này.
 
-Theo [yêu cầu M3](https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/matching/),
-điểm của mỗi query là nghịch đảo vị trí GT trong top-5; GT ngoài top-5 nhận 0:
+Điểm của mỗi query là nghịch đảo vị trí GT trong top-5; GT ngoài top-5 nhận 0:
 
 $$
 \mathrm{MRR@5}=\frac{1}{|Q|}\sum_{q\in Q}
@@ -58,20 +57,7 @@ display(mr.table([{"Model chọn qua CV": mr.MODELS[summary["selected_model"]],
     decimals=["MRR@5 test", "CI95 thấp", "CI95 cao"]))
 ```
 
-Snapshot model có số GT manual khác tập replay rule ở [chương 3](03_labelling.md).
-Bảng đối chiếu giữ riêng hai phạm vi; kết quả model không thay thế precision/
-recall của replay. Các entry có GT ở replay nhưng trống trong model thuộc train,
-nên không tự thêm chúng vào nhãn của artifact đã chạy.
-
-```{code-cell} python
-:tags: [remove-input]
-display(mr.table(data["label_snapshot_comparison"].rename(columns={"member_id":"Range",
-    "replay_manual_gt":"GT manual trong replay", "model_manual_gt":"GT manual trong model",
-    "difference":"Chênh lệch model - replay"})))
-display(mr.table(data["label_snapshot_differences"].rename(columns={"member_id":"Range",
-    "arxiv_id":"Publication", "citation_key":"Citation key", "replay_gt":"GT replay",
-    "model_gt":"GT model", "partition":"Partition"})))
-```
+Replay rule trên manual đo precision/recall của luật gán nhãn. Các bảng model dưới đây đo MRR@5 trên tập entry có GT của split huấn luyện/đánh giá; hai phép đo có phạm vi và mục đích riêng.
 
 ## 6.2. Baseline và so sánh model
 
@@ -140,14 +126,7 @@ là easy. Khoảng tin cậy chạm 1 không bảo đảm mọi publication ngo�
 
 ## 6.4. Ablation theo nhóm feature
 
-Ablation trong pipeline chính dùng Logistic Regression: hàm `_ablation` gắn cứng
-`estimator="logreg"` và giữ `C` tốt nhất của LR CV, không phụ thuộc mô hình được
-chọn ([`experiments.py`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/experiments.py#L350-L373)).
-Vì mô hình được chọn là LightGBM ranker, nhóm đã chạy thêm cùng quy trình với
-LightGBM, là một lần chạy riêng ngoài gói `model_r2`. Cấu hình được giữ cố định là
-`n_estimators=100`, `num_leaves=8`, `min_child_samples=5`, seed 2026. Mỗi lần bỏ một
-nhóm đi qua `_fit_select` với lưới một cấu hình: CV năm fold theo paper train, fit
-trên train rồi chấm valid/test một lần. Chỉ estimator khác với ablation LR.
+Thí nghiệm ablation đo ảnh hưởng của từng nhóm đặc trưng trên **LightGBM Ranker**, mô hình được nhóm chọn. Logistic Regression được giữ làm đối chiếu. Mỗi lần bỏ một nhóm, mô hình được huấn luyện lại trên cùng train split; seed, nhãn, candidate pool và cấu hình còn lại giữ cố định. LightGBM dùng `n_estimators=100`, `num_leaves=8`, `min_child_samples=5`, seed 2026; LR giữ `C` chọn từ CV. Mỗi cấu hình được đánh giá bằng CV năm fold theo paper train, sau đó fit train và chấm valid/test.
 
 Các nhóm gồm title base, title fuzzy, title relative, author, year, ID và other. Đây
 là phép thử theo nhóm trong cùng pipeline, không phải điểm đóng góp độc lập của
@@ -223,10 +202,7 @@ print(f"Δtest lớn nhất theo giá trị tuyệt đối: LightGBM {max_delta[
 Bỏ riêng từng nhóm làm MRR@5 test thay đổi tối đa 0,0002 với LightGBM và 0,0013
 với LR. Với 399 entry test, 0,0013 tương ứng 0,5/399, tức chỉ một entry tụt từ hạng
 1 xuống hạng 2. Mức này nhỏ hơn nhiều so với độ rộng CI95 của điểm test
-(0,9895–1,0000), và điểm valid đã bão hòa ở 1,0. Vì vậy mọi Δ đều ở mức nhiễu và
-không nhóm nào là không thể thiếu: các nhóm mang thông tin trùng lặp, đặc biệt ba
-nhóm title, và bài toán trên dữ liệu này gần bão hòa. LR và LightGBM cho cùng kết
-luận.
+(0,9895–1,0000), và điểm valid đã bão hòa ở 1,0. Các thay đổi nhỏ trên split này chưa đủ để xếp hạng độ quan trọng hoặc kết luận một nhóm là không cần thiết. Thông tin giữa các nhóm có thể trùng lặp, đặc biệt giữa các nhóm title; điểm holdout cao cũng giới hạn khả năng phân biệt cấu hình bằng MRR.
 
 Ablation bỏ từng nhóm vì thế không đủ để xếp hạng tầm quan trọng của các nhóm; dấu
 của Δ trong bảng, kể cả dấu dương ở LR, không nên đọc như thứ tự đóng góp. Hai hướng
@@ -346,9 +322,7 @@ display(mr.table([{"Model": mr.MODELS["title_baseline"], "Tham số": "không c�
 ```
 
 Nhánh ID đáng đo vì ID gần như là lối tắt tra cứu, nhãn auto được sinh bởi luật có
-dùng ID ([chương 3](03_labelling.md)) và nhiều entry thực tế không có ID. Theo Q&A M3
-STT 7, thí nghiệm che ID là kết quả phụ và kết quả chính không mask
-([`REQUIREMENTS.md`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/docs/REQUIREMENTS.md)).
+dùng ID ([chương 3](03_labelling.md)) và nhiều entry thực tế không có ID. Kết quả không che là phép đo chính; các nhánh che khảo sát độ bền đầu vào.
 Tỷ lệ entry test có tín hiệu ID nằm ở
 [mục 6.6](#m3-06-candidate-pool) nên không lặp lại ở đây.
 
@@ -641,12 +615,3 @@ Report ghi môi trường Linux trên WSL2; RAM trong
 bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có
 phạm vi riêng với benchmark thu thập M1 và benchmark parser M2. Chưa có đối
 chứng tốc độ giữa các model trong cùng điều kiện đo.
-
-Gói nguồn là `model_r2_20261203.zip` tại
-[Drive chia sẻ](https://drive.google.com/drive/folders/1iZz2TpGrALcVPCsjpc8daHgOM8hyzrf4).
-`provenance.json` lưu checksum gói và các report; outputs, MRR và CI theo paper
-được tính lại từ predictions để đối chiếu. Input pairs/labels/masked pairs và
-dataset xuất cuối chưa có byte nguồn trong gói này để kiểm tra lại toàn bộ.
-Các con số ở chương này gắn với snapshot nhãn, split và candidate pool đã ghi,
-không phải phép đo precision toàn corpus hoặc kiểm định sáu bảng công bố.
-

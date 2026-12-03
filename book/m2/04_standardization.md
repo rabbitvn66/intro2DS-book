@@ -1,6 +1,6 @@
 ---
-title: 4. Data Standardization
-short_title: 04. Standardization
+title: 5. Chuẩn hóa dữ liệu
+short_title: 05. Chuẩn hóa
 label: m2-04-standardization
 jupytext:
   text_representation:
@@ -11,15 +11,15 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 4. Data Standardization
+# 5. Chuẩn hóa dữ liệu
 
-## 4.1. Mục tiêu và nguyên tắc chuẩn hóa
+## 5.1. Mục tiêu và nguyên tắc chuẩn hóa
 
 Trong mã nguồn LaTeX, cùng một nội dung có thể được biểu diễn bằng nhiều cú pháp khác nhau. Chẳng hạn, một cụm từ có thể được đặt trong lệnh in đậm hoặc in nghiêng, một công thức có thể sử dụng nhiều loại dấu phân cách, và cùng một tài liệu tham khảo có thể được trích dẫn bằng các khóa khác nhau giữa các phiên bản.
 
 Nếu so sánh trực tiếp các chuỗi LaTeX thô, những khác biệt về cách trình bày có thể khiến hai nội dung giống nhau được nhận diện là hai phần tử khác nhau. Do đó, **Data Standardization** được triển khai nhằm giảm các khác biệt không mang ý nghĩa nội dung, đồng thời bảo toàn những thông tin cần thiết để diễn giải văn bản khoa học, sử dụng phương pháp chuẩn hóa dựa trên luật, không phụ thuộc vào mô hình học máy. Nguyên tắc của nhóm là chỉ thay đổi những cấu trúc có quy tắc xử lý rõ ràng; không xóa tùy ý các macro chưa được nhận diện và không thực hiện biến đổi đại số hoặc diễn giải ngữ nghĩa công thức.
 
-## 4.2. Vị trí chuẩn hóa trong pipeline
+## 5.2. Vị trí chuẩn hóa trong pipeline
 
 Quá trình chuẩn hóa được tích hợp vào bước [Hierarchy Construction](03_hierarchy.md), thay vì thực hiện trên toàn bộ chuỗi LaTeX trước khi phân tích cấu trúc. Cụ thể, khi tạo một nút tiêu đề, đoạn văn, công thức hoặc hình/bảng, parser gọi `normalize_content()` trên nội dung tương ứng. Đoạn văn được chuẩn hóa trước khi tách thành câu; những câu được tạo từ đoạn đã chuẩn hóa không tiếp tục được chuẩn hóa lần thứ hai.
 
@@ -43,7 +43,7 @@ flowchart TD
 
 Mỗi thao tác được tách thành một hàm riêng. Điều này cho phép kiểm thử từng quy tắc độc lập và giới hạn ảnh hưởng của một thay đổi trong quá trình xử lý.
 
-## 4.3. LaTeX Cleanup
+## 5.3. Làm sạch LaTeX
 
 ### Loại bỏ comment
 
@@ -109,7 +109,7 @@ display(
     ])
 )
 ```
-*Bảng 4.1. Ví dụ minh họa quy tắc cleanup, dựa trên hành vi của mã nguồn và các fixture kiểm thử; không phải thống kê corpus.*
+*Bảng 5.1. Ví dụ minh họa quy tắc cleanup, dựa trên hành vi của mã nguồn và các fixture kiểm thử; không phải thống kê corpus.*
 
 ### Chuẩn hóa khoảng trắng
 
@@ -117,7 +117,7 @@ Mã nguồn LaTeX có thể chứa nhiều khoảng trắng liên tiếp, ký t�
 
 Nhóm không chuyển toàn bộ văn bản thành chữ thường, không loại stop words và không xóa dấu câu một cách tổng quát ở bước này. Các thao tác phục vụ đối sánh chuỗi thuộc giai đoạn tiền xử lý của Milestone 3.
 
-## 4.4. Math Normalization
+## 5.4. Chuẩn hóa công thức
 
 ### Chuẩn hóa công thức nội tuyến
 
@@ -193,7 +193,7 @@ display(
 )
 ```
 
-*Bảng 4.2. Ví dụ về chuẩn hóa công thức dạng khối.*
+*Bảng 5.2. Ví dụ về chuẩn hóa công thức dạng khối.*
 
 
 Hàm `normalize_formula()` còn chuẩn hóa khoảng trắng xung quanh một số toán tử đơn giản (`=`, `+`, `-`, `<`, `>`) ở ngoài nhóm ngoặc và các đối số được bảo vệ. Ví dụ, các công thức dạng khối `x+y` và `x + y` có thể trở thành cùng một chuỗi chuẩn. Hàm không thực hiện rút gọn hay giải công thức.
@@ -214,7 +214,7 @@ Trong đó, `&` biểu thị vị trí căn chỉnh, `\\` phân tách các dòng
 Vì vậy, nhóm giữ môi trường gốc đối với các khối toán học có cấu trúc phức tạp, đồng thời chuẩn hóa khoảng trắng và những phần được hỗ trợ. Các lệnh `\label`, `\tag`, `\notag`, cấu trúc môi trường lồng nhau và nội dung văn bản trong `\text{...}` được bảo toàn theo các quy tắc của normalizer.
 
 
-## 4.5. Bảo vệ nội dung trong quá trình chuẩn hóa
+## 5.5. Bảo vệ nội dung trong quá trình chuẩn hóa
 
 Một lệnh có thể mang ý nghĩa khác nhau tùy thuộc vào ngữ cảnh. Chẳng hạn, `\texttt` trong đoạn văn thông thường có thể được xem là định dạng, nhưng trong công thức toán học nó có thể biểu diễn văn bản hoặc một thành phần cần bảo toàn.
 
@@ -240,7 +240,7 @@ Text \verb|\cite{old}   100%| and \cite{new}.
 
 Lệnh trích dẫn trong ví dụ mã nguồn không bị đổi, trong khi lệnh trích dẫn thực sự của câu văn được cập nhật. Phương pháp này hạn chế việc áp dụng quy tắc làm sạch sai ngữ cảnh.
 
-## 4.6. Citation Key Normalization
+## 5.6. Chuẩn hóa khóa trích dẫn
 
 Sau khi bibliography của các phiên bản được hợp nhất, một tài liệu tham khảo có thể được gán một citation key đại diện khác với khóa được sử dụng trong mã nguồn ban đầu. Thuật toán nhận diện và hợp nhất các bản ghi được mô tả ở [Bibliography Extraction & Deduplication](05_bibliography.md). Trong phạm vi Standardization, nhiệm vụ là cập nhật các khóa trích dẫn trong nội dung để chúng thống nhất với bảng bibliography đã hợp nhất.
 
@@ -293,7 +293,7 @@ Hai khóa `oldA` và `oldB` được thay bằng `canonical`; phần ghi chú `[
 
 Việc cập nhật citation key trước khi so khớp nội dung giữa các phiên bản là cần thiết: hai câu có cùng văn bản nhưng sử dụng hai khóa trích dẫn cũ khác nhau có thể trở thành cùng một biểu diễn sau chuẩn hóa. Cơ chế so khớp và cấp lại ID được trình bày riêng trong [Element Deduplication & Schema](06_element_dedup.md).
 
-## 4.7. Ví dụ tổng hợp và kiểm thử
+## 5.7. Ví dụ tổng hợp và kiểm thử
 
 Xét nội dung minh họa sau:
 

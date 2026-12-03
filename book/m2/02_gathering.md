@@ -1,6 +1,6 @@
 ---
-title: 2. Multi-file Gathering
-short_title: 02. Gathering
+title: 3. Thu gom nguồn nhiều tệp
+short_title: 03. Thu gom nguồn
 label: m2-02-gathering
 jupytext:
   text_representation:
@@ -11,13 +11,13 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 2. Multi-file Gathering
+# 3. Thu gom nguồn nhiều tệp
 
-## 2.1. Vì sao cần thu gom theo đường biên dịch
+## 3.1. Vì sao cần thu gom theo đường biên dịch
 
 Một archive có thể chứa bản nháp, template và nhiều tệp TeX không tham gia tài liệu chính. Nối tất cả `.tex` sẽ đưa cả nội dung không dùng vào hierarchy, đồng thời có thể nhân đôi bibliography. Nhóm bắt đầu từ root có khai báo `\documentclass`, theo các dependency đang hoạt động rồi mới chuyển văn bản sang parser. Đây là thu gom tĩnh có giới hạn, không chạy TeX engine và không khẳng định tái tạo chính xác PDF cho mọi package.
 
-## 2.2. Từ M1 đến từng version
+## 3.2. Từ M1 đến từng version
 
 [`load_versions`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing/m1_adapter.py) nhận thư mục corpus canonical có `papers/`. Nó hợp version trong metadata với các thư mục `versions/vN` hợp lệ trên đĩa, sắp theo số version; manifest thiếu/hỏng được biểu diễn bằng trạng thái lỗi thay vì bỏ version khỏi danh sách. Không chỉ đọc phiên bản mới nhất và không tự đặt `v1` khi không biết version.
 
@@ -31,7 +31,7 @@ Adapter đọc metadata và manifest hẹp của M1, không yêu cầu `referenc
 | Trích xuất một phần nhưng còn core TeX | Thử xử lý phần dùng được, giữ chẩn đoán mất core asset |
 | M1 ghi skipped | Giữ `skipped` với nguyên nhân |
 
-## 2.3. Chọn root có bằng chứng
+## 3.3. Chọn root có bằng chứng
 
 Logic thực thi nằm trong [`gathering.py`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing/gathering.py), gồm các bước:
 
@@ -43,7 +43,7 @@ Logic thực thi nằm trong [`gathering.py`](https://github.com/qaztyhn/intro2D
 
 Chọn root bằng graph hoặc cấu hình không đồng nghĩa parser đã chạy trọn vẹn. Sau gathering, pipeline phân loại tác động của diagnostics; cảnh báo chỉ mang thông tin và cảnh báo làm thiếu nội dung không nhất thiết có cùng mức ảnh hưởng.
 
-## 2.4. Mở rộng include và chọn bibliography
+## 3.4. Mở rộng include và chọn bibliography
 
 Các directive literal được hỗ trợ gồm `\input`, `\include` và các biến thể `\import`, `\subimport`, `\inputfrom`, `\includefrom`. Bộ phân giải thử đường dẫn khai báo chính xác theo thư mục tệp gọi, thư mục root và source root; khi chưa có match mới thử bổ sung phần mở rộng thích hợp. Chỉ chấp nhận một đường dẫn phân biệt. Dùng `..` chỉ hợp lệ khi sau chuẩn hóa vẫn ở trong source root.
 
@@ -53,9 +53,9 @@ Include được thay tại vị trí gọi và theo thứ tự gặp. Một t�
 
 `\includeonly` literal giới hạn các `\include` được mở rộng. Comment `%` thường được bỏ cùng ký tự xuống dòng; `\%` và vùng literal được bảo vệ. `\iftrue`, `\iffalse` và cờ `\newif` có giá trị biết trước được theo dõi theo thứ tự, kể cả qua tệp include; scope cục bộ được khôi phục. Điều kiện phụ thuộc macro/package không biết được giữ để chẩn đoán, không nối cả hai nhánh thành thân bài. Phần `active_latex` tách vùng chưa giải để công đoạn sau không mặc nhiên coi đó là nội dung đang hoạt động.
 
-Tài nguyên `.bib` chỉ được chọn khi được gọi từ đường TeX đang hoạt động bằng `\bibliography`/`\addbibresource`. Code còn hỗ trợ BBL gắn với nguồn được khai báo và bibliography bổ sung có provenance; không gom mọi `.bib`/`.bbl` trong archive. `thebibliography`/`\bibitem` được chuyển cho bộ trích bibliography; loại references khỏi hierarchy là trách nhiệm của công đoạn hierarchy. Chi tiết ở [chương 5](05_bibliography.md).
+Tài nguyên `.bib` chỉ được chọn khi được gọi từ đường TeX đang hoạt động bằng `\bibliography`/`\addbibresource`. Code còn hỗ trợ BBL gắn với nguồn được khai báo và bibliography bổ sung có provenance; không gom mọi `.bib`/`.bbl` trong archive. `thebibliography`/`\bibitem` được chuyển cho bộ trích bibliography; loại references khỏi hierarchy là trách nhiệm của công đoạn hierarchy. Chi tiết ở [chương 6](05_bibliography.md).
 
-## 2.5. Ví dụ nhỏ: tệp nào thực sự được dùng?
+## 3.5. Ví dụ nhỏ: tệp nào thực sự được dùng?
 
 ```text
 main.tex       documentclass + input{sections/intro} + bibliography{refs}
@@ -81,7 +81,7 @@ example = [
 display(pd.DataFrame(example, columns=["Tệp", "Bằng chứng", "Đầu ra"]).style.hide(axis="index"))
 ```
 
-## 2.6. Trạng thái, giới hạn và kiểm chứng
+## 3.6. Trạng thái, giới hạn và kiểm chứng
 
 `ok` ở gathering nghĩa là phần được hỗ trợ hoàn tất không có cảnh báo; không chứng minh tài liệu compile được. `partial` giữ text dùng được và diagnostics, `failed` không cung cấp text gathered hợp lệ, `no_tex` giữ bằng chứng không có nguồn. Kết quả cuối mỗi version còn phụ thuộc hierarchy, bibliography và phân loại diagnostics của pipeline tích hợp.
 

@@ -1,5 +1,5 @@
 ---
-title: 1. Tổng quan Milestone 1
+title: 1. Tổng quan thu thập dữ liệu
 short_title: 01. Tổng quan
 label: m1-01-overview
 jupytext:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 1. Tổng quan Milestone 1 — Data Crawling
+# 1. Tổng quan thu thập dữ liệu
 
 Milestone 1 xây dựng pipeline thu thập dữ liệu từ kho lưu trữ mở arXiv. Với danh sách mã định danh (ID) được phân công, pipeline thực hiện bốn việc: xác định toàn bộ phiên bản (version) của từng bài báo, tải mã nguồn $\LaTeX$ của mọi version, trích xuất và chuẩn bị nguồn văn bản cho parsing, và thu thập danh sách trích dẫn có cấu trúc qua Semantic Scholar API. Kết quả gồm tệp nguồn, các bản ghi JSON, nhật ký JSONL và báo cáo kiểm định. Corpus M1, tài nguyên gốc phục vụ kiểm tra và đầu vào dẫn xuất cho M2 được lưu thành các nhóm riêng để không nhầm nội dung gốc với nội dung chuyển đổi.
 
@@ -19,16 +19,7 @@ Corpus này là đầu vào cho Milestone 2 (phân tích cấu trúc LaTeX, trí
 
 ## 1.1. Phạm vi dữ liệu
 
-Nhóm được giao 20.000 ID arXiv, chia thành bốn range, mỗi range 5.000 ID. Các range không liền kề nhau; khoảng từ ID nhỏ nhất đến lớn nhất không phải một dải thu thập liên tục.
-
-| MSSV | Dải ID | Danh sách ID trong repo code |
-|:---|:---|:---|
-| `24120027` | `2507.21659`–`2508.02871` | `m1/configs/team/ids_24120027.txt` |
-| `24120046` | `2507.11659`–`2507.16658` | `m1/configs/team/ids_24120046.txt` |
-| `24120058` | `2507.01659`–`2507.06658` | `m1/configs/team/ids_24120058.txt` |
-| `24120085` | `2505.15666`–`2505.20665` | `m1/configs/team/ids_24120085.txt` |
-
-Phương pháp thu thập dùng arXiv API để discovery và HTTP để tải source. `B` là cách điều phối baseline tuần tự; `A_PIPELINE` dùng cùng các module nhưng chồng lấp công việc bằng hàng đợi có giới hạn. Chính sách giữ/chuyển đổi nguồn là một thiết lập độc lập với cách điều phối. Các file `baseline_<MSSV>.yaml` và `preserve_<MSSV>.yaml` trong repo đặt `config_name: B`; không suy cấu hình điều phối của một lần chạy từ tên file hay tên range. Cấu hình thực thi được ghi trong `run.json` của lần chạy đó.
+Nhóm thu thập 20.000 ID arXiv, chia thành bốn tập 5.000 ID. Pipeline xử lý từng publication cùng toàn bộ các version được discovery ghi nhận.
 
 ## 1.2. Công nghệ và cấu hình
 
@@ -66,7 +57,7 @@ Mã `S2_API_KEY` (nếu có) được đọc từ biến môi trường, không 
 | `A_BATCH` | Biến thể điều phối theo batch của **B**: gộp request discovery theo lô |
 | `A_PIPELINE` | Biến thể điều phối của **B**: Bounded Pipeline với hàng đợi có chặn trên |
 
-Ngoài ra, Kaggle snapshot (`m1/src/alternative_methods/kaggle.py`) được triển khai như một phương án tham khảo. Cơ chế của từng phương pháp discovery được mô tả ở [](03_pipeline_stages.md), còn lý do chọn phương pháp arXiv API + HTTP của `B` và cấu hình điều phối `A_PIPELINE` cùng số liệu so sánh nằm ở [](06_evaluation.md).
+Ngoài ra, Kaggle snapshot (`m1/src/alternative_methods/kaggle.py`) được triển khai như một phương án tham khảo. Lý do chọn phương pháp arXiv API + HTTP của `B` và cấu hình điều phối `A_PIPELINE` cùng số liệu so sánh nằm ở **[6. Kiểm nghiệm và lựa chọn cấu hình crawler](06_evaluation.md)**.
 
 ## 1.3. Sơ đồ kiến trúc pipeline
 
@@ -83,7 +74,7 @@ flowchart LR
   M -.-> F
 ```
 
-Ở cấu hình `A_PIPELINE`, Extract và References là hai nhánh xử lý độc lập, chồng lấp với khâu tải của luồng chính. Nhánh Extract có một hoặc nhiều worker theo `pipeline_extract_workers`; nhánh References có một worker. Storage và Validation chỉ chạy khi cả hai nhánh đã xử lý xong publication. Chiến lược này được trình bày ở [](02_bounded_pipeline.md). Cả hai kiến trúc dùng chung các module stage và cùng định dạng dữ liệu đầu ra. Số worker thực sự gắn với benchmark được đối chiếu riêng ở [](06_evaluation.md).
+Ở cấu hình `A_PIPELINE`, Extract và References là hai nhánh xử lý độc lập, chồng lấp với khâu tải của luồng chính. Cấu hình sử dụng hai Extract worker (`pipeline_extract_workers: 2`) và một References worker. Storage và Validation chỉ chạy khi cả hai nhánh đã xử lý xong publication. Chiến lược này được trình bày ở [](02_bounded_pipeline.md). Cả hai kiến trúc dùng chung các module stage và cùng định dạng dữ liệu đầu ra.
 
 ## 1.4. Cấu trúc dữ liệu đầu ra
 

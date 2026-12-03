@@ -1,6 +1,6 @@
 ---
-title: 8. Parsing Results & Data Quality
-short_title: 08. Results & QA
+title: 8. Kết quả phân tích và chất lượng dữ liệu
+short_title: 08. Kết quả và chất lượng
 label: m2-08-results-qa
 execute:
   cache: false
@@ -13,7 +13,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 8. Kết quả parsing và chất lượng dữ liệu
+# 8. Kết quả phân tích và chất lượng dữ liệu
 
 Kết quả được tổng hợp theo snapshot của từng range từ `data/corpus_results/`.
 Trạng thái được báo ở cả cấp publication và version; không dùng số paper có
@@ -44,7 +44,7 @@ if pending:
 | `ok` | Kết quả xử lý không có vấn đề ảnh hưởng được ghi nhận theo policy của run; chưa chứng minh mọi nội dung đúng về ngữ nghĩa |
 | `partial` | Có đầu ra nhưng còn diagnostics ảnh hưởng: có thể thiếu dependency, điều kiện chưa giải, bibliography chưa đầy đủ hoặc một số version không xử lý được. Mức sử dụng phụ thuộc QA và tác vụ; đầu ra có thể chỉ có document root |
 | `no_tex` | Version không có nguồn TeX để parsing, được giữ trong coverage thay vì tạo element giả |
-| `failed` / `skipped` | Không được tính vào nhóm có đầu ra theo status |
+| `failed` / `skipped` / `upstream_failed` | Không có đầu ra được tính vào usage; `upstream_failed` là lỗi thu thập M1 khiến parser không có đầu vào |
 | `missing` | ID thuộc range nhưng không có kết quả trong snapshot report; không tự đổi thành `no_tex` |
 
 **Usage success rate = `(ok + partial) / mẫu số`** đo tỷ lệ có đầu ra theo
@@ -60,23 +60,7 @@ của report. Publication toàn `no_tex` được ghi riêng, không cộng vào
 
 ## 8.2. Kết quả theo publication
 
-Mẫu số của cả hai tỷ lệ là **toàn bộ ID được giao**. ID không có nguồn hoặc không
-có output M2 vẫn ở mẫu số. Với 44 ID của `24120058`, [state/retry M1](../m1/05_results.md#m1-05-collection-audit)
-xác nhận đã xử lý ở upstream nhưng chưa có output trong snapshot M2. Giữ chúng
-ở nhóm thiếu kết quả, không tự gán parser `failed` hay `no_tex`. Chỉ đưa các
-range có số liệu vào tổng.
-
-Với `24120085`, processing report được chọn nguyên theo publication với cùng
-thứ tự ưu tiên của bản Parquet gộp. Tập version `ok/partial` khớp từng ID/version
-có root trong bảng; bảy publication xuất hiện ở nhiều report chỉ tính một lần.
-Trạng thái `ok`, `partial`, `no_tex` và `failed` được tổng hợp từ các version
-được giữ lại. Trong nhóm không có output có 88 publication `failed` và 295
-`no_tex`. Trong 88 bài có 85 bài toàn
-version failed/skipped và 3 bài có cả version lỗi lẫn `no_tex`
-(`2505.16057`, `2505.19638`, `2505.20327`). Benchmark chỉ đếm nhóm toàn lỗi,
-nên `publications_failed=85` không cùng định nghĩa với trạng thái publication
-trong bảng. Chi tiết 178 version lỗi được giữ trong
-`evidence/24120085_m2_version_failures.csv`.
+Mẫu số của cả hai tỷ lệ là **toàn bộ ID được giao**. Nhóm lỗi gồm lỗi parser, bước bị chặn và lỗi thu thập upstream đã xác nhận. Publication không có TeX được thống kê riêng. Mỗi ID được tính một lần.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -88,11 +72,11 @@ for r in ranges:
         "ok": ok, "partial": cr.strict_count(m, "publication", "partial"),
         "ok/partial chưa tách": c.get("ok_or_partial", 0),
         "no_tex": cr.strict_count(m, "publication", "no_tex"),
-        "failed/skipped/blocked": sum(v for k,v in c.items() if k not in ("ok", "partial", "no_tex", "ok_or_partial")),
+        "Lỗi/bị chặn/upstream": sum(v for k,v in c.items() if k not in ("ok", "partial", "no_tex", "ok_or_partial")),
         "Thiếu kết quả": m["publications_missing"],
         "Ok rate": ok/n if ok is not None else None,
         "Usage success rate": cr.usage_count(m, "publication")/n})
-count_cols = ["Được giao", "ok", "partial", "ok/partial chưa tách", "no_tex", "failed/skipped/blocked", "Thiếu kết quả"]
+count_cols = ["Được giao", "ok", "partial", "ok/partial chưa tách", "no_tex", "Lỗi/bị chặn/upstream", "Thiếu kết quả"]
 total = {k: cr.total_known(x[k] for x in paper_rows) for k in count_cols}
 paper_rows.append({"Range": "Tổng có dữ liệu", **total,
     "Ok rate": total["ok"]/total["Được giao"] if total["ok"] is not None else None,
@@ -187,9 +171,7 @@ và element không phải root phân biệt sau dedup. Không trộn số này v
 có root. BibTeX được đếm trước và sau hợp nhất trong từng publication qua version;
 không suy số công trình duy nhất toàn nhóm từ tổng entry các publication.
 
-Với `24120085`, số BibTeX sau hợp nhất được đếm trực tiếp từ bảng gộp. Thiếu
-số entry trước dedup theo từng publication đã chọn nên để trống số trước và
-tỷ lệ giảm; cộng các report từng lượt sẽ đếm trùng bảy publication.
+Các chỉ số trước/sau dedup sử dụng cùng phạm vi publication. Ô không có phép đo được giữ trống.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -321,20 +303,3 @@ validator. Vì vậy số version có root và số version có hierarchy đư�
 usage success rate vẫn giữ công thức theo status, không được hiểu là tỷ lệ
 đã xác nhận đầy đủ nội dung. Chi tiết từng paper nằm trong
 `data/corpus_results/qa/*_partial_publications.csv`.
-
-## 8.6. Phạm vi và tái lập
-
-Mỗi JSON trong `data/corpus_results/` mô tả một range cùng snapshot nguồn,
-checksum và định nghĩa chỉ số. Bảng được tính lại từ các số đếm, không lấy trung
-bình các phần trăm đã làm tròn. Range chưa có dữ liệu được loại khỏi tổng và
-được thông báo rõ ở đầu trang.
-
-Chỉ cần bổ sung JSON cùng schema và CSV coverage của một range để bảng/biểu đồ
-đọc thêm range đó khi build; không cần sửa danh sách MSSV trong code trang.
-
-```{code-cell} python
-:tags: [remove-input]
-display(pd.DataFrame([{"Range": r["member"],
-    "Nguồn snapshot": r["source"].get("url", r["source"].get("m2_snapshot", ""))} for r in ranges])
-    .style.hide(axis="index"))
-```

@@ -1,6 +1,6 @@
 ---
-title: 4. Xử lý lỗi và Tính nhất quán dữ liệu
-short_title: 04. Xử lý lỗi & Nhất quán
+title: 4. Xử lý lỗi và tính nhất quán dữ liệu
+short_title: 04. Xử lý lỗi
 label: m1-04-fault-tolerance
 jupytext:
   text_representation:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 4. Xử lý lỗi và Tính nhất quán dữ liệu
+# 4. Xử lý lỗi và tính nhất quán dữ liệu
 
 Việc thu thập hàng chục nghìn bài báo phụ thuộc vào các dịch vụ bên ngoài (arXiv, Semantic Scholar) và kéo dài nhiều giờ, nên lỗi mạng, phản hồi bất thường, giới hạn tần suất hoặc việc tiến trình bị ngắt giữa chừng là điều chắc chắn xảy ra. Hệ thống được thiết kế để: (1) phân loại lỗi bằng mã ổn định, (2) thử lại đúng loại lỗi có thể phục hồi, (3) hạn chế công bố tệp ghi dở tại đường dẫn chính thức, (4) cô lập lỗi theo từng version, stage và bài báo, (5) chạy lại được mà không lặp công việc đã xong, và (6) kiểm định corpus sau khi ghi.
 

@@ -1,6 +1,6 @@
 ---
-title: 3. Data Labelling & Dataset Splitting
-short_title: 03. Labelling
+title: 3. Gán nhãn dữ liệu và chia tập
+short_title: 03. Gán nhãn và chia tập
 label: m3-03-labelling
 jupytext:
   text_representation:
@@ -17,9 +17,7 @@ kernelspec:
 
 Mỗi query là một entry BibTeX của M2, khóa `(arxiv_id, citation_key)`. Ứng viên là references có arXiv ID trong catalog M1 của chính publication đó; không tìm nhãn từ references của publication khác. Nhãn dương nối query với một `groundtruth_arxiv_id` duy nhất. Với query đã có nhãn dương, các candidate còn lại là âm trong ma trận học; query chưa xác nhận không tự tạo một hàng toàn âm.
 
-[Đề M3](https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/matching/) mô tả cả hàng không có match. Theo cách nhóm áp dụng phần làm rõ của giảng viên, ghi trong [REQUIREMENTS.md](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/docs/REQUIREMENTS.md), tập `labels` lưu các cặp matching đã xác nhận; entry không tìm được match không thuộc Q đánh giá. Khi xuất predictions cho mọi entry của publication thuộc split, ground truth của entry chưa có nhãn vẫn là null.
-
-**GT trống không đồng nghĩa no-match đã được xác nhận.** Nó có thể là entry chưa được rà, nguồn chưa đủ bằng chứng, hoặc công trình đúng không có trong catalog. Heuristic không nhận một candidate cũng chỉ là abstention, không phải bằng chứng tất cả candidate đều sai.
+Tập `labels` lưu các cặp matching đã xác nhận. Entry chưa có match không thuộc Q đánh giá; khi xuất predictions cho mọi entry của publication thuộc split, ground truth của entry chưa có nhãn là `null`.
 
 ## 3.2. Luồng manual và kiểm tra snapshot
 
@@ -69,7 +67,7 @@ Các gate thiên về gán ít nhưng có bằng chứng tương đối rõ; abs
 
 ## 3.4. Tập manual trên bốn range
 
-Đơn vị thống kê là một entry M2 trên paper manual, tính một lần. Entry vắng dòng trong CSV manual được ghép lại với M2 và tính là GT trống. Với `24120058`, CSV có 483 dòng match; 249 entry GT trống xuất hiện khi ghép với 732 entry M2. Snapshot dùng cho range này có M2 khớp checksum manual và catalog M1 toàn range Option A; GT của `24120085` bao gồm hai nhãn được người rà xác nhận.
+Đơn vị thống kê là một entry M2 trên paper manual, tính một lần. Ground truth lưu match đã xác nhận; các entry còn lại có GT trống. **GT trống không đồng nghĩa đã xác nhận không có reference khớp.** Tập manual bao phủ 20 paper trên bốn tập ID.
 
 ```{code-cell} python
 :tags: [remove-input]

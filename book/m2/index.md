@@ -1,5 +1,5 @@
 ---
-title: 1. Tổng quan Milestone 2
+title: 1. Tổng quan phân tích và chuẩn hóa dữ liệu
 short_title: 01. Tổng quan
 label: m2-index
 jupytext:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 1. Tổng quan Milestone 2 — Phân tích cấu trúc và chuẩn hóa
+# 1. Tổng quan phân tích và chuẩn hóa dữ liệu
 
 ## 1.1. Bài toán và phạm vi
 
@@ -52,31 +52,29 @@ flowchart LR
 | `hierarchy` | Quan hệ node–parent trong một version | `arxiv_id`, `version`, `element_id`, `parent_id` |
 | `bibtex` | Entry sau hợp nhất trong một publication | Citation key, loại entry, title, authors, year, DOI, journal, URL |
 
-Root không có parent. Một element có thể gắn với parent khác ở các version khác nhau; hai parent phân biệt cho cùng node trong cùng version là lỗi cấu trúc. Các bảng cuối không thay thế manifest và QA nội bộ: không có dòng element chưa đủ để kết luận version đã được xử lý hay bị bỏ sót. Cách dựng cây được mô tả trong [chương 3](03_hierarchy.md); schema và kiểm tra sáu bảng xuất cuối thuộc [M3](../m3/07_dataset.md).
+Root không có parent. Một element có thể gắn với parent khác ở các version khác nhau; hai parent phân biệt cho cùng node trong cùng version là lỗi cấu trúc. Các bảng cuối không thay thế manifest và QA nội bộ: không có dòng element chưa đủ để kết luận version đã được xử lý hay bị bỏ sót. Cách dựng cây được mô tả trong [chương 4](03_hierarchy.md); schema và kiểm tra sáu bảng xuất cuối thuộc [M3](../m3/07_dataset.md).
 
 ## 1.4. Cách đọc số liệu và mức bằng chứng
 
-Các kết quả theo range được đọc từ `data/corpus_results/` tại [chương 8](08_results_qa.md), kèm nguồn snapshot và phạm vi coverage. Pilot kiểm tra chức năng không được gộp vào corpus toàn range hoặc dùng thay số đo trên corpus đó. [Profiling](07_profiling.md) khảo sát cấu trúc đầu vào từ artifact riêng; nó không thay thế trạng thái xử lý, validator hay benchmark parser.
+Các kết quả theo range được đọc từ `data/corpus_results/` tại [chương 8](08_results_qa.md), với mẫu số thống nhất theo ID và version. Pilot kiểm tra chức năng không được gộp vào corpus toàn range hoặc dùng thay số đo trên corpus đó. [Profiling](07_profiling.md) khảo sát cấu trúc đầu vào từ artifact riêng; nó không thay thế trạng thái xử lý, validator hay benchmark parser.
 
 Trạng thái publication được tổng hợp từ từng version trong processing report,
 đối chiếu với root và hierarchy của các bảng xuất. Mẫu số toàn nhóm giữ cả
 publication không có TeX, lỗi và thiếu kết quả; strict `ok` được tách khỏi
 usage `ok + partial`.
 
-Coverage M1 và M2 cần được đọc riêng. State thu thập có thể chứng minh một ID đã được thử nhưng chưa có corpus bàn giao; nếu report M2 không có record cho ID đó thì giữ trạng thái thiếu output, không tự gán parser `failed` hoặc `no_tex`. Nguyên nhân download và References cũng phải phân biệt, vì lỗi S2 không tự chứng minh source TeX không có.
-
-Báo cáo cần tách ba câu hỏi: parser đã chạy tới những version nào; bao nhiêu version hoàn tất không còn vấn đề ảnh hưởng; và dữ liệu xuất có thỏa cấu trúc không. Validator đạt chỉ trả lời các kiểm tra được thực hiện, không chứng minh mọi câu, công thức hay bibliography đều được khôi phục chính xác. Benchmark cuối cần đo wall time parser đầu–cuối, thời gian/publication, RAM cực đại và kích thước đầu ra trên Colab CPU; không thay các số này bằng thời gian crawl M1.
+Lỗi thu thập M1 khiến parser không có đầu vào được tính là lỗi upstream trong kết quả đầu–cuối. Các lỗi parser và trạng thái `no_tex` vẫn giữ phân loại riêng.
 
 ## 1.5. Bố cục báo cáo
 
-- [2. Multi-file Gathering](02_gathering.md).
-- [3. Hierarchy Construction](03_hierarchy.md).
-- [4. Data Standardization](04_standardization.md).
-- [5. Bibliography Extraction & Deduplication](05_bibliography.md).
-- [6. Element Deduplication & Schema](06_element_dedup.md).
-- [7. Data Profiling](07_profiling.md).
-- [8. Parsing Results & Data Quality](08_results_qa.md).
-- [9. Performance Evaluation](09_performance.md).
-- [10. Conclusion & Limitations](10_conclusion.md).
+- [2. Khảo sát dữ liệu đầu vào](07_profiling.md).
+- [3. Thu gom nguồn nhiều tệp](02_gathering.md).
+- [4. Xây dựng cây cấu trúc](03_hierarchy.md).
+- [5. Chuẩn hóa dữ liệu](04_standardization.md).
+- [6. Trích xuất và hợp nhất tài liệu tham khảo](05_bibliography.md).
+- [7. Khử trùng phần tử và lược đồ dữ liệu](06_element_dedup.md).
+- [8. Kết quả phân tích và chất lượng dữ liệu](08_results_qa.md).
+- [9. Đánh giá hiệu năng](09_performance.md).
+- [10. Kết luận và giới hạn](10_conclusion.md).
 
 Phần triển khai được đối chiếu với code main tại `222d1a4`; các con số trong sách giữ phạm vi snapshot riêng, không mặc định là kết quả chạy lại commit này.

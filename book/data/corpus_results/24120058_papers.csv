@@ -344,7 +344,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.02001,True,ok,,1,1,True,ok,73,63,1,partial,1,1,1
 2507.02002,True,ok,,4,4,True,ok,36,14,4,ok,4,4,4
 2507.02003,True,ok,,2,2,True,ok,34,20,2,partial,2,2,2
-2507.02004,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.02004,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.02005,True,ok,,1,1,True,ok,76,4,1,partial,1,1,1
 2507.02006,True,ok,,1,1,True,ok,34,14,1,partial,1,1,1
 2507.02007,True,ok,,1,1,True,ok,16,9,1,ok,1,1,1
@@ -415,7 +415,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.02072,True,ok,,1,1,True,ok,19,0,1,ok,1,1,1
 2507.02073,True,ok,,1,1,True,ok,10,0,1,ok,1,1,1
 2507.02074,True,ok,,3,3,True,ok,115,62,3,ok,3,3,3
-2507.02075,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.02075,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.02076,True,ok,,1,1,True,ok,127,116,1,partial,1,1,1
 2507.02077,True,ok,,1,1,True,ok,22,10,1,ok,1,1,1
 2507.02078,True,ok,,1,1,True,ok,30,13,1,no_tex,1,0,0
@@ -431,7 +431,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.02088,True,ok,,2,2,True,ok,46,22,2,ok,2,2,2
 2507.02089,True,ok,,2,2,True,empty,0,0,2,ok,2,2,2
 2507.02090,True,ok,,1,1,True,ok,69,24,1,partial,1,1,1
-2507.02091,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.02091,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.02092,True,ok,,1,1,True,ok,147,99,1,ok,1,1,1
 2507.02093,True,ok,,1,1,True,ok,45,18,1,no_tex,1,0,0
 2507.02094,True,ok,,1,1,True,ok,40,7,1,partial,1,1,1
@@ -1241,9 +1241,9 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.02898,True,ok,,1,1,True,ok,25,3,1,no_tex,1,0,0
 2507.02899,True,ok,,3,3,True,ok,19,13,3,ok,3,3,3
 2507.02900,True,ok,,1,1,True,ok,220,147,1,partial,1,1,1
-2507.02901,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.02901,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.02902,True,ok,,1,1,True,ok,34,18,1,partial,1,1,1
-2507.02903,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.02903,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.02904,True,ok,,1,1,True,ok,38,19,1,partial,1,1,1
 2507.02905,True,ok,,1,1,True,ok,21,12,1,ok,1,1,1
 2507.02906,True,ok,,1,1,True,empty,0,0,1,ok,1,1,1
@@ -1330,7 +1330,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.02987,True,ok,,3,3,True,ok,20,12,3,partial,3,3,3
 2507.02988,True,ok,,1,1,True,ok,8,0,1,no_tex,1,0,0
 2507.02989,True,ok,,2,2,True,ok,37,6,2,partial,2,2,2
-2507.02990,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.02990,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.02991,True,ok,,1,1,True,ok,58,15,1,partial,1,1,1
 2507.02992,True,ok,,1,1,True,ok,35,0,1,partial,1,1,1
 2507.02993,True,ok,,1,1,True,ok,38,15,1,partial,1,1,1
@@ -1354,7 +1354,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03011,True,ok,,1,1,True,ok,56,1,1,no_tex,1,0,0
 2507.03012,True,ok,,1,1,True,ok,59,0,1,no_tex,1,0,0
 2507.03013,True,ok,,1,1,True,ok,18,9,1,partial,1,1,1
-2507.03014,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03014,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03015,True,ok,,2,2,True,ok,14,7,2,partial,2,2,2
 2507.03016,True,ok,,1,1,True,ok,15,2,1,ok,1,1,1
 2507.03017,True,ok,,1,1,True,ok,132,13,1,partial,1,1,1
@@ -1530,7 +1530,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03187,True,ok,,1,1,True,ok,64,3,1,partial,1,1,1
 2507.03188,True,ok,,3,3,True,ok,81,60,3,partial,3,3,3
 2507.03189,True,ok,,1,1,True,ok,45,35,1,no_tex,1,0,0
-2507.03190,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03190,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03191,True,ok,,1,1,True,ok,78,22,1,ok,1,1,1
 2507.03192,True,ok,,3,3,True,ok,72,13,3,partial,3,3,3
 2507.03193,True,ok,,1,1,True,ok,23,7,1,partial,1,1,1
@@ -1591,7 +1591,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03248,True,ok,,1,1,True,ok,57,2,1,partial,1,1,1
 2507.03249,True,ok,,1,1,True,ok,33,18,1,partial,1,1,1
 2507.03250,True,ok,,1,1,True,ok,25,18,1,partial,1,1,1
-2507.03251,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03251,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03252,True,ok,,2,2,True,ok,42,2,2,ok,2,2,2
 2507.03253,True,ok,,2,2,True,ok,62,47,2,partial,2,2,2
 2507.03254,True,ok,,1,1,True,ok,23,19,1,ok,1,1,1
@@ -1631,7 +1631,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03288,True,ok,,1,1,True,ok,50,12,1,ok,1,1,1
 2507.03289,True,ok,,1,1,True,ok,39,5,1,partial,1,1,1
 2507.03290,True,ok,,1,1,True,ok,2,0,1,no_tex,1,0,0
-2507.03291,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03291,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03292,True,ok,,1,1,True,ok,57,48,1,ok,1,1,1
 2507.03293,True,ok,,2,2,True,ok,71,25,2,ok,2,2,2
 2507.03294,True,ok,,1,1,True,ok,52,37,1,partial,1,1,1
@@ -1736,7 +1736,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03393,True,ok,,1,1,True,ok,40,38,1,ok,1,1,1
 2507.03394,True,ok,,2,2,True,ok,67,36,2,ok,2,2,2
 2507.03395,True,ok,,1,1,True,ok,21,17,1,partial,1,1,1
-2507.03396,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03396,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03397,True,ok,,2,2,True,ok,81,34,2,partial,2,2,2
 2507.03398,True,ok,,3,3,True,ok,33,29,3,ok,3,3,3
 2507.03399,True,ok,,1,1,True,ok,85,19,1,no_tex,1,0,0
@@ -1864,7 +1864,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03521,True,ok,,2,2,True,ok,55,33,2,partial,2,2,2
 2507.03522,True,ok,,1,1,True,empty,0,0,1,partial,1,1,1
 2507.03523,True,ok,,1,1,True,ok,34,8,1,partial,1,1,1
-2507.03524,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03524,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03525,True,ok,,2,2,True,ok,41,8,2,partial,2,2,2
 2507.03526,True,ok,,1,1,True,ok,21,17,1,partial,1,1,1
 2507.03527,True,ok,,1,1,True,ok,104,7,1,partial,1,1,1
@@ -1932,7 +1932,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03589,True,ok,,4,4,True,ok,56,32,4,partial,4,4,4
 2507.03590,True,ok,,2,2,True,ok,89,48,2,ok,2,2,2
 2507.03591,True,ok,,1,1,True,ok,30,26,1,ok,1,1,1
-2507.03592,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03592,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03593,True,ok,,1,1,True,ok,59,12,1,partial,1,1,1
 2507.03594,True,ok,,1,1,True,ok,28,14,1,ok,1,1,1
 2507.03595,True,ok,,2,2,True,ok,118,85,2,ok,2,2,2
@@ -2221,7 +2221,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03878,True,ok,,1,1,True,ok,27,14,1,ok,1,1,1
 2507.03879,True,ok,,1,1,True,ok,7,1,1,no_tex,1,0,0
 2507.03880,True,ok,,3,3,True,empty,0,0,3,ok,3,3,3
-2507.03881,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03881,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03882,True,ok,,1,1,True,ok,35,27,1,partial,1,1,1
 2507.03883,True,ok,,1,1,True,ok,28,10,1,ok,1,1,1
 2507.03884,True,ok,,1,1,True,ok,21,16,1,ok,1,1,1
@@ -2317,7 +2317,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03974,True,ok,,1,1,True,ok,36,6,1,partial,1,1,1
 2507.03975,True,ok,,1,1,True,ok,61,12,1,ok,1,1,1
 2507.03976,True,ok,,2,2,True,ok,48,31,2,ok,2,2,2
-2507.03977,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03977,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03978,True,ok,,2,2,True,ok,49,2,2,no_tex,2,0,0
 2507.03979,True,ok,,1,1,True,ok,50,36,1,ok,1,1,1
 2507.03980,True,ok,,4,4,True,ok,34,3,4,partial,4,4,4
@@ -2328,7 +2328,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.03985,True,ok,,1,1,True,ok,57,38,1,no_tex,1,0,0
 2507.03986,True,ok,,1,1,True,ok,29,4,1,ok,1,1,1
 2507.03987,True,ok,,3,3,True,ok,57,2,3,partial,3,3,3
-2507.03988,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.03988,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.03989,True,ok,,1,1,True,ok,67,44,1,partial,1,1,1
 2507.03990,True,ok,,2,2,True,ok,47,19,2,partial,2,2,2
 2507.03991,True,ok,,1,1,True,empty,0,0,1,ok,1,1,1
@@ -2429,7 +2429,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04086,True,ok,,1,1,True,ok,23,12,1,ok,1,1,1
 2507.04087,True,ok,,4,4,True,ok,45,2,4,partial,4,4,4
 2507.04088,True,ok,,1,1,True,ok,40,9,1,ok,1,1,1
-2507.04089,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04089,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04090,True,ok,,2,2,True,ok,48,9,2,ok,2,2,2
 2507.04091,True,ok,,3,3,True,ok,39,21,3,ok,3,3,3
 2507.04092,True,ok,,3,3,True,ok,42,0,3,partial,3,3,3
@@ -2531,12 +2531,12 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04188,True,ok,,2,2,True,ok,40,19,2,ok,2,2,2
 2507.04189,True,ok,,2,2,True,ok,16,6,2,ok,2,2,2
 2507.04190,True,ok,,1,1,True,ok,28,2,1,ok,1,1,1
-2507.04191,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04191,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04192,True,ok,,2,2,True,ok,109,35,2,partial,2,2,2
 2507.04193,True,ok,,1,1,True,ok,22,20,1,ok,1,1,1
 2507.04194,True,ok,,1,1,True,ok,30,16,1,ok,1,1,1
 2507.04195,True,ok,,1,1,True,ok,20,5,1,ok,1,1,1
-2507.04196,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04196,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04197,True,ok,,1,1,True,ok,20,1,1,partial,1,1,1
 2507.04198,True,ok,,2,2,True,ok,14,6,2,partial,2,2,2
 2507.04199,True,ok,,1,1,True,ok,17,0,1,partial,1,1,1
@@ -2549,7 +2549,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04206,True,ok,,1,1,True,ok,13,11,1,ok,1,1,1
 2507.04207,True,ok,,1,1,True,ok,22,20,1,ok,1,1,1
 2507.04208,True,ok,,1,1,True,ok,19,0,1,ok,1,1,1
-2507.04209,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04209,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04210,True,ok,,1,1,True,ok,6,0,1,partial,1,1,1
 2507.04211,True,ok,,1,1,True,ok,38,12,1,ok,1,1,1
 2507.04212,True,ok,,2,2,True,ok,92,81,2,partial,2,2,2
@@ -2639,7 +2639,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04296,True,ok,,1,1,True,ok,2,0,1,no_tex,1,0,0
 2507.04297,True,ok,,1,1,True,ok,23,6,1,partial,1,1,1
 2507.04298,True,ok,,2,2,True,ok,43,3,2,no_tex,2,0,0
-2507.04299,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04299,False,missing,collection_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04300,True,ok,,1,1,True,empty,0,0,1,no_tex,1,0,0
 2507.04301,True,ok,,2,2,True,empty,0,0,2,ok,2,2,2
 2507.04302,True,ok,,1,1,True,ok,52,34,1,partial,1,1,1
@@ -2740,11 +2740,11 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04397,True,ok,,2,2,True,ok,71,23,2,ok,2,2,2
 2507.04398,True,ok,,3,3,True,ok,87,16,3,partial,3,3,3
 2507.04399,True,ok,,2,2,True,ok,1,0,2,partial,2,1,1
-2507.04400,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04400,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04401,True,ok,,1,1,True,ok,53,3,1,partial,1,1,1
 2507.04402,True,ok,,1,1,True,ok,11,3,1,partial,1,1,1
 2507.04403,True,ok,,1,1,True,ok,76,67,1,ok,1,1,1
-2507.04404,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04404,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04405,True,ok,,2,2,True,ok,56,37,2,ok,2,2,2
 2507.04406,True,ok,,1,1,True,ok,57,34,1,ok,1,1,1
 2507.04407,True,ok,,1,1,True,ok,12,0,1,partial,1,1,1
@@ -2915,7 +2915,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04572,True,ok,,2,2,True,ok,33,15,2,partial,2,2,2
 2507.04573,True,ok,,1,1,True,ok,4,1,1,ok,1,1,1
 2507.04574,True,ok,,1,1,True,ok,68,5,1,ok,1,1,1
-2507.04575,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04575,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04576,True,ok,,1,1,True,ok,32,15,1,ok,1,1,1
 2507.04577,True,ok,,2,2,True,ok,19,4,2,ok,2,2,2
 2507.04578,True,ok,,1,1,True,ok,26,7,1,ok,1,1,1
@@ -2999,7 +2999,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04656,True,ok,,1,1,True,ok,11,2,1,no_tex,1,0,0
 2507.04657,True,ok,,1,1,True,ok,38,10,1,ok,1,1,1
 2507.04658,True,ok,,1,1,True,ok,64,13,1,partial,1,1,1
-2507.04659,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04659,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04660,True,ok,,1,1,True,ok,23,12,1,ok,1,1,1
 2507.04661,True,ok,,2,2,True,ok,58,34,2,partial,2,2,2
 2507.04662,True,ok,,1,1,True,ok,14,9,1,partial,1,1,1
@@ -3013,14 +3013,14 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04670,True,ok,,2,2,True,ok,45,16,2,ok,2,2,2
 2507.04671,True,ok,,2,2,True,ok,41,22,2,ok,2,2,2
 2507.04672,True,ok,,3,3,True,ok,11,3,3,ok,3,3,3
-2507.04673,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04673,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04674,True,ok,,1,1,True,ok,33,25,1,ok,1,1,1
 2507.04675,True,ok,,1,1,True,ok,42,22,1,ok,1,1,1
 2507.04676,True,ok,,2,2,True,ok,75,63,2,ok,2,2,2
 2507.04677,True,ok,,1,1,True,ok,39,14,1,partial,1,1,1
 2507.04678,True,ok,,3,3,True,ok,70,52,3,ok,3,3,3
 2507.04679,True,ok,,1,1,True,ok,56,24,1,ok,1,1,1
-2507.04680,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04680,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04681,True,ok,,3,3,True,ok,27,11,3,partial,3,3,3
 2507.04682,True,ok,,1,1,True,ok,76,14,1,ok,1,1,1
 2507.04683,True,ok,,1,1,True,ok,49,32,1,partial,1,1,1
@@ -3279,14 +3279,14 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.04936,True,ok,,1,1,True,ok,30,0,1,failed,1,0,0
 2507.04937,True,ok,,1,1,True,ok,34,10,1,ok,1,1,1
 2507.04938,True,ok,,1,1,True,ok,9,1,1,partial,1,1,1
-2507.04939,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04939,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04940,True,ok,,2,2,True,ok,12,6,2,ok,2,2,2
 2507.04941,True,ok,,2,2,True,ok,13,0,2,partial,2,2,2
 2507.04942,True,ok,,2,2,True,ok,32,24,2,ok,2,2,2
 2507.04943,True,ok,,2,2,True,ok,32,19,2,partial,2,2,2
 2507.04944,True,ok,,1,1,True,ok,138,1,1,no_tex,1,0,0
 2507.04945,True,ok,,1,1,True,ok,29,12,1,partial,1,1,1
-2507.04946,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.04946,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.04947,True,ok,,1,1,True,ok,72,64,1,partial,1,1,1
 2507.04948,True,ok,,2,2,True,ok,30,14,2,no_tex,2,0,0
 2507.04949,True,ok,,4,4,True,ok,68,27,4,partial,4,4,4
@@ -3363,7 +3363,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05020,True,ok,,2,2,True,ok,17,14,2,ok,2,2,2
 2507.05021,True,ok,,2,2,True,ok,23,7,2,partial,2,2,2
 2507.05022,True,ok,,2,2,True,ok,19,4,2,ok,2,2,2
-2507.05023,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05023,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05024,True,ok,,1,1,True,ok,63,25,1,partial,1,1,1
 2507.05025,True,ok,,1,1,True,empty,0,0,1,partial,1,1,1
 2507.05026,True,ok,,3,3,True,ok,35,3,3,partial,3,1,1
@@ -3436,7 +3436,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05093,True,ok,,1,1,True,ok,29,16,1,ok,1,1,1
 2507.05094,True,ok,,3,3,True,ok,9,0,3,failed,3,0,0
 2507.05095,True,ok,,2,2,True,ok,50,36,2,ok,2,2,2
-2507.05096,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05096,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05097,True,ok,,2,2,True,ok,41,18,2,partial,2,2,2
 2507.05098,True,ok,,1,1,True,ok,20,13,1,partial,1,1,1
 2507.05099,True,ok,,1,1,True,ok,29,16,1,partial,1,1,1
@@ -3478,7 +3478,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05135,True,ok,,2,2,True,ok,27,21,2,ok,2,2,2
 2507.05136,True,ok,,2,2,True,ok,77,49,2,partial,2,2,2
 2507.05137,True,ok,,2,2,True,ok,53,14,2,ok,2,2,2
-2507.05138,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05138,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05139,True,ok,,2,2,True,ok,13,0,2,partial,2,2,2
 2507.05140,True,ok,,1,1,True,ok,41,19,1,partial,1,1,1
 2507.05141,True,ok,,1,1,True,ok,24,11,1,ok,1,1,1
@@ -3756,7 +3756,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05413,True,ok,,1,1,True,ok,73,12,1,partial,1,1,1
 2507.05414,True,ok,,1,1,True,empty,0,0,1,ok,1,1,1
 2507.05415,True,ok,,2,2,True,ok,77,14,2,partial,2,2,2
-2507.05416,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05416,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05417,True,ok,,2,2,True,ok,43,38,2,ok,2,2,2
 2507.05418,True,ok,,2,2,True,ok,54,45,2,partial,2,2,2
 2507.05419,True,ok,,1,1,True,ok,192,141,1,partial,1,1,1
@@ -3805,7 +3805,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05462,True,ok,,1,1,True,ok,69,41,1,partial,1,1,1
 2507.05463,True,ok,,3,3,True,ok,80,2,3,partial,3,3,3
 2507.05464,True,ok,,1,1,True,ok,23,9,1,no_tex,1,0,0
-2507.05465,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05465,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05466,True,ok,,5,5,True,ok,86,56,5,ok,5,5,5
 2507.05467,True,ok,,1,1,True,ok,41,5,1,ok,1,1,1
 2507.05468,True,ok,,1,1,True,ok,29,19,1,ok,1,1,1
@@ -3910,7 +3910,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05567,True,ok,,1,1,True,ok,44,9,1,partial,1,1,1
 2507.05568,True,ok,,1,1,True,ok,37,21,1,partial,1,1,1
 2507.05569,True,ok,,2,2,True,ok,26,15,2,partial,2,2,2
-2507.05570,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05570,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05571,True,ok,,1,1,True,ok,34,21,1,ok,1,1,1
 2507.05572,True,ok,,1,1,True,ok,33,1,1,partial,1,1,1
 2507.05573,True,ok,,1,1,True,ok,5,2,1,ok,1,1,1
@@ -4055,7 +4055,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05712,True,ok,,1,1,True,ok,32,10,1,partial,1,1,1
 2507.05713,True,ok,,3,3,True,ok,22,12,3,ok,3,3,3
 2507.05714,True,ok,,3,3,True,ok,34,24,3,ok,3,3,3
-2507.05715,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05715,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05716,True,ok,,1,1,True,ok,10,3,1,no_tex,1,0,0
 2507.05717,True,ok,,1,1,True,ok,4,1,1,ok,1,1,1
 2507.05718,True,ok,,1,1,True,ok,48,30,1,ok,1,1,1
@@ -4154,7 +4154,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05811,True,ok,,2,2,True,ok,67,35,2,partial,2,2,2
 2507.05812,True,ok,,2,2,True,ok,25,18,2,partial,2,2,2
 2507.05813,True,ok,,1,1,True,ok,12,6,1,ok,1,1,1
-2507.05814,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05814,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05815,True,ok,,2,2,True,ok,21,14,2,ok,2,2,2
 2507.05816,True,ok,,1,1,True,ok,55,24,1,ok,1,1,1
 2507.05817,True,ok,,2,2,True,ok,16,3,2,partial,2,2,2
@@ -4184,10 +4184,10 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05841,True,ok,,1,1,True,ok,4,0,1,partial,1,1,1
 2507.05842,True,ok,,2,2,True,ok,20,9,2,ok,2,2,2
 2507.05843,True,ok,,2,2,True,ok,60,32,2,partial,2,2,2
-2507.05844,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05844,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05845,True,ok,,2,2,True,ok,74,43,2,partial,2,2,2
 2507.05846,True,ok,,1,1,True,ok,39,14,1,ok,1,1,1
-2507.05847,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05847,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05848,True,ok,,2,2,True,ok,84,57,2,ok,2,2,2
 2507.05849,True,ok,,1,1,True,ok,93,43,1,ok,1,1,1
 2507.05850,True,ok,,1,1,True,empty,0,0,1,partial,1,1,1
@@ -4199,7 +4199,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.05856,True,ok,,1,1,True,ok,26,0,1,partial,1,1,1
 2507.05857,True,ok,,2,2,True,ok,31,8,2,partial,2,2,2
 2507.05858,True,ok,,1,1,True,ok,77,50,1,partial,1,1,1
-2507.05859,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.05859,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.05860,True,ok,,1,1,True,ok,33,9,1,ok,1,1,1
 2507.05861,True,ok,,2,2,True,ok,33,23,2,ok,2,2,2
 2507.05862,True,ok,,2,2,True,ok,42,13,2,ok,2,2,2
@@ -4387,7 +4387,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.06044,True,ok,,1,1,True,ok,32,27,1,ok,1,1,1
 2507.06045,True,ok,,1,1,True,ok,4,2,1,no_tex,1,0,0
 2507.06046,True,ok,,1,1,True,ok,36,29,1,ok,1,1,1
-2507.06047,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.06047,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.06048,True,ok,,1,1,True,ok,45,21,1,partial,1,1,1
 2507.06049,True,ok,,1,1,True,ok,27,0,1,ok,1,1,1
 2507.06050,True,ok,,1,1,True,ok,90,43,1,ok,1,1,1
@@ -4499,7 +4499,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.06156,True,ok,,3,3,True,ok,79,10,3,ok,3,3,3
 2507.06157,True,ok,,1,1,True,ok,25,18,1,ok,1,1,1
 2507.06158,True,ok,,1,1,True,ok,35,9,1,partial,1,1,1
-2507.06159,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.06159,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.06160,True,ok,,2,2,True,ok,106,81,2,partial,2,2,2
 2507.06161,True,ok,,2,2,True,ok,91,32,2,partial,2,2,2
 2507.06162,True,ok,,1,1,True,ok,15,8,1,ok,1,1,1
@@ -4560,7 +4560,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.06217,True,ok,,1,1,True,ok,17,6,1,ok,1,1,1
 2507.06218,True,ok,,1,1,True,empty,0,0,1,partial,1,1,1
 2507.06219,True,ok,,2,2,True,ok,73,63,2,ok,2,2,2
-2507.06220,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.06220,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.06221,True,ok,,1,1,True,ok,47,26,1,ok,1,1,1
 2507.06222,True,ok,,1,1,True,ok,47,37,1,partial,1,1,1
 2507.06223,True,ok,,2,2,True,ok,32,14,2,ok,2,2,2
@@ -4958,7 +4958,7 @@ arxiv_id,observed,metadata,incomplete_reason,expected_versions,observed_versions
 2507.06615,True,ok,,1,1,True,ok,33,24,1,partial,1,1,1
 2507.06616,True,ok,,1,1,True,ok,6,5,1,ok,1,1,1
 2507.06617,True,ok,,1,1,True,ok,32,8,1,ok,1,1,1
-2507.06618,False,missing,missing_record,0,0,False,missing,0,0,0,missing,,,
+2507.06618,False,missing,download_failed,0,0,False,missing,0,0,0,upstream_failed,,0,0
 2507.06619,True,ok,,1,1,True,ok,20,10,1,ok,1,1,1
 2507.06620,True,ok,,1,1,True,ok,122,1,1,no_tex,1,0,0
 2507.06621,True,ok,,1,1,True,ok,12,2,1,partial,1,1,1

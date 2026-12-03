@@ -163,8 +163,7 @@ import json
 folder = mr.DATA.parent / "ablation_lgbm"
 provenance = json.loads((folder / "provenance.json").read_text(encoding="utf-8"))
 for name, digest in provenance["files_sha256"].items():
-    raw = (folder / name).read_bytes().replace(b"\r\n", b"\n")  # tolerate CRLF checkouts
-    assert hashlib.sha256(raw).hexdigest() == digest, name
+    assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest, name
 lgbm = json.loads((folder / "ablation_lgbm.json").read_text(encoding="utf-8"))["ablation_lgbm"]
 groups = ["title_base", "title_fuzzy", "title_relative", "author", "year", "id", "other"]
 lr_full, lgbm_full = experiments["logistic_regression"], lgbm["reference"]

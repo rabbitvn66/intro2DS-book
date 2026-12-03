@@ -6,4 +6,4 @@
 
 The run read `experiments.json` of `model_r1`; the Book package contains the one of `model_r2`. They differ only in `metadata.run_at` (see `model_results/reproducibility.json`). The full run took 589.2 s (9.8 minutes), including 79.5 s for the reference fit; this time is not part of the `model_r2` wall time.
 
-Git attributes do not force LF for this folder, so the Book code verifies the checksum after normalizing CRLF to LF.
+Git attributes preserve LF bytes for this folder, so the published checksums are stable across Windows/Linux checkouts; the Book code hashes the raw bytes.

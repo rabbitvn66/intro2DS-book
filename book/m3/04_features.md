@@ -401,4 +401,4 @@ Mã nguồn phân tích: [feature_analysis.py](https://github.com/qaztyhn/intro2
 
 ## 4.9. Tổng kết
 
-Bộ đặc trưng kết hợp tín hiệu tiêu đề, tác giả, năm, định danh và ngữ cảnh tập ứng viên. Các phép đo được thiết kế bổ sung cho nhau, đồng thời giữ rõ sự khác biệt giữa dữ liệu thiếu và dữ liệu không khớp. Các cột chẩn đoán luật được tách khỏi feature model; thí nghiệm masking và ablation cung cấp cơ sở đánh giá mức độ phụ thuộc của mô hình vào từng nhóm tín hiệu. Vector đặc trưng theo từng cặp là đầu vào cho quá trình huấn luyện và xếp hạng ở [chương 5](#m3-05-modeling).
+Bộ đặc trưng kết hợp tín hiệu tiêu đề, tác giả, năm, định danh và ngữ cảnh tập ứng viên, đồng thời phân biệt dữ liệu thiếu với dữ liệu không khớp. Các cột chẩn đoán luật được tách khỏi feature model. Code hỗ trợ masking và ablation để khảo sát mức phụ thuộc vào từng nhóm tín hiệu; mức đóng góp thực tế phải được xác định từ kết quả đánh giá, không suy từ việc có feature hoặc công cụ thí nghiệm. Vector đặc trưng theo từng cặp là đầu vào cho quá trình huấn luyện và xếp hạng ở [chương 5](#m3-05-modeling).

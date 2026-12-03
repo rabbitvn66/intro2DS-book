@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "member": "24120046",
+  "status": "available",
+  "expected_publications": 5000,
+  "m1": {
+    "assigned": 5000,
+    "observed": 5000,
+    "complete": 4961,
+    "versions": 7859,
+    "incomplete_by_reason": {
+      "download_failed": 37,
+      "extract_failed": 2
+    },
+    "failure_counts": [
+      {
+        "stage": "download",
+        "error_code": "NOT_FOUND",
+        "versions": 38,
+        "publications": 37
+      },
+      {
+        "stage": "extract",
+        "error_code": "UNSUPPORTED_FORMAT",
+        "versions": 4,
+        "publications": 2
+      }
+    ],
+    "metadata_status": {
+      "ok": 5000
+    },
+    "extract_status": {
+      "empty": 465,
+      "ok": 7352,
+      "pending": 38,
+      "failed": 4
+    },
+    "references_status": {
+      "ok": 4415,
+      "failed": 316,
+      "empty": 269
+    },
+    "references_total": 194486,
+    "references_with_arxiv": 90220,
+    "version_histogram": {
+      "1": 3045,
+      "4": 126,
+      "2": 1381,
+      "3": 384,
+      "5": 36,
+      "6": 12,
+      "16": 1,
+      "9": 3,
+      "7": 6,
+      "12": 1,
+      "8": 3,
+      "13": 1,
+      "10": 1
+    },
+    "sizes": {
+      "papers_measured": 4961,
+      "papers_unmeasured": 39,
+      "before_bytes": 34627789176,
+      "after_m1_bytes": 2030070966,
+      "definition": "Paired publication totals over all recorded versions: original unpacked bytes from complete audit scans versus m1_source bytes. Missing measurements are excluded together."
+    }
+  },
+  "m2": {
+    "versions": 7859,
+    "versions_with_tex": 7352,
+    "elements_before": 4315702,
+    "elements_after": 3063181,
+    "bibtex_before": 2084401,
+    "bibtex_after": 1525114,
+    "validation_errors": 0,
+    "validation_warnings": 1195,
+    "citation_found": 231104,
+    "citation_total": 232298,
+    "missing_table_versions": 0,
+    "unexpected_table_versions": 0,
+    "publication_status": {
+      "no_tex": 340,
+      "ok": 2238,
+      "partial": 2382,
+      "failed": 40
+    },
+    "publications_reported": 5000,
+    "version_status": {
+      "failed": 81,
+      "no_tex": 503,
+      "ok": 3900,
+      "partial": 3375,
+      "skipped": 0
+    },
+    "elements_by_kind": {
+      "abstract": 4054,
+      "acknowledgements": 2334,
+      "appendix": 2350,
+      "chapter": 166,
+      "document": 7275,
+      "equation": 202629,
+      "figure": 55026,
+      "list": 21600,
+      "list_item": 69555,
+      "paragraph": 743580,
+      "paragraph_heading": 10034,
+      "part": 31,
+      "section": 34286,
+      "sentence": 1857937,
+      "subparagraph_heading": 75,
+      "subsection": 46137,
+      "subsubsection": 13387
+    },
+    "output_root_versions": 7275,
+    "hierarchy_versions": 7275,
+    "root_only_versions": 0,
+    "partial_qa": {
+      "member": "24120046",
+      "assigned_publications": 5000,
+      "validator_batches": 1,
+      "validator_passed": true,
+      "structural_errors": 0,
+      "validator_warnings": 1195,
+      "table_rows": {
+        "elements": 3070456,
+        "hierarchy": 4315702,
+        "bibtex": 1525114,
+        "hierarchy_internal": 4315702
+      },
+      "validator_issue_counts": {
+        "cite_key_missing": 1194,
+        "reference_heading": 1
+      },
+      "ok_publications": 2238,
+      "partial_publications": 2382,
+      "partial_with_elements": 2382,
+      "partial_with_hierarchy": 2382,
+      "partial_without_hierarchy": 0,
+      "partial_without_bibtex": 37,
+      "partial_missing_citation_keys": 142,
+      "partial_missing_citation_keys_total": 1194,
+      "usable_roots": 7275,
+      "versions_with_hierarchy": 7275,
+      "root_only_versions": [],
+      "reported_partial_versions": 3375,
+      "partial_version_identities_available": 3375,
+      "partial_versions_missing_roots": 0,
+      "partial_versions_without_hierarchy": 0,
+      "bib_review_partial_publications": 907,
+      "unresolved_conditional_partial_publications": 434,
+      "include_issue_partial_publications": 70,
+      "partial_versions_with_affecting_reason": 3375,
+      "usage_success_rate_status_based": 0.924,
+      "publications_with_hierarchy_rate": 0.924,
+      "root_coverage_matches_evidence": true,
+      "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+      "validator_sha256": "be5416511191ac31460be12556624fb3731d8b955539fd0320576d6be9ac8328",
+      "scope": "Read-only exported table validation and existing diagnostics, not parser re-execution or a semantic full-text manual audit."
+    },
+    "publications_missing": 0,
+    "table_coverage_file": "qa/24120046_table_versions.csv",
+    "partial_qa_file": "qa/24120046_partial_publications.csv"
+  },
+  "coverage_file": "24120046_papers.csv",
+  "versions_file": "24120046_versions.csv",
+  "source": {
+    "type": "local",
+    "m1_snapshot": "M1_main_38ced47_24120046",
+    "m2_snapshot": "M2_MAIN_0f48d32_24120046_20261201"
+  },
+  "evidence": {
+    "m1": [
+      {
+        "directory": "D:/intro2DS/M1_main_38ced47_24120046",
+        "ids_sha256": "f262798864a1c72854b09e7fd78d6ef7f47a2e96d5365f6ba3b02eae5185c99d",
+        "overlay_manifest_sha256": "2cea44bc9c859ffca516c930a45c0e46ff15f1d66f9df815e8706433fd2288fe"
+      }
+    ],
+    "m2": [
+      {
+        "file": "D:/intro2DS/m2-main-0f48d32-24120046/M2_MAIN_0f48d32_24120046_20261201/tables/qa_report.json",
+        "sha256": "24b960444235e7f5e864284c8101d5a5c17e1f843b6a628d97781f0f56032d2b"
+      },
+      {
+        "file": "D:/intro2DS/m2-main-0f48d32-24120046/M2_MAIN_0f48d32_24120046_20261201/processing_report.json",
+        "sha256": "1ce0545e66617faa5586bf113101d42e1a60e2b249ed8c8da3d51c2af0d1c915"
+      },
+      {
+        "file": "tmp\\review_fix_m1\\24120046_table_versions.csv",
+        "sha256": "1bb5a60c36979ca1d2e23a3b7c722e46839b7b293e749e7c993a94c0f2b2d95b",
+        "definition": "Document roots and actual non-root hierarchy coverage read independently from the exported Parquet tables."
+      },
+      {
+        "file": "tmp/m2_partial_qa/summary.json",
+        "sha256": "06227ecef75d9e323fbd0b0198d2075a2f25345f6e292c646260893f9fd77bc1",
+        "definition": "Read-only exported table validation and existing diagnostics, not parser re-execution or a semantic full-text manual audit."
+      }
+    ]
+  },
+  "definitions": {
+    "m1_complete": "Metadata ok, expected/observed version sets equal and contiguous, every version download ok and extraction ok/empty. References measured separately.",
+    "m2_ok": "At least one ok version; all other recorded versions ok/no_tex.",
+    "m2_partial": "At least one ok/partial version with output, but some recorded version is partial/failed/skipped. Output can be root-only; usefulness depends on diagnostics and the downstream task.",
+    "m2_usage_success": "Status-based ok + partial, not verified content completeness; no_tex, failed, skipped, missing are excluded from numerator. Assigned publications form the publication denominator; recorded M2 versions form the version denominator.",
+    "m2_hierarchy_versions": "Versions with actual hierarchy edges; distinct from versions with only a document root. Unknown measurements stay null."
+  }
+}

@@ -122,7 +122,7 @@ Những kiểm tra này xác nhận contract và tính toàn vẹn, không chứ
 
 ```{mermaid}
 flowchart TD
-  A[TV2: M2 tables và checksum bàn giao] --> B[Pairing manifest]
+  A[M2 tables và checksum bàn giao] --> B[Pairing manifest]
   C[Catalog M1 và assignments] --> B
   B --> D[Labeling manifest]
   D --> E[Prepare input manifest]

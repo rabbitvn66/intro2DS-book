@@ -1,0 +1,27 @@
+# Corpus results input contract
+
+The book scans available `*.json` files in this directory. One file represents one member range and its paired M1/M2 snapshot. A `status: pending` row is displayed as unavailable and excluded from all totals; absent counts must never be encoded as zero.
+
+Use `code-repo-tools/export_corpus_results.py PLAN.json --out book/data/corpus_results` to produce summaries and coverage CSVs from local corpus/report paths or cached JSON bundles selected from shared ZIPs. Acquisition is separate from export. Do not run a crawler or access Drive from book code cells.
+
+A plan entry contains `member`, `ids_file`, `source`, and either `m1_dir` or `m1_bundles`. For M2 supply `m2_qa` plus `m2_report`, or `m2_bundles`. Optional `m2_version_coverage` contains independently observed output-version identities. For actual root/hierarchy checks use `m2_table_coverage` (`arxiv_id,version,has_hierarchy`). Optional `m2_partial_qa_summary` and `m2_partial_qa_csv` supply the read-only QA summary and per-paper findings. Coverage/QA CSVs are copied into `qa/`; summaries are embedded under `m2.partial_qa`. All source paths in a plan refer to already verified inputs.
+
+Each available range JSON contains:
+
+- `schema_version: 1`, `member` (string), `status: available`, and `expected_publications`.
+- `m1`: assigned/observed/complete publication counts, metadata and extraction status counts, references totals/statuses, version histogram, paired corpus-size totals and measured/unmeasured counts.
+- `m2`: publication and version status counts, missing-publication count, non-root element and BibTeX counts before/after dedup, citation counts, validator errors/warnings and export-coverage consistency counts.
+- `coverage_file` and `versions_file`: relative CSV filenames in this directory.
+- `source`, `evidence`, `definitions`: snapshot origin, source hashes and measurement definitions. ZIP evidence records selected JSON digests, file ID and archive size; it is not a claimed whole-ZIP content hash.
+
+Publication denominators include every assigned ID. Version denominators include every recorded version, including no-TeX and failures. M2 usage success is status-based `ok + partial`, not validated completeness or guaranteed usability for every task. A partial output can contain only a document root. `m2_usable_versions` preserves status/output coverage; `m2_hierarchy_versions` measures actual hierarchy edges and remains null when no table QA is available. No-TeX and missing records are excluded from the usage numerator. M1 completeness and M2 parsing output are separate measurements.
+
+For corpus-size comparisons, `before_bytes` and `after_m1_bytes` must be paired over the same `papers_measured` publications with complete measurements for all versions; excluded publications are counted in `papers_unmeasured`. Parser-derived source bytes are never substituted for the M1 corpus view.
+
+To add 24120085, replace its pending JSON with exported available data plus its two CSV files. No page edits, member arrays or chart edits are needed. Keep source provenance and validate sums before rebuilding.
+
+The CSVs contain per-publication/version coverage only, not article text. Raw JSON bundles and downloads stay outside this directory. The independent Colab benchmark in `../m1_colab_time_ram.json` is not a runtime measurement for these corpus snapshots.
+
+Collection attempts are distinct from available corpus records. When state/retry evidence exists, pass both `m1_collection_audit` (summary JSON) and `m1_missing_audit` (per-ID CSV) in the export plan. The exporter verifies the missing-ID set against corpus coverage and writes them under `evidence/`, referenced by `m1.collection_audit_file`. Counts such as `observed`, `complete` and M2 statuses still come from the corpus/report artifacts; a failed collection attempt must not create an M2 parser status. The audit summary preserves Drive file IDs and content hashes without publishing raw logs.
+
+`unsupported_formats.csv` records direct archive-header inspection for unsupported-format cases. `outer_format` describes compression; `inner_format` describes the decompressed bytes. These are evidence-backed cases, not a rule assigning every unknown format to HTML. Update this file with inspected cases when adding another range.

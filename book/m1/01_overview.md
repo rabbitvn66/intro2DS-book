@@ -38,7 +38,7 @@ Hệ thống viết bằng Python 3.10+. Các thư viện chính được khai b
 |:---|:---|
 | `arxiv` | Truy vấn metadata và danh sách version (discovery của baseline) |
 | `requests` | Gửi request HTTP, tải mã nguồn, gọi Semantic Scholar |
-| `PyYAML` | Đọc tệp cấu hình chạy (`configs/*.yaml`) |
+| `PyYAML` | Đọc tệp cấu hình chạy (`m1/configs/*.yaml`) |
 | `psutil` | Lấy mẫu RAM và đĩa trong lúc chạy |
 | `kagglehub` | Đọc Kaggle metadata snapshot (phương án tham khảo) |
 | `pytest` | Kiểm thử offline cho các module |
@@ -104,8 +104,12 @@ experiments/<run_id>/
         ├── source_assets_audit.json   # inventory, quyết định lọc/chuyển đổi, checksum
         ├── m1_source/                 # corpus M1: TeX/BibTeX gốc, kết quả BBL và BBL cần review
         ├── original_assets/           # tài nguyên văn bản gốc được chọn
+        ├── recovery_provenance.json  # nguồn gốc và quyết định chuyển đổi
+        ├── recovery_compilation.json # thông tin compilation root khi có
         └── source/                    # .tex/.bib dẫn xuất cho parser M2
 ```
+
+`original_assets/` giữ tài nguyên văn bản được chọn với nội dung gốc; `m1_source/` là corpus để lưu trữ/thống kê M1; `source/` là đầu vào parser. Các tệp provenance/compilation chỉ hiện diện khi bước xử lý tương ứng tạo chúng.
 
 Các trạng thái chung là `pending`, `running`, `ok`, `empty`, `failed`, `skipped`. Extraction còn có `partial` khi phải loại đường dẫn core không an toàn (`CORE_ASSETS_SKIPPED`); giữ diagnostics để M2 đánh giá phần nguồn còn dùng được. `empty` với `NO_TEX_SOURCE` biểu thị kết quả không có TeX, khác với tải lỗi hoặc chưa xử lý. `source_files` và `kept_source_bytes` trong manifest mô tả đầu vào parser ở `source/`, không phải tổng dung lượng của cả ba nhóm tài nguyên.
 

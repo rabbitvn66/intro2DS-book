@@ -33,6 +33,8 @@ Các số liệu thu thập và thực nghiệm được trình bày ở [kết 
 | Metadata S2 thiếu hoặc mâu thuẫn | Giữ dữ liệu nhận được và trạng thái thu thập, kiểm tra field/ID | Validation schema không chứng minh candidate đúng về mặt học thuật |
 | Runtime bị dừng đột ngột | Resume từ record bền vững, kiểm tra cache trước khi dùng lại | Ghi nguyên tử từng tệp không phải giao dịch của cả corpus |
 
+Giữ archive, `original_assets/`, `m1_source/` và `source/` làm tăng chi phí lưu trữ. Tỷ lệ giảm byte corpus không phải tỷ lệ giảm toàn bộ dung lượng đĩa; chi phí chuyển đổi và kiểm định cần số đo cùng phạm vi run.
+
 Các chỉ số parsing, chất lượng nhãn và MRR không được suy từ trạng thái M1 `ok`. Tương tự, `run_status=completed` chỉ mô tả điều phối đã kết thúc; `partial` của extraction vẫn phải đi cùng nguồn kể cả khi validator không ghi error.
 
 ## 7.3. Hợp đồng bàn giao sang M2

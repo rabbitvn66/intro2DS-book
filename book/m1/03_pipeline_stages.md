@@ -13,7 +13,7 @@ kernelspec:
 
 # 3. Các bước trong Pipeline
 
-Quy trình thu thập dữ liệu (crawling pipeline) được xây dựng theo kiến trúc phân tách rõ ràng thành 5 công đoạn liên hoàn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn có đầu vào, trạng thái và bản ghi riêng để theo dõi kết quả và thời gian xử lý.
+Quy trình thu thập dữ liệu (crawling pipeline) được xây dựng theo kiến trúc phân tách rõ ràng thành 5 công đoạn liên hoàn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn đảm nhiệm một vai trò chuyên biệt và được đo kiểm nghiêm ngặt.
 
 ---
 
@@ -67,11 +67,13 @@ https://export.arxiv.org/src/{arxiv_id}v{version}
 
 - **Điều tốc tập trung (`Throttle`).** Giãn cách tối thiểu $\ge 3.0$ giây (tham số `arxiv_delay_seconds`) giữa hai request, đo bằng đồng hồ đơn điệu `time.monotonic()`. `Throttle.wait()` được gọi trước **mọi** lần thử, kể cả lần thử lại, nên retry không làm vượt giới hạn của arXiv.
 - **Streaming và ghi nguyên tử.** Request dùng `stream=True` và đọc theo khối 64 KB (`chunk_size=65536`). Dữ liệu được ghi vào tệp tạm `.part` trong cùng thư mục (`NamedTemporaryFile`); chỉ khi tải xong mới `os.replace()` sang tên chính thức. Lần thử lỗi sẽ xóa tệp tạm và không đụng tới tệp đích cũ.
-- **Thử lại và lùi cấp số nhân.** Các tình huống được thử lại: mã 408, 429, 500, 502, 503, 504, timeout (30 giây mỗi request), mất kết nối và luồng dữ liệu bị cắt. Với `max_retries = 3`, mỗi lần tải có tối đa 4 request, và mỗi lần thử lại tải lại từ đầu. Nếu có `Retry-After` hợp lệ thì dùng số giây hoặc HTTP-date trong header: trần 300 giây cho HTTP 429/503 và 30 giây cho các mã còn lại. Thiếu hoặc sai header thì dùng exponential backoff có trần 30 giây:
+- **Thử lại và lùi cấp số nhân.** Các tình huống được thử lại: mã 408, 429, 500, 502, 503, 504, timeout (30 giây mỗi request), mất kết nối và luồng dữ liệu bị cắt. Với `max_retries = 3`, mỗi lần tải có tối đa 4 request, và mỗi lần thử lại tải lại từ đầu. `Retry-After` hợp lệ được chặn trên 300 giây cho HTTP 429/503 và 30 giây cho trạng thái khác. Nếu header không hợp lệ hoặc không có, dùng exponential backoff với giới hạn 30 giây:
 
 $$\text{delay} = \min\left(\text{base\_delay} \times 2^{\text{attempt}},\ 30\right), \quad \text{base\_delay} = 2\ \text{s}$$
 
-- **Không thử lại.** Lỗi TLS (`SSLError`, báo `NETWORK_ERROR`), HTTP 404 (`NOT_FOUND`) và các mã 4xx khác (`HTTP_4XX`), vì không thuộc chính sách retry tự động. Danh sách mã lỗi đầy đủ ở [](#m1-04-fault-tolerance).
+Giá trị base delay mặc định là 2 giây; cách xử lý header và pacing được trình bày ở mục 4.2.
+
+- **Không thử lại.** Lỗi TLS (`SSLError`, báo `NETWORK_ERROR`), HTTP 404 (`NOT_FOUND`) và các mã 4xx khác (`HTTP_4XX`), vì thử lại không thay đổi kết quả. Danh sách mã lỗi đầy đủ ở [](#m1-04-fault-tolerance).
 - **Nhận diện bằng header.** Mỗi request mang `User-Agent` mô tả rõ nhóm và email liên hệ, theo yêu cầu của arXiv.
 - **Hook đo lường.** Mỗi lần thử gọi hook `on_attempt` ghi mã trạng thái và thời lượng thuần của request (không tính thời gian chờ) phục vụ thống kê ở [](#m1-05-results).
 
@@ -100,120 +102,303 @@ Mỗi phiên bản có một `versions/vN/manifest.json`. Khâu Download điền
 
 ---
 
-## 3.3. Extract (Trích xuất và chuẩn bị nguồn)
+## 3.3. Extract (Trích xuất và bảo toàn mã nguồn)
 
-### Ba nhóm tài nguyên và vai trò
+### Mục tiêu
 
-Extraction đọc archive cục bộ của từng version. Với `preserve_source_assets: true` (mặc định trong cấu hình), module giữ tài nguyên văn bản được chọn và thực hiện các phép chuyển đổi được hỗ trợ; ảnh không được đưa vào corpus văn bản. Chính sách này độc lập với việc chạy baseline tuần tự hay Bounded Pipeline.
+Công đoạn Extract chuyển đổi gói mã nguồn tải từ arXiv thành tập tài nguyên văn bản có tổ chức, phục vụ lưu trữ corpus và phân tích cấu trúc bài báo.
 
-| Nhóm | Nội dung | Dùng cho |
-|:---|:---|:---|
-| `m1_source/` | `.tex`/`.bib` gốc giữ byte và đường dẫn; `.bib` từ BBL chuyển đổi đầy đủ; BBL gốc khi chuyển đổi không đầy đủ cùng phần `.bib` dùng được | Corpus M1 và đo kích thước corpus |
-| `original_assets/` | Tài nguyên văn bản gốc được chọn, gồm dependency có hậu tố khác hoặc không hậu tố và BBL nguyên bản | Audit và chuyển đổi lại |
-| `source/` | `.tex`/`.bib` dẫn xuất, có thể đổi đường dẫn dependency hoặc biểu diễn phần trích dẫn BBL thành đầu vào TeX | Adapter/gathering M2; được `source_files` trong manifest lập chỉ mục |
+Một archive có thể chứa nhiều loại tài nguyên, bao gồm mã LaTeX, BibTeX, bibliography đã biên dịch, tệp định nghĩa, tệp phụ thuộc và hình ảnh.
 
-Ví dụ tệp không hậu tố `paper` gọi `sections/body.inc` có thể được giữ nguyên trong `original_assets/` và tạo `paper.tex`, `sections/body.inc.tex` trong `source/`. Trường hợp này `m1_source/` có thể không chứa TeX gốc, dù M2 có đầu vào dẫn xuất. Vì vậy không dùng dung lượng hay sự tồn tại của một nhóm để suy ra nội dung của nhóm khác.
+Do đó, hệ thống cần giải quyết đồng thời ba yêu cầu:
 
-### Luồng xử lý từng version
+- Giữ nguyên nội dung gốc của các tệp LaTeX và BibTeX thuộc corpus.
+- Loại bỏ các tài nguyên không cần thiết đối với bài toán phân tích văn bản.
+- Bảo toàn và chuyển đổi những tài nguyên có thể đóng góp vào việc tái tạo cấu trúc hoặc bibliography của bài báo.
+
+Hệ thống thực hiện chính sách `preserve-convert-v1`, kết hợp trích xuất có chọn lọc, nhận diện tài nguyên văn bản và chuyển đổi nguồn.
+
+### Quy trình trích xuất
 
 ```{mermaid}
 flowchart TD
-    A["Metadata và manifest version"] --> B{"Nguồn hoàn tất khớp cache?"}
-    B -->|Có| C["Dùng lại và kiểm tra audit"]
-    B -->|Chưa có| D{"Download ok?"}
-    D -->|Không| E["Giữ trạng thái chưa trích xuất / lỗi tải"]
-    D -->|Có| F["Nhận diện archive và trích xuất có giới hạn"]
-    F --> G["Chọn original assets, tạo corpus M1 và source M2"]
-    G --> H["Ghi inventory, checksum, conversion diagnostics"]
-    H --> I["Công bố kết quả và cập nhật manifest"]
+    A[Raw source archive] --> B[Nhận diện định dạng]
+    B --> C{Định dạng được hỗ trợ?}
+
+    C -->|Không| D[Ghi trạng thái failed]
+    C -->|Có| E[Kiểm tra an toàn và giới hạn tài nguyên]
+
+    E --> F[Phân loại tài nguyên]
+    F --> G[Giữ tài nguyên được chọn]
+    F --> H[Ghi nhận tài nguyên bị loại]
+
+    G --> I[original_assets]
+    I --> J[Chuyển đổi tài nguyên]
+    I --> K[Xây dựng corpus M1]
+    J --> L[source]
+    J --> K
+    K --> M[m1_source]
+
+    H --> N[Source assets audit]
+    J --> N
+    M --> O[Manifest]
+    L --> O
+    N --> O
 ```
 
-`extract_paper` duyệt tất cả version đã discovery; `extract_version` kiểm tra manifest/cache, chọn nhánh preserve/convert hoặc extraction whitelist theo cấu hình. Cache không khớp được báo lỗi để kiểm tra thay vì ghi đè. Tắt `preserve_source_assets` dùng nhánh `.tex/.bib/.bbl`; không tự chuyển một cache đã hoàn tất sang policy khác. `SOURCE_POLICY_NOT_APPLIED` trong log cho biết cache không mang policy được yêu cầu.
+Đầu vào của công đoạn là archive và manifest của từng version. Hệ thống chỉ thực hiện trích xuất khi Download đã thành công và thông tin định danh của manifest hợp lệ.
 
-### Nhận diện, lựa chọn và chuyển đổi
+Mỗi version được xử lý độc lập. Lỗi tại một version không làm mất dữ liệu đã thu thập của các version khác.
 
-Tar/gzip được mở bằng bộ đọc có giới hạn; dữ liệu TeX đơn được nhận diện theo mẫu lệnh. PDF-only không được coi là TeX có thể parsing. Tài nguyên văn bản có hậu tố khác được xem xét bằng dấu hiệu nội dung và dependency có giới hạn, không chỉ lấy tất cả file trong archive. Tên file bị lọc vẫn được ghi inventory; heuristic xét prefix không đảm bảo nhận ra mọi định dạng nguồn.
+### Nhận diện định dạng nguồn
 
-Đường dẫn tuyệt đối, traversal hoặc thành phần không an toàn không được dùng làm đầu ra. Khi đường dẫn core TeX/BibTeX phải bị loại, kết quả được đánh dấu `partial` với `CORE_ASSETS_SKIPPED`, không báo hoàn tất đầy đủ. Lỗi archive và giới hạn tài nguyên được giữ riêng để tránh nhầm với nguồn thực sự không có TeX.
+Các định dạng nguồn được nhận diện dựa trên nội dung tệp thay vì chỉ dựa vào phần mở rộng.
 
-Chuyển đổi BBL cố gắng tạo BibTeX dùng được và giữ provenance. BBL không chuyển đổi đầy đủ được giữ để review; có tệp `.bib` dẫn xuất không chứng minh mọi mục bibliography đã khôi phục. Tương tự, đổi một tài nguyên sang đuôi `.tex` không phải bằng chứng nó đã compile hoặc parser đã giải được toàn bộ macro.
-
-### Audit, trạng thái và số đo
-
-`source_assets_audit.json` lưu danh sách archive member, suffix, byte, quyết định giữ/lọc, checksum và kết quả chuyển đổi. Archive scan thất bại hoặc chưa hoàn tất được ghi rõ; không coi inventory một phần là kiểm kê đầy đủ. Archive tải về được giữ mặc định ở `tmp/`; nếu bật `delete_archive_after_extract`, khả năng xóa còn phụ thuộc kiểm tra hoàn tất trong code.
-
-| Trường/trạng thái | Cách đọc |
+| Định dạng | Phương thức xử lý |
 |:---|:---|
-| `archive_bytes` | Byte archive tải về, không phải dung lượng giải nén |
-| `kept_source_bytes`, `source_files` | Kích thước và file của đầu vào parser `source/` |
-| `m1_source_bytes`, `m1_source_files` | Corpus M1 được giữ theo policy, khi có |
-| `unpacked_total_bytes` | Có thể null với đầu vào dẫn xuất vì chuyển đổi có thể làm tăng byte; số đo giải nén gốc nằm trong audit |
-| `ok` | Extraction có TeX và thỏa hợp đồng; chưa phải parsing thành công |
-| `empty` + `NO_TEX_SOURCE` | Không có TeX theo kết quả extraction |
-| `partial` + `CORE_ASSETS_SKIPPED` | Có core path không an toàn bị loại; cần giữ chẩn đoán |
-| `failed` | Không có kết quả extraction hợp lệ được công bố |
+| Tar | Duyệt và trích xuất từng thành phần |
+| Tar.gz | Giải nén gzip và xử lý nội dung tar |
+| TeX đơn | Lưu dưới tên `main.tex` |
+| Gzip chứa TeX | Giải nén và tạo `main.tex` |
+| PDF hoặc gzip chứa PDF | Ghi nhận nguồn không chứa TeX |
+| DOCX được nhận diện hợp lệ | Ghi nhận nguồn không chứa TeX |
+| Không nhận diện được | Ghi nhận `UNSUPPORTED_FORMAT` |
 
-Không lấy `kept_source_bytes / unpacked_total_bytes` làm tỷ lệ loại ảnh nếu hai vế mô tả hai nhóm dữ liệu khác nhau hoặc mẫu số null. Audit cung cấp byte gốc, byte giữ và các quyết định lọc để thống kê theo đúng phạm vi.
+Đối với nguồn TeX đơn, hệ thống kiểm tra các mẫu lệnh LaTeX trong phần đầu nội dung. Đây là phương pháp nhận diện dựa trên cú pháp, không phải quá trình phân tích hay biên dịch hoàn chỉnh tài liệu.
 
-### Bàn giao và recovery
+### Phân loại tài nguyên
 
-M2 nhận source cùng manifest/audit, giữ các cảnh báo chuyển đổi và các version không có TeX. Chọn root, theo include và dựng hierarchy thuộc M2; M1 không xác nhận khả năng biên dịch PDF.
+Các tài nguyên được phân thành hai nhóm chính:
 
-Công cụ `recover_sources` tạo một run riêng cho các version được chọn, không ghi đè canonical input. Metadata recovery mang `version_scope=recovered_subset`; danh sách version của tập này không được hiểu là toàn bộ revision của publication. Overlay ghép các version đã xác minh vào snapshot bàn giao và giữ provenance/checksum. Không dùng số version trong recovery subset để kết luận mức bao phủ của lần crawl đầy đủ.
+**Core Assets:** Các tệp nguồn thiết yếu như `.tex`, `.bib`, `.bbl` và các tệp có tên đặc biệt được chính sách lựa chọn.
 
-Nguồn: [Extract][extract-pipeline-code], [schema][schema-code] và [SOURCE_RECOVERY.md](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/docs/SOURCE_RECOVERY.md).
+**Optional Assets:** Các tài nguyên hỗ trợ quá trình phân tích hoặc xác định quan hệ phụ thuộc, chẳng hạn `.sty`, `.cls`, `.inc`, `.ltx`, `.latex`, `.tikz`, `.pgf` và những tệp văn bản có nội dung phù hợp.
+
+Hệ thống kết hợp phần mở rộng, kiểm tra nội dung văn bản và quan hệ phụ thuộc tĩnh để xác định các tài nguyên cần giữ.
+
+Một số tệp không có phần mở rộng hoặc sử dụng phần mở rộng không phổ biến vẫn có thể được lựa chọn nếu chứa nội dung nguồn phù hợp hoặc được tham chiếu thông qua các lệnh nhúng tệp.
+
+Tài nguyên nhị phân, hình ảnh và các tệp không thuộc phạm vi phân tích không được đưa vào corpus văn bản.
+
+### Tổ chức các lớp dữ liệu nguồn
+
+Sau quá trình lựa chọn, dữ liệu được tổ chức thành ba lớp:
+
+| Thư mục | Nội dung | Mục đích |
+|:---|:---|:---|
+| `original_assets/` | Các tài nguyên văn bản được giữ với tên và nội dung gốc | Kiểm tra, truy xuất nguồn gốc và chuyển đổi lại |
+| `m1_source/` | Corpus M1 gồm TeX, BibTeX và BBL được xử lý theo chính sách bibliography | Lưu trữ và thống kê corpus |
+| `source/` | Các tệp `.tex` và `.bib` dẫn xuất | Đầu vào cho parser M2 |
+
+Các tệp `.tex` và `.bib` thuộc `m1_source/` được bảo toàn nội dung gốc. Đối với BBL, hệ thống tạo BibTeX dẫn xuất khi có thể chuyển đổi và giữ BBL gốc khi quá trình chuyển đổi thất bại hoặc chưa đầy đủ.
+
+Thư mục `source/` chứa đầu vào được chuẩn bị cho Milestone 2. Một số tệp có thể được đổi phần mở rộng hoặc viết lại đường dẫn phụ thuộc nhằm hỗ trợ quá trình phân tích.
+
+Việc tách riêng ba lớp dữ liệu giúp tránh thay đổi trực tiếp nguồn gốc khi thực hiện chuyển đổi.
+
+### Chuyển đổi tài nguyên
+
+| Tài nguyên đầu vào | Kết quả xử lý |
+|:---|:---|
+| `.tex`, `.bib` | Giữ nguồn và chuẩn bị đầu vào tương ứng |
+| Classic BBL chứa `\bibitem` | Tạo đầu vào `.bbl.tex` để giữ nội dung trích dẫn |
+| BibLaTeX/Biber BBL | Chuyển đổi các trường được hỗ trợ thành BibTeX |
+| AMSRefs BBL | Chuyển đổi thành BibTeX khi nhận diện được cấu trúc |
+| `.ltx`, `.latex` | Tạo tệp `.tex` tương ứng |
+| `.inc`, `.tikz`, `.pgf` | Có thể tạo nguồn `.tex` khi được sử dụng qua quan hệ phụ thuộc phù hợp |
+| `.txt` chứa BibTeX hợp lệ | Tạo tệp `.bib` |
+| `.txt` chứa tài liệu LaTeX phù hợp | Tạo tệp `.tex` |
+| Tệp không có phần mở rộng | Nhận diện nội dung và tạo nguồn dẫn xuất khi đủ điều kiện |
+| `00README.json` | Lưu thông tin hỗ trợ xác định compilation root |
+
+Đối với các tài nguyên được đổi tên, hệ thống có thể viết lại những đường dẫn phụ thuộc tĩnh đã xác định được để duy trì liên kết giữa các tệp.
+
+Quá trình chuyển đổi không thực thi LaTeX, không tự suy đoán metadata bibliography bị thiếu và không chuyển đổi PDF thành mã TeX.
+
+Các trường hợp cú pháp không được hỗ trợ, đường dẫn mơ hồ hoặc xung đột dữ liệu được ghi nhận bằng cảnh báo.
+
+### Giới hạn tài nguyên
+
+Archive có thể chứa số lượng lớn tệp hoặc dữ liệu có kích thước giải nén cao hơn đáng kể so với kích thước nén.
+
+Hệ thống sử dụng `ExtractionLimits` để kiểm soát tài nguyên trong quá trình xử lý.
+
+| Tham số | Giá trị mặc định |
+|:---|---:|
+| `max_archive_bytes` | 1.024 MiB |
+| `max_unpacked_bytes` | 2.048 MiB |
+| `max_file_bytes` | 64 MiB |
+| `max_members` | 10.000 |
+| `max_staged_bytes` | 512 MiB |
+| `max_optional_file_bytes` | 8 MiB |
+
+Các giới hạn trên kiểm soát kích thước dữ liệu được tải, tổng dung lượng giải nén, kích thước từng tài nguyên và dung lượng staging.
+
+Core Assets được ưu tiên trong ngân sách lưu trữ. Optional Assets có thể bị bỏ qua nếu vượt quá giới hạn kích thước hoặc không đáp ứng điều kiện lựa chọn.
+
+Những giới hạn này không tương đương với giới hạn cứng về CPU, RAM hoặc thời gian xử lý.
+
+### An toàn khi trích xuất
+
+Hệ thống không sử dụng trực tiếp `extractall()` để giải nén toàn bộ archive.
+
+Thay vào đó, mỗi thành phần được kiểm tra trước khi ghi vào hệ thống tệp. Các kiểm tra bao gồm:
+
+- Đường dẫn tuyệt đối hoặc đường dẫn thoát khỏi thư mục đích.
+- Đường dẫn không hợp lệ trên hệ thống tệp.
+- Liên kết mềm, liên kết cứng và các tệp đặc biệt.
+- Đường dẫn trùng lặp hoặc xung đột.
+- Kích thước khai báo và tính đầy đủ của dữ liệu.
+- Giới hạn số lượng thành phần và dung lượng giải nén.
+
+Các mục không an toàn không được sử dụng làm đường dẫn ghi tệp.
+
+Tùy theo loại tài nguyên và mức độ vi phạm, hệ thống có thể bỏ qua thành phần, công bố kết quả không đầy đủ hoặc dừng toàn bộ quá trình trích xuất của version.
+
+### Trạng thái trích xuất
+
+| Trạng thái | Điều kiện |
+|:---|:---|
+| `ok` | Có ít nhất một tệp TeX đầu ra và không có lỗi trích xuất |
+| `empty` | Nguồn được xử lý hợp lệ nhưng không có TeX |
+| `partial` | Kết quả được công bố nhưng có Core Assets bị bỏ qua theo chính sách an toàn |
+| `failed` | Không thể hoàn tất quá trình trích xuất |
+
+Trạng thái `partial` được ghi kèm `CORE_ASSETS_SKIPPED` và danh sách `skipped_core_assets`.
+
+Trạng thái `empty` được ghi kèm `NO_TEX_SOURCE`. Một version không có TeX vẫn có thể chứa thông tin bibliography được giữ lại.
+
+Trạng thái `ok` chỉ xác nhận quá trình trích xuất đã đạt điều kiện của công đoạn này, không chứng minh rằng mã LaTeX có thể được biên dịch hoặc phân tích hoàn chỉnh.
+
+### Audit và truy xuất nguồn gốc
+
+Mỗi version được xử lý theo chính sách preserve/convert có một tệp `source_assets_audit.json`.
+
+Tệp này ghi nhận các thông tin như:
+
+- Danh sách thành phần trong archive.
+- Tên, phần mở rộng và kích thước tài nguyên.
+- Quyết định giữ lại hoặc loại bỏ.
+- Nguyên nhân tài nguyên không được sử dụng.
+- Kết quả chuyển đổi và các cảnh báo.
+- Trạng thái hoàn tất của quá trình quét archive.
+- Thông tin SHA-256 phục vụ truy xuất nguồn gốc.
+
+Thông tin về quá trình chuyển đổi được lưu bổ sung trong `recovery_provenance.json`.
+
+Đối với dữ liệu dẫn xuất, `kept_source_bytes` biểu thị dung lượng đầu vào của M2. Dung lượng corpus M1 được ghi riêng trong `m1_source_bytes`.
+
+Dung lượng giải nén gốc được lấy từ audit thay vì giả định rằng dữ liệu dẫn xuất có cùng kích thước với nguồn ban đầu.
 
 ---
 
-## 3.4. References (Thu thập trích dẫn Semantic Scholar)
+## 3.4. References (Thu thập metadata tài liệu tham khảo)
 
-Giai đoạn References sử dụng Semantic Scholar Academic Graph API để thu thập danh sách các tài liệu khoa học được một bài báo trích dẫn. Đầu vào của giai đoạn này là mã định danh arXiv của bài báo nguồn. Đầu ra là danh sách các tài liệu được bài báo đó trích dẫn, cùng những thông tin mô tả như tiêu đề, tác giả và mã định danh.
+Giai đoạn References sử dụng Semantic Scholar Academic Graph API để thu thập danh sách tài liệu khoa học được một publication trích dẫn.
 
-Hệ thống gửi yêu cầu đến endpoint của Semantic Scholar Academic Graph API theo cấu trúc:
+Đầu vào là arXiv ID của publication nguồn. Đầu ra là danh sách reference cùng các metadata phục vụ quá trình phân tích và đối sánh tài liệu tham khảo.
 
+### Truy vấn Semantic Scholar API
+
+Hệ thống sử dụng endpoint:
+
+```text
 https://api.semanticscholar.org/graph/v1/paper/ARXIV:{arxiv_id}/references
+```
 
-Trong đó, {arxiv_id} là mã định danh của bài báo cần thu thập tài liệu tham khảo.
-Semantic Scholar có thể trả về nhiều tài liệu tham khảo cho một bài báo. Do đó, hệ thống sử dụng cơ chế pagination để thu thập dữ liệu qua nhiều trang. Mỗi request yêu cầu tối đa 1000 references. Sau khi nhận phản hồi, hệ thống kiểm tra trường next. Nếu next chứa offset của trang tiếp theo, hệ thống tiếp tục gửi request với offset tương ứng. Ngược lại, nếu next là null hoặc không tồn tại, quá trình thu thập kết thúc.
-Trước khi tiếp tục sang trang mới, hệ thống kiểm tra cấu trúc phản hồi, tính hợp lệ của các trường và việc offset có thực sự tăng hay không. Điều này giúp tránh xử lý dữ liệu sai cấu trúc hoặc lặp vô hạn khi API trả về thông tin phân trang không hợp lệ.
+Các trường dữ liệu được yêu cầu bao gồm:
 
-Dữ liệu nhận được từ Semantic Scholar được chuyển đổi về một schema thống nhất để phục vụ lưu trữ và xử lý ở các milestone tiếp theo.
-| Trường dữ liệu | Ý nghĩa |
-|---|---|
-| `arxiv_id` | Mã arXiv của bài báo nguồn đang trích dẫn |
-| `ref_arxiv_id` | Mã arXiv của tài liệu được trích dẫn, nếu xác định được |
+```text
+title, authors, externalIds, publicationDate
+```
+
+Nếu biến môi trường `S2_API_KEY` tồn tại, hệ thống gửi API key thông qua header `x-api-key`.
+
+API key không được lưu trực tiếp trong mã nguồn hoặc tệp cấu hình của repository.
+
+### Pagination
+
+Semantic Scholar có thể chia danh sách tài liệu tham khảo thành nhiều trang.
+
+Mỗi request yêu cầu tối đa 1.000 reference. Hệ thống bắt đầu tại `offset = 0` và sử dụng trường `next` trong phản hồi để xác định offset của trang tiếp theo.
+
+```{mermaid}
+flowchart TD
+    A[arXiv ID] --> B[offset = 0]
+    B --> C[Truy vấn Semantic Scholar]
+    C --> D{Trang hợp lệ?}
+    D -->|Không| E[Ghi failed]
+    D -->|Có| F[Tích lũy reference]
+    F --> G{Có next offset?}
+    G -->|Có| H[Cập nhật offset]
+    H --> C
+    G -->|Không| I[Chuẩn hóa metadata]
+    I --> J[Lưu references.json]
+```
+
+Mỗi trang được kiểm tra trước khi sử dụng:
+
+- Phản hồi phải có cấu trúc JSON phù hợp.
+- Offset trả về phải khớp với offset được yêu cầu.
+- Trường `data` phải là một danh sách.
+- Offset tiếp theo phải lớn hơn offset hiện tại.
+- Không chấp nhận trang rỗng nhưng vẫn khai báo offset tiếp theo.
+
+Nếu một trang không hợp lệ hoặc không thể thu thập thành công sau các lần thử lại, toàn bộ kết quả chưa hoàn chỉnh của thao tác sẽ bị loại bỏ.
+
+Cơ chế này ngăn việc lưu một danh sách reference bị thiếu nhưng vẫn đánh dấu quá trình thu thập là thành công.
+
+### Chuẩn hóa metadata
+
+Dữ liệu thu được được ánh xạ về schema thống nhất:
+
+| Trường | Ý nghĩa |
+|:---|:---|
+| `arxiv_id` | ID của publication đang trích dẫn |
+| `ref_arxiv_id` | ID arXiv của tài liệu được trích dẫn |
 | `ref_title` | Tiêu đề tài liệu được trích dẫn |
-| `ref_authors` | Danh sách tác giả của tài liệu được trích dẫn |
-| `ref_submission_date` | Ngày xuất bản của tài liệu được trích dẫn, lấy từ trường `publicationDate` của Semantic Scholar |
+| `ref_authors` | Danh sách tên tác giả |
+| `ref_submission_date` | Ngày lấy từ `publicationDate` của Semantic Scholar |
+| `ref_s2_id` | Mã định danh Semantic Scholar của tài liệu được trích dẫn |
 
+Trường `ref_arxiv_id` được lấy từ `externalIds.ArXiv`. Nếu thông tin này không tồn tại, hệ thống giữ bản ghi reference với giá trị `null`.
 
-Trong quá trình chuẩn hóa, hệ thống lấy ref_arxiv_id từ trường externalIds.ArXiv. Nếu Semantic Scholar không cung cấp mã arXiv, giá trị này được lưu là null thay vì loại bỏ toàn bộ reference. Việc giữ lại các references không có arXiv ID giúp hạn chế mất dữ liệu và tạo điều kiện sử dụng các thuộc tính khác, chẳng hạn tiêu đề, tác giả hoặc Semantic Scholar ID, cho các bước đối sánh sau này. Nếu một mục trích dẫn không có đối tượng citedPaper, hệ thống bỏ qua mục đó vì không có đủ đối tượng dữ liệu để chuẩn hóa.
+Các metadata tùy chọn chưa xác định được không được tự động suy đoán. Danh sách tác giả thiếu hoặc không hợp lệ được xử lý thành danh sách rỗng hoặc chỉ giữ các tên tác giả có thể đọc được.
 
-Ngoài ra, Semantic Scholar trả về danh sách tài liệu tham khảo ở mức bài báo; hệ thống hiện chưa phân biệt danh sách references riêng cho từng phiên bản v1, v2, ... của cùng một bài báo arXiv.
+Nếu một mục không chứa đối tượng `citedPaper`, mục đó không đủ thông tin để chuẩn hóa và được bỏ qua.
 
-Kết quả thu thập References được lưu vào tệp `references.json` trong thư mục dữ liệu của từng bài báo. Mỗi tệp bao gồm mã arXiv của bài báo nguồn, trạng thái thu thập, mã lỗi (nếu có), nguồn dữ liệu, thời điểm thu thập và danh sách references đã chuẩn hóa.
+Cần lưu ý `ref_submission_date` sử dụng ngày xuất bản do Semantic Scholar cung cấp. Giá trị này không nhất thiết trùng với ngày tài liệu được nộp lần đầu trên arXiv.
 
-Các trạng thái được sử dụng gồm:
+### Trạng thái thu thập
 
-| Trạng thái | Ý nghĩa |
-|---|---|
-| `ok` | API trả về references và quá trình thu thập hoàn tất |
-| `empty` | API không trả về tài liệu tham khảo |
-| `failed` | Quá trình thu thập thất bại |
+| Trạng thái | Điều kiện |
+|:---|:---|
+| `ok` | Hoàn tất truy vấn và danh sách reference gốc do API trả về không rỗng |
+| `empty` | API không trả về reference, kèm `NO_REFERENCES_RETURNED` |
+| `failed` | Quá trình truy vấn hoặc kiểm tra phản hồi thất bại |
 
-Dữ liệu được ghi dưới định dạng JSON để giữ nguyên cấu trúc danh sách và các trường có thể thiếu giá trị. Đồng thời, sự kiện của giai đoạn References được ghi vào `events.jsonl`, phục vụ việc theo dõi tiến độ, kiểm tra lỗi và đánh giá kết quả thu thập.
+Trạng thái `ok` được xác định từ danh sách phản hồi gốc. Do đó, danh sách sau chuẩn hóa vẫn có thể rỗng nếu mọi mục đều thiếu đối tượng `citedPaper`.
 
-Sau khi cả Extract và References kết thúc, Storage/Validation kiểm tra dữ liệu của bài báo trước khi ghi nhận trạng thái hoàn tất.
+Kết quả cuối cùng được lưu trong `references.json`, bao gồm arXiv ID, trạng thái, mã lỗi, nguồn dữ liệu, thời điểm thu thập và danh sách reference.
 
-Đối với Semantic Scholar API có thể giới hạn tần suất truy cập. Do đó, giữa các yêu cầu gửi được cách nhau tối thiểu 3 giây. Nếu gặp các lỗi HTTP có thể thử lại. Khi phản hồi có header Retry-After, hệ thống ưu tiên thời gian chờ do máy chủ cung cấp. Trong các trường hợp khác, thời gian chờ giữa những lần thử lại được tính theo exponential backoff
+### Điều tiết tần suất truy cập
 
-Cấu hình pilot sử dụng:
+References sử dụng một bộ điều tốc độc lập với arXiv Lane.
 
-| Tham số | Giá trị | Ý nghĩa |
-|---|---:|---|
-| `pipeline_references_queue` | 4 | Số công việc tối đa trong hàng đợi References |
-| `s2_max_retries` | 3 | Số lần thử lại bổ sung tối đa |
-| `s2_backoff_base_seconds` | 5 | Thời gian cơ sở tính exponential backoff |
+| Điều kiện | Khoảng cách tối thiểu |
+|:---|---:|
+| Có `S2_API_KEY` | 1 giây |
+| Không có `S2_API_KEY` | 3 giây |
+
+Các lỗi tạm thời được xử lý thông qua cơ chế retry và backoff chung của tầng HTTP.
+
+| Tham số | Giá trị cấu hình |
+|:---|---:|
+| `s2_max_retries` | 3 |
+| `s2_backoff_base_seconds` | 5 |
+| `pipeline_references_queue` | 4 |
+| Số References Worker | 1 |
+
 
 
 ## 3.5. Storage (Tổ chức lưu trữ và mô hình dữ liệu)
@@ -235,10 +420,7 @@ experiments/<run_id>/
 │       └── versions/
 │           ├── v1/
 │           │   ├── manifest.json   # Định danh, trạng thái và danh sách tệp của version
-│           │   ├── source_assets_audit.json
-│           │   ├── m1_source/      # Corpus M1
-│           │   ├── original_assets/ # Tài nguyên gốc được chọn
-│           │   └── source/         # Đầu vào .tex/.bib dẫn xuất cho M2
+│           │   └── source/         # Các tệp .tex/.bib, giữ cấu trúc thư mục con
 │           │       ├── main.tex
 │           │       └── references.bib
 │           └── v2/
@@ -248,7 +430,7 @@ experiments/<run_id>/
     └── source.archive              # Archive trung gian do Download ghi
 ```
 
-`experiments` là `output_root` mặc định; tên tệp trong sơ đồ chỉ minh họa cách tổ chức, không yêu cầu mỗi version có `main.tex` hoặc `.bib`. Hàm [`paper_key()`][common-io-code] đổi `.` thành `-` và `/` thành `__`, chẳng hạn `hep-th/9901001` thành `hep-th__9901001`; ID gốc vẫn nằm trong JSON. `papers/` chứa corpus và bản ghi mô tả, `tmp/` chứa archive trung gian, còn JSONL phục vụ theo dõi thực thi. Archive được giữ mặc định; tùy chọn xóa sau extraction phải tuân theo kiểm tra hoàn tất của module.
+`experiments` là `output_root` mặc định; tên tệp trong sơ đồ chỉ minh họa cách tổ chức, không yêu cầu mỗi version có `main.tex` hoặc `.bib`. Hàm [`paper_key()`][common-io-code] đổi `.` thành `-` và `/` thành `__`, chẳng hạn `hep-th/9901001` thành `hep-th__9901001`; ID gốc vẫn nằm trong JSON. `papers/` chứa corpus và bản ghi mô tả, `tmp/` chứa archive trung gian, còn JSONL phục vụ theo dõi thực thi. Mặc định Extract giữ archive sau xử lý; khi bật `delete_archive_after_extract`, archive chỉ bị xóa nếu extraction `ok` và nguồn đã công bố vượt qua kiểm tra cache.
 
 ### Thiết kế schema và hợp đồng dữ liệu
 
@@ -283,18 +465,39 @@ Metadata, manifest và references lưu kết quả thu thập; validation lưu k
 | `versions`, `latest_version` | Danh sách số nguyên dương và version lớn nhất; có thể `null` khi discovery chưa xác định được |
 | `status`, `error_code` | Trạng thái thu thập và mã lỗi dạng chuỗi hoặc `null` |
 
-Metadata `ok` phải có danh sách version không rỗng, không trùng hoặc bị hở, với `latest_version` khớp version lớn nhất. Một số giá trị metadata thiếu được validator báo cảnh báo thay vì lỗi; Discovery có thể áp dụng điều kiện chặt hơn trước khi tạo bản ghi. Các trường bổ sung của từng nguồn discovery vẫn được giữ.
+Metadata `ok` cho publication đầy đủ phải có danh sách version không rỗng, không trùng hoặc bị hở, với `latest_version` khớp version lớn nhất. Metadata recovery có `version_scope=recovered_subset` được phép chỉ chứa các version được chọn, không chứng minh đã thu đủ revision của publication. Một số giá trị metadata thiếu được validator báo cảnh báo thay vì lỗi; Discovery có thể áp dụng điều kiện chặt hơn trước khi tạo bản ghi. Các trường bổ sung của từng nguồn discovery vẫn được giữ.
 
-**Manifest phiên bản — `manifest.json`.** Manifest là bản ghi liên kết archive, source và trạng thái xử lý. Bộ trạng thái chung gồm `pending`, `running`, `ok`, `empty`, `failed` và `skipped`:
+**Manifest phiên bản — `manifest.json`.** Manifest là bản ghi liên kết archive, source và trạng thái xử lý. Bộ trạng thái chung gồm `pending`, `running`, `ok`, `empty`, `failed` và `skipped`; extraction còn có `partial` khi core path bị loại:
 
 | Nhóm trường | Kiểu và ý nghĩa |
 |:---|:---|
 | `arxiv_id`, `version`, `versioned_id` | ID bài, số nguyên dương của version và định danh có hậu tố tương ứng |
 | `download_status`, `extract_status`, `parse_status` | Trạng thái của từng công đoạn; M1 chưa thực hiện Parsing |
-| `source_format`, `source_files` | Định dạng nguồn hoặc `null`; danh sách đường dẫn nguồn tương đối với `source/`; contract cho phép `.tex`/`.bib`/`.bbl`, policy preserve/convert tạo `.tex`/`.bib` dẫn xuất |
+| `source_format`, `source_files` | Định dạng nguồn hoặc `null`; danh sách đường dẫn `.tex`/`.bib`/`.bbl` được contract cho phép, tương đối với `source/`; đầu vào dẫn xuất preserve/convert dùng `.tex`/`.bib` |
 | `archive_path` | Đường dẫn tương đối với thư mục run hoặc `null` |
 | `archive_bytes`, `unpacked_total_bytes`, `kept_source_bytes` | Số nguyên không âm hoặc `null`; định nghĩa tại mục 3.3 |
 | `error_code` | Mã lỗi hoặc `null` |
+
+
+Đối với version được xử lý theo chính sách preserve/convert, manifest có thể chứa các trường bổ sung phục vụ theo dõi chất lượng nguồn và truy xuất nguồn gốc.
+
+| Trường | Ý nghĩa |
+|:---|:---|
+| `source_asset_policy` | Chính sách lựa chọn và chuyển đổi tài nguyên |
+| `source_asset_audit` | Đường dẫn đến báo cáo audit |
+| `m1_source_files` | Danh sách tệp thuộc corpus M1 |
+| `m1_source_bytes` | Tổng dung lượng corpus M1 |
+| `skipped_core_assets` | Danh sách Core Assets bị bỏ qua |
+| `archive_integrity_failed` | Dấu hiệu archive gặp vấn đề về tính toàn vẹn |
+| `recovery_bibliography_warnings` | Các cảnh báo trong quá trình xử lý bibliography |
+
+Trường `source_files` mô tả tập tệp đầu vào trong `source/`, trong khi `m1_source_files` mô tả corpus được lưu trong `m1_source/`.
+
+Hai tập dữ liệu có mục đích khác nhau và không nhất thiết giống nhau về tên tệp, số lượng hoặc dung lượng.
+
+Các giá trị dung lượng không xác định được được biểu diễn bằng `null`, không sử dụng giá trị 0 để thay thế cho phép đo bị thiếu.
+
+Việc lưu metadata vận hành bên cạnh corpus giúp hệ thống kiểm định dữ liệu, tiếp tục xử lý và truy xuất các quyết định lựa chọn tài nguyên mà không làm thay đổi schema của các bảng bàn giao chính thức.
 
 **References — `references.json`.** Bản ghi bao ngoài gồm `arxiv_id`, `status`, `error_code`, `source`, `fetched_at` và danh sách `references`. Các trường `source`, `fetched_at` và `error_code` nhận chuỗi hoặc `null`; thời điểm thu thập khi có giá trị phải theo ISO-8601. Mỗi phần tử trong danh sách có schema:
 
@@ -304,10 +507,10 @@ Metadata `ok` phải có danh sách version không rỗng, không trùng hoặc 
 | `ref_arxiv_id` | ID arXiv của bài được trích dẫn, được phép `null` |
 | `ref_title` | Tiêu đề bài được trích dẫn hoặc `null` |
 | `ref_authors` | Danh sách chuỗi tên tác giả; có thể là `[]` |
-| `ref_submission_date` | Ngày nộp bài được trích dẫn theo ISO-8601 hoặc `null` |
+| `ref_submission_date` | Ngày từ `publicationDate` của S2 theo ISO-8601 hoặc `null`; không mặc định là ngày nộp arXiv |
 | `ref_s2_id` | ID Semantic Scholar của bài được trích dẫn hoặc `null` |
 
-References đã chuẩn hóa không bị loại chỉ vì thiếu arXiv ID. Trong [hàm chuẩn hóa hiện tại][references-normalize-code], `ref_submission_date` luôn là `null` vì request không lấy ngày nộp; mục có `citedPaper = null` bị loại trước khi đến Storage. Storage kiểm tra những bản ghi đã nhận, không bổ sung lại các mục đó.
+References đã chuẩn hóa không bị loại chỉ vì thiếu arXiv ID. Trong [hàm chuẩn hóa hiện tại][references-normalize-code], `ref_submission_date` nhận `publicationDate` nếu S2 cung cấp, nếu không giữ `null`; ngày này không mặc định là ngày nộp arXiv; mục có `citedPaper = null` bị loại trước khi đến Storage. Storage kiểm tra những bản ghi đã nhận, không bổ sung lại các mục đó.
 
 **Báo cáo kiểm định — `validation.json`.** Báo cáo gồm `arxiv_id`, `status` và `issues`; mỗi issue có `code`, `path`, `message`, `severity`. Đây là kết quả kiểm tra dữ liệu tại thời điểm thực hiện, không thay thế metadata hoặc manifest. `schema_version` được lưu ở [cấp cấu hình/run][run-record-code]; hiện chưa có cơ chế chuyển đổi giữa các phiên bản schema cho các bản ghi này.
 
@@ -333,7 +536,7 @@ store_paper() ── gọi ──> validate_paper() [chỉ đọc]
     └── ghi validation.json + log → báo kết quả cho pipeline
 ```
 
-[`validate_paper()`][validation-paper-code] chỉ đọc: kiểm tra định danh/schema, đối chiếu version, manifest, tệp nguồn, kích thước khi có số đo và references. Báo cáo ưu tiên `failed` khi có lỗi; nếu không, còn công đoạn đang chạy thì `running`, còn dữ liệu chưa thu thập thì `pending`, còn lại là `ok`. Cảnh báo và kết quả rỗng hợp lệ không tự làm báo cáo thất bại. [`store_paper()`][storage-hook-code] ghi báo cáo và nhật ký, trả báo cáo khi `ok`, còn trạng thái khác ném `CrawlError` với mã `SCHEMA_ERROR`. Tiêu chí và mã issue chi tiết nằm ở [mục 4.6](04_fault_tolerance.md#m1-04-validation).
+[`validate_paper()`][validation-paper-code] chỉ đọc: kiểm tra định danh/schema, đối chiếu version, manifest, tệp nguồn, kích thước khi có số đo và references. Báo cáo ưu tiên `failed` khi có lỗi; nếu không, còn công đoạn đang chạy thì `running`, còn dữ liệu chưa thu thập thì `pending`, còn lại là `ok`. Cảnh báo và kết quả rỗng hợp lệ không tự làm báo cáo thất bại. Riêng extraction `partial`, dù manifest có thể hợp lệ kèm warning, kiểm tra trạng thái thu thập ở cấp publication còn tạo error `CORE_ASSETS_SKIPPED`, nên validation publication là `failed`. [`store_paper()`][storage-hook-code] ghi báo cáo và nhật ký, trả báo cáo khi `ok`, còn trạng thái khác ném `CrawlError` với mã `SCHEMA_ERROR`. Tiêu chí và mã issue chi tiết nằm ở [mục 4.6](04_fault_tolerance.md#m1-04-validation).
 
 [API đọc Storage][storage-api-code] còn cung cấp `load_metadata()`, `load_references()`, `load_manifest()` và `load_paper()` để nạp dữ liệu; hàm cuối trả các manifest theo khóa version nguyên. Các API `save_*` có kiểm tra và bảo vệ riêng, nhưng những điểm ghi của pipeline chính gọi trực tiếp `write_json_atomic()`, chưa dùng chúng làm chính sách ghi chung.
 
@@ -354,7 +557,7 @@ Theo [yêu cầu chung của đồ án][course-project], dữ liệu được b�
 
 [Yêu cầu M1][course-crawling] cho phép nhóm tự tổ chức corpus và yêu cầu giữ mọi reference đã thu thập cục bộ; bảng `references` bàn giao chỉ chứa bản ghi có `ref_arxiv_id` khác `null`. Vì vậy, nullable trong JSON nội bộ không mâu thuẫn với ràng buộc ID bắt buộc ở bảng cuối. Metadata/references M1 là nguồn để ánh xạ sang hai bảng tương ứng, không phải xuất nguyên bản ghi bao ngoài kèm trạng thái vận hành. Manifest và validation không phải hai bảng đầu ra cuối.
 
-[Yêu cầu M2][course-parsing] quy định đầu ra phân tích cấu trúc; [M3][course-matching] quy định đối sánh và bàn giao dữ liệu dưới dạng Parquet phân mảnh. Công đoạn M1 không tạo `elements`, `hierarchy`, `bibtex`, `predictions` hoặc xuất sáu bảng Parquet. Manifest và báo cáo validation hỗ trợ chuẩn bị đầu vào cho các bước đó; `parse_status = pending` không làm M1 chưa hoàn tất, nhưng `ok` ở M1 cũng chưa chứng minh TeX/BibTeX phân tích được hoặc references đầy đủ. Giới hạn kiểm định được trình bày tại [mục 4.6](04_fault_tolerance.md#m1-04-validation).
+[Yêu cầu M2][course-parsing] quy định đầu ra phân tích cấu trúc; [M3][course-matching] quy định đối sánh và bàn giao dữ liệu dưới dạng Parquet phân mảnh. Pipeline M1 đang khảo sát chưa tạo `elements`, `hierarchy`, `bibtex`, `predictions` hoặc xuất sáu bảng Parquet. Manifest và báo cáo validation hỗ trợ chuẩn bị đầu vào cho các bước đó; `parse_status = pending` không làm M1 chưa hoàn tất, nhưng `ok` ở M1 cũng chưa chứng minh TeX/BibTeX phân tích được hoặc references đầy đủ. Giới hạn kiểm định được trình bày tại [mục 4.6](04_fault_tolerance.md#m1-04-validation).
 
 [extract-pipeline-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
 [extract-source-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py

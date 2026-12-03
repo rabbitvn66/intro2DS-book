@@ -172,7 +172,15 @@ for variant in ("K", "D1"):
     print(f"{variant} lâu hơn B: {wall-base_wall:.3f} s, tương ứng {(wall/base_wall-1)*100:.2f}%.")
 ```
 
-**Lựa chọn công cụ: arXiv API + HTTP.** B đạt 40/40 paper và có wall time thấp nhất trong lần đối chiếu này. K và D1 đều đạt 35/40; các log ghi nhận lỗi references liên quan HTTP 429. Vì vậy, có thể coi ba phương án tương đồng về mục tiêu/schema và nhóm quyết định giữ phương án hoàn thiện B - phương án hoàn thiện ban đầu. 
+**Lựa chọn công cụ: arXiv API kết hợp HTTP Download.**
+
+Trong phạm vi thực nghiệm trên cùng tập 40 ID, phương án B đạt 40/40 publication thành công và có Wall Time thấp nhất trong ba phương án được khảo sát.
+
+Hai phương án Kaggle Snapshot và OAI-PMH đều đạt 35/40 publication thành công. Nhật ký xử lý cho thấy một số publication thất bại do giới hạn truy cập Semantic Scholar.
+
+Vì mỗi phương án chỉ được thực hiện một lần, kết quả chưa đủ để khẳng định khác biệt quan sát được hoàn toàn xuất phát từ phương pháp Discovery.
+
+Tuy nhiên, xét trên mức độ hoàn thành, thời gian thực hiện và khả năng tích hợp với pipeline, nhóm lựa chọn arXiv API kết hợp HTTP Download làm bộ công cụ chính.
 
 
 ## 6.2. Từ baseline tuần tự đến ba cách tổ chức đồng thời
@@ -292,4 +300,18 @@ pipeline_references_queue: 4
 pipeline_prefetch_remaining: 5
 ```
 
-Đây là lựa chọn dựa trên các lần chạy đã ghi nhận, không phải chứng minh một cấu hình tối ưu cho mọi workload. SD mô tả biến thiên quan sát được, không phải kiểm định khác biệt có ý nghĩa thống kê. Retry, rate limit và trạng thái dịch vụ bên ngoài vẫn ảnh hưởng kết quả.
+Các thực nghiệm cho thấy Bounded Pipeline là phương án phù hợp với đặc điểm công việc của hệ thống thu thập dữ liệu.
+
+Discovery và Download chịu ảnh hưởng đáng kể từ độ trễ mạng và giới hạn truy cập arXiv. Trong khi đó, Extract chủ yếu thực hiện xử lý dữ liệu cục bộ và References truy cập một dịch vụ độc lập.
+
+Việc tổ chức các công đoạn thành những lane hoạt động chồng lấp giúp giảm thời gian chờ giữa các stage, đồng thời duy trì giới hạn truy cập đối với các dịch vụ bên ngoài.
+
+Cơ chế semaphore và bounded queue giúp kiểm soát số lượng publication đang xử lý, hạn chế tích lũy công việc khi một công đoạn có tốc độ xử lý thấp hơn.
+
+Cấu hình thực nghiệm được lựa chọn dựa trên kết quả Wall Time, mức sử dụng bộ nhớ và tỷ lệ hoàn thành quan sát được.
+
+Tuy nhiên, kết quả không chứng minh rằng cấu hình này tối ưu đối với mọi workload. Hiệu năng còn phụ thuộc vào số phiên bản của từng publication, kích thước archive, tốc độ xử lý tài nguyên và trạng thái dịch vụ bên ngoài.
+
+Các kết luận về hiệu năng được giới hạn trong phạm vi môi trường, dữ liệu, cấu hình và chính sách xử lý của những lượt thực nghiệm đã ghi nhận.
+
+SD mô tả biến thiên quan sát được, không phải kiểm định khác biệt có ý nghĩa thống kê. Retry, rate limit và trạng thái dịch vụ bên ngoài vẫn ảnh hưởng kết quả; cấu hình điều phối và policy preserve/convert cần được xác nhận từ `run.json` của từng snapshot, không suy từ tên range.

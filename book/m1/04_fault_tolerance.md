@@ -13,11 +13,11 @@ kernelspec:
 
 # 4. Xử lý lỗi và Tính nhất quán dữ liệu
 
-Việc thu thập hàng chục nghìn bài báo phụ thuộc vào các dịch vụ bên ngoài (arXiv, Semantic Scholar) và kéo dài nhiều giờ, nên lỗi mạng, phản hồi bất thường, giới hạn tần suất hoặc việc tiến trình bị ngắt giữa chừng là điều chắc chắn xảy ra. Hệ thống được thiết kế để: (1) phân loại lỗi bằng mã ổn định, (2) thử lại đúng loại lỗi có thể phục hồi, (3) không bao giờ để lại tệp ghi dở, (4) cô lập lỗi theo từng version, stage và bài báo, (5) chạy lại được mà không lặp công việc đã xong, và (6) kiểm định corpus sau khi ghi.
+Việc thu thập hàng chục nghìn bài báo phụ thuộc vào các dịch vụ bên ngoài (arXiv, Semantic Scholar) và kéo dài nhiều giờ, nên lỗi mạng, phản hồi bất thường, giới hạn tần suất hoặc việc tiến trình bị ngắt giữa chừng là điều chắc chắn xảy ra. Hệ thống được thiết kế để: (1) phân loại lỗi bằng mã ổn định, (2) thử lại đúng loại lỗi có thể phục hồi, (3) hạn chế công bố tệp ghi dở tại đường dẫn chính thức, (4) cô lập lỗi theo từng version, stage và bài báo, (5) chạy lại được mà không lặp công việc đã xong, và (6) kiểm định corpus sau khi ghi.
 
 ## 4.1. Phân loại lỗi và mã lỗi ổn định
 
-Mọi lỗi nghiệp vụ kế thừa lớp `CrawlError(message, error_code, status_code)` trong `src/utils/errors.py`. Mã lỗi là chuỗi cố định, được ghi vào `events.jsonl`, `manifest.json` và `references.json`, nhờ đó có thể thống kê nguyên nhân thất bại ở [](05_results.md).
+Mọi lỗi nghiệp vụ kế thừa lớp `CrawlError(message, error_code, status_code)` trong `m1/src/utils/errors.py`. Mã lỗi là chuỗi cố định, được ghi vào `events.jsonl`, `manifest.json` và `references.json`, nhờ đó có thể thống kê nguyên nhân thất bại ở [](05_results.md).
 
 | Mã lỗi | Nơi phát sinh | Điều kiện | Thử lại |
 |:---|:---|:---|:---:|
@@ -63,7 +63,7 @@ Việc phân biệt các trạng thái giúp tránh đánh đồng dữ liệu r
 
 Hai mã dưới đây **không phải lỗi** mà là trạng thái rỗng hợp lệ, được kiểm định chặt ở mục [4.6](#m1-04-validation):
 
-- `NO_TEX_SOURCE` (định nghĩa trong `src/schema.py`): version không có tệp `.tex` (ví dụ chỉ nộp PDF); manifest có `extract_status = empty`.
+- `NO_TEX_SOURCE` (định nghĩa trong `m1/src/schema.py`): version không có tệp `.tex` (ví dụ chỉ nộp PDF); manifest có `extract_status = empty`.
 - `NO_REFERENCES_RETURNED`: Semantic Scholar không trả về trích dẫn nào; `references.json` có `status = empty` và danh sách rỗng.
 
 Ngoài ra, nếu người dùng nhấn Ctrl+C, sự kiện `pipeline` được ghi với mã `INTERRUPTED` và `run_status = interrupted`.
@@ -449,7 +449,7 @@ Hệ thống thực hiện kiểm định theo từng publication thông qua `va
 | `partial` | Có danh sách `skipped_core_assets` và mã `CORE_ASSETS_SKIPPED` |
 | `failed` | Có mã lỗi mô tả nguyên nhân thất bại |
 
-Hệ thống cho phép công bố kết quả trích xuất `partial` để bảo toàn phần dữ liệu còn sử dụng được. Tuy nhiên, trạng thái này được xem là nguồn chưa hoàn chỉnh tại bước kiểm định publication.
+Hệ thống cho phép công bố kết quả trích xuất `partial` để bảo toàn phần dữ liệu còn sử dụng được. Tuy nhiên, trạng thái này được xem là nguồn chưa hoàn chỉnh tại bước kiểm định publication. `validate_manifest()` có thể ghi warning cho manifest `partial` nhất quán; `validate_paper()` còn kiểm tra trạng thái thu thập, tạo error `CORE_ASSETS_SKIPPED` và trả `failed`. `store_paper()` khi đó báo `SCHEMA_ERROR`; nguồn còn lại vẫn được giữ, không tự nâng extraction thành `ok`.
 
 Nếu archive audit cho biết có Core Assets bị bỏ qua, thông tin này được sử dụng khi xác định mức độ đầy đủ của nguồn.
 
@@ -561,3 +561,5 @@ Các trường hợp phục hồi thất bại hoặc chỉ hoàn thành một p
 
 Cơ chế Source Recovery giúp giảm phạm vi công việc cần thực hiện lại, hỗ trợ kiểm tra các nguồn không phổ biến và bảo toàn tính nhất quán giữa các phiên bản của publication.
 
+
+Nguồn triển khai: [HTTP](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/utils/http.py), [Extract](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py), [Validation](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/validation.py), [chính sách nguồn và recovery](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/docs/SOURCE_RECOVERY.md).

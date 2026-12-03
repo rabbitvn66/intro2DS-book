@@ -11,88 +11,42 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 7. Kết luận và Hướng phát triển
+# 7. Kết luận và phạm vi sử dụng corpus
 
-## 7.1. Kết quả đạt được
+## 7.1. Vai trò của pipeline M1
 
-Milestone 1 xây dựng hệ thống thu thập dữ liệu khoa học từ arXiv, kết hợp truy vấn metadata, tải mã nguồn theo phiên bản, trích xuất tài nguyên và thu thập metadata tài liệu tham khảo từ Semantic Scholar.
+M1 tạo nguồn đầu vào cho parsing và matching: metadata xác định publication và các version, archive chứa nguồn từng revision, còn Semantic Scholar cung cấp candidate references. Các module discovery, download, extract, references và storage dùng chung hợp đồng dữ liệu; Bounded Pipeline thay cách điều phối để chồng lấp các công việc có giới hạn mà không thay nghĩa của dữ liệu đầu ra.
 
-Hệ thống đạt được các kết quả chính:
+Nguồn được tổ chức thành ba nhóm có vai trò khác nhau: `m1_source/` là corpus M1, `original_assets/` giữ tài nguyên gốc được chọn, `source/` là đầu vào dẫn xuất cho M2. Inventory, checksum và conversion diagnostics cho phép truy ngược file dẫn xuất về tài nguyên gốc. Giữ riêng các nhóm này giúp đọc đúng số đo dung lượng và đối chiếu những ca không có `.tex` nguyên bản nhưng vẫn tạo được đầu vào parser.
 
-**Xây dựng pipeline thu thập dữ liệu có tổ chức.** Các công đoạn Discovery, Download, Extract, References và Storage được phân chia theo trách nhiệm rõ ràng và sử dụng hợp đồng dữ liệu thống nhất.
+Các số liệu thu thập và thực nghiệm được trình bày ở [kết quả](05_results.md) và [đánh giá cấu hình](06_evaluation.md). Mô tả chức năng ở chương này không thay thế bằng chứng chạy thật: không suy chất lượng corpus hoặc hiệu quả của một cấu hình chỉ từ việc code có hỗ trợ chức năng đó.
 
-**Tổ chức xử lý đồng thời có kiểm soát.** Bounded Pipeline cho phép chồng lấp các công đoạn giữa nhiều publication. Hệ thống kết hợp semaphore, bounded queue, worker synchronization và prefetch nhằm kiểm soát tài nguyên và nâng cao hiệu quả xử lý.
+## 7.2. Các giới hạn tác động đến dữ liệu
 
-**Bảo toàn tài nguyên nguồn.** Chính sách preserve/convert phân tách tài nguyên gốc, corpus M1 và đầu vào M2. Các tài nguyên văn bản cần thiết được lựa chọn và chuyển đổi có kiểm soát, bao gồm các trường hợp bibliography từ BBL và tệp nguồn sử dụng phần mở rộng không phổ biến.
+| Tình huống | Cách xử lý | Giới hạn cần giữ khi sử dụng |
+|:---|:---|:---|
+| HTTP rate limit, timeout, mạng gián đoạn | Pacing và retry có ngân sách; trạng thái lưu theo version/stage | Lỗi attempt không đồng nghĩa paper thất bại; retry không bảo đảm dịch vụ cuối cùng trả đủ dữ liệu |
+| Archive hỏng, đường dẫn không an toàn | Kiểm tra archive/path; giữ lỗi và inventory, đánh dấu partial khi phải loại core path | Nguồn còn đọc được chưa có nghĩa đã giữ đủ nội dung của version |
+| Nguồn không có TeX | Record `empty` và `NO_TEX_SOURCE` khi extraction xác nhận | Không tự chuyển PDF thành TeX, không bỏ publication khỏi coverage |
+| Tài nguyên văn bản không theo đuôi chuẩn | Chọn theo dependency/nội dung có giới hạn và chuyển đổi được hỗ trợ | Heuristic prefix có thể bỏ sót; cần giữ archive và inventory để kiểm tra |
+| BBL không chuyển đầy đủ | Giữ BBL gốc, phần chuyển đổi dùng được và diagnostics | Có BibTeX dẫn xuất không chứng minh khôi phục đủ mọi reference |
+| Metadata S2 thiếu hoặc mâu thuẫn | Giữ dữ liệu nhận được và trạng thái thu thập, kiểm tra field/ID | Validation schema không chứng minh candidate đúng về mặt học thuật |
+| Runtime bị dừng đột ngột | Resume từ record bền vững, kiểm tra cache trước khi dùng lại | Ghi nguyên tử từng tệp không phải giao dịch của cả corpus |
 
-**Bảo đảm tính nhất quán và khả năng phục hồi.** Hệ thống tích hợp cơ chế Retry, Backoff, Rate Limiting, Atomic Write, kiểm tra cache, Warm Resume và Corpus Validation.
+Giữ archive, `original_assets/`, `m1_source/` và `source/` làm tăng chi phí lưu trữ. Tỷ lệ giảm byte corpus không phải tỷ lệ giảm toàn bộ dung lượng đĩa; chi phí chuyển đổi và kiểm định cần số đo cùng phạm vi run.
 
-**Hỗ trợ phục hồi có chọn lọc.** Selective Source Recovery và Overlay Recovery cho phép xử lý lại những version cần thiết mà không ghi đè corpus gốc hoặc làm mất các phiên bản còn lại của publication.
+Các chỉ số parsing, chất lượng nhãn và MRR không được suy từ trạng thái M1 `ok`. Tương tự, `run_status=completed` chỉ mô tả điều phối đã kết thúc; `partial` của extraction vẫn phải đi cùng nguồn kể cả khi validator không ghi error.
 
-**Hỗ trợ truy xuất nguồn gốc.** Manifest, audit, provenance và nhật ký thực thi cung cấp thông tin phục vụ kiểm tra chất lượng, phân tích lỗi và quản lý snapshot dữ liệu.
+## 7.3. Hợp đồng bàn giao sang M2
 
-**Đánh giá hiệu năng thực nghiệm.** Nhóm thực hiện các phép đo thời gian xử lý, RAM và tỷ lệ hoàn thành để lựa chọn bộ công cụ và chiến lược điều phối phù hợp.
+M2 cần metadata/version, manifest, source dẫn xuất và audit liên quan, không chỉ một thư mục `.tex` tách rời. Adapter hợp version khai báo với version quan sát được để phát hiện thiếu; gathering chọn root, theo đường include đang hoạt động và giữ ca mơ hồ để review. M1 không cần dựng hierarchy nhưng phải giữ provenance đủ để M2 phân biệt nguồn rỗng, nguồn thiếu và nguồn chuyển đổi.
 
-## 7.2. Khó khăn và hạn chế
+Recovery theo một số version được lưu như subset và không được dùng thay danh sách revision đầy đủ của publication. Khi ghép overlay, dữ liệu gốc, version thay thế và checksum phải đối chiếu được. Đầu vào parser và báo cáo corpus-size cần cùng phạm vi snapshot để tránh trộn byte nguyên bản với byte dẫn xuất.
 
-### Phụ thuộc vào dịch vụ bên ngoài
+## 7.4. Hợp đồng bàn giao sang M3
 
-Quá trình thu thập chịu ảnh hưởng từ giới hạn tần suất, độ trễ mạng, timeout và khả năng cung cấp dữ liệu của arXiv cũng như Semantic Scholar.
+Matching dùng references có arXiv ID trong chính publication và BibTeX chuẩn hóa của M2. Reference không có arXiv ID vẫn có thể được giữ trong corpus nội bộ M1, nhưng không trở thành candidate arXiv-only trong bảng xuất chính. Ngày do S2 cung cấp không mặc định là ngày nộp arXiv.
 
-Mặc dù hệ thống hỗ trợ retry và backoff, những lỗi kéo dài hoặc dữ liệu không khả dụng vẫn có thể làm publication không được thu thập hoàn chỉnh.
+Metadata candidate có thể thiếu hoặc trộn thông tin của các công trình. Vì vậy bước labeling phải đối chiếu nhiều tín hiệu và snapshot; entry chưa tìm được candidate không tự trở thành nhãn âm. Đây là ranh giới giữa thu thập có cấu trúc ở M1 và xác nhận matching ở M3, được trình bày trong [gán nhãn](../m3/03_labelling.md).
 
-### Sự đa dạng của mã nguồn
-
-Nguồn bài báo có thể chứa nhiều định dạng, cách tổ chức thư mục, macro và cơ chế quản lý bibliography khác nhau.
-
-Việc nhận diện và chuyển đổi tài nguyên dựa trên các quy tắc có phạm vi hỗ trợ nhất định. Một số tài nguyên không thể được chuyển đổi đầy đủ hoặc cần thông tin bổ sung để xác định vai trò chính xác.
-
-Hệ thống không thực hiện biên dịch toàn bộ tài liệu LaTeX. Do đó, việc thu thập và trích xuất thành công không bảo đảm mọi nguồn đều có thể được phân tích hoàn chỉnh trong Milestone 2.
-
-### Sự không đầy đủ của metadata References
-
-Semantic Scholar có thể không cung cấp đầy đủ arXiv ID, tác giả, tiêu đề hoặc ngày xuất bản của từng tài liệu tham khảo.
-
-Danh sách References được thu thập ở cấp publication, không phân biệt riêng từng version.
-
-Điều này giới hạn phạm vi những entry BibTeX có thể đối sánh và ảnh hưởng đến các tín hiệu sử dụng trong Milestone 3.
-
-### Chi phí lưu trữ và xử lý
-
-Việc bảo toàn archive và nhiều lớp tài nguyên nguồn làm tăng nhu cầu lưu trữ.
-
-Các thao tác nhận diện nội dung, chuyển đổi tài nguyên và kiểm định cũng phát sinh chi phí xử lý bổ sung.
-
-Đây là sự đánh đổi giữa hiệu năng thu thập, dung lượng lưu trữ và khả năng bảo toàn thông tin cho các milestone tiếp theo.
-
-### Giới hạn của thực nghiệm
-
-Kết quả benchmark phụ thuộc vào môi trường thực thi, kích thước corpus, cấu hình điều phối và trạng thái dịch vụ bên ngoài.
-
-Các phép đo trên tập pilot cung cấp căn cứ đánh giá phương pháp, nhưng không đủ để khẳng định hiệu năng hoặc mức độ cải thiện chất lượng dữ liệu trên mọi publication.
-
-## 7.3. Hướng phát triển và liên kết với các Milestone tiếp theo
-
-### Liên kết với Milestone 2
-
-Dữ liệu từ `source/` được sử dụng để phân tích cấu trúc phân cấp của tài liệu, chuẩn hóa nội dung LaTeX, trích xuất bibliography và loại bỏ trùng lặp giữa các phiên bản.
-
-Các tài nguyên trong `original_assets/` cùng thông tin audit và provenance hỗ trợ kiểm tra những trường hợp nguồn dẫn xuất không đầy đủ hoặc gặp vấn đề trong quá trình phân tích.
-
-### Liên kết với Milestone 3
-
-Metadata publication và References được sử dụng để xây dựng catalog dữ liệu, kết hợp với bảng BibTeX từ Milestone 2 nhằm tạo tập ứng viên cho bài toán Reference Matching.
-
-Việc duy trì định danh, trạng thái thu thập và nguồn gốc của dữ liệu giúp các bước đối sánh sử dụng tập đầu vào có phạm vi rõ ràng và hỗ trợ kiểm tra tính nhất quán giữa các milestone.
-
-### Hướng hoàn thiện
-
-Các hướng nghiên cứu và hoàn thiện bao gồm:
-
-- Mở rộng khả năng nhận diện và chuyển đổi các định dạng nguồn không phổ biến.
-- Cải thiện phương pháp phục hồi bibliography và tài nguyên phụ thuộc.
-- Đánh giá chi phí lưu trữ và chất lượng nguồn trên phạm vi dữ liệu lớn hơn.
-- Tự động hóa việc xác định các version cần kiểm tra hoặc phục hồi.
-- Tăng cường kiểm định và truy xuất nguồn gốc giữa các snapshot dữ liệu.
-
-Nhìn chung, Milestone 1 cung cấp nền tảng dữ liệu và cơ chế vận hành cần thiết cho toàn bộ dự án, kết hợp hiệu quả thu thập với khả năng kiểm soát chất lượng và bảo toàn nguồn thông tin.
+Nguồn: [hợp đồng M1](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/schema.py), [chính sách nguồn và recovery](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/docs/SOURCE_RECOVERY.md), [tích hợp M2](../m2/index.md).

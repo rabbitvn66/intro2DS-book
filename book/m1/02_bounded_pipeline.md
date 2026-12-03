@@ -11,12 +11,12 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 2. Pipeline
+# 2. Bounded Pipeline và chiến lược xử lý
 ## 2.1. Tổng quan
 Trong quá trình thu thập dữ liệu từ arXiv, hệ thống phải đi qua nhiều công đoạn liên tiếp bao gồm: khám phá metadata (discovery), tải mã nguồn bài báo (download), giải nén và trích xuất các tệp cần thiết (extract), thu thập thông tin tài liệu tham khảo (reference), và lưu trữ kết quả (storage). Nếu thực hiện tuần tự, công đoạn hiện tại phải hoàn thành trước khi di chuyển sang công đoạn tiếp theo. Để tiết kiệm thời gian xử lý và tận dụng tài nguyên, pipeline được thiết kế cho phép các công đoạn khác nhau hoạt động chồng lấp.
 
-## 2.2 Kiến trúc
-Pipeline gồm các công đoạn sau: 
+## 2.2. Kiến trúc
+Pipeline gồm các công đoạn sau:
 - Discovery: Tiếp nhận danh sách arXiv ID, truy xuất metadata và xác định các phiên bản của từng bài báo.
 
 - Download: Tải gói mã nguồn tương ứng với các phiên bản cần thu thập.
@@ -29,7 +29,7 @@ Pipeline gồm các công đoạn sau:
 
 Mô tả kiến trúc xử lý như sau:
 
-```mermaid
+```{mermaid}
 sequenceDiagram
     autonumber
     participant M as Main Thread (arXiv Lane)
@@ -57,7 +57,7 @@ sequenceDiagram
     par Main Thread - bài n+1
         M->>M: Download source bài n+1
     and Extract Worker - bài n
-        E->>E: Extract(n) - lọc file .tex và .bib
+        E->>E: Extract(n) - chọn nguồn và chuyển đổi cho M2
         E->>E: Đánh dấu extract_done(n)
         Note over E,R: Nếu refs_done(n) đã hoàn tất
         E->>E: Storage / Validation(n)
@@ -134,15 +134,18 @@ Nếu semaphore hết slot hoặc hàng đợi đạt kích thước tối đa, 
 
 ```{mermaid}
 flowchart TD
-    A[Publication tiếp theo] --> B{Còn slot?}
-    B -->|Không| C[Chờ publication khác hoàn tất]
-    C --> B
-    B -->|Có| D[Acquire slot]
-    D --> E[Download và References]
-    E --> F[Extract]
-    F --> G[Storage and Validation]
-    G --> H[Release slot]
-    H --> A
+    A[Producer: publication tiếp theo] --> B[Chờ và acquire slot]
+    B --> C[Enqueue References]
+    C --> D[Download các version]
+    D --> E[Enqueue Extract]
+    E --> A
+    C -.-> R[References worker]
+    E -.-> X[Extract worker]
+    R --> J{Cả hai nhánh kết thúc?}
+    X --> J
+    J -->|Có, claim finalizing dưới lock| V[Storage and Validation]
+    V --> F[Release slot trong finally]
+    F -.-> B
 ```
 
 Các hàng đợi chỉ lưu đối tượng `PaperJob`, chứa mã định danh, trạng thái và thông tin điều phối. Nội dung archive và mã nguồn được xử lý trên hệ thống tệp thay vì lưu toàn bộ trong hàng đợi.
@@ -224,3 +227,5 @@ Việc kiểm tra trạng thái bão hòa trước khi Prefetch giúp tránh tí
 Các tham số được lựa chọn dựa trên kết quả thực nghiệm về thời gian xử lý, mức sử dụng bộ nhớ và tỷ lệ hoàn thành.
 
 
+
+Nguồn triển khai: [pipeline.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/pipeline.py).

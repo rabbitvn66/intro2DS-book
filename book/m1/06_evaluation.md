@@ -313,3 +313,5 @@ Cấu hình thực nghiệm được lựa chọn dựa trên kết quả Wall T
 Tuy nhiên, kết quả không chứng minh rằng cấu hình này tối ưu đối với mọi workload. Hiệu năng còn phụ thuộc vào số phiên bản của từng publication, kích thước archive, tốc độ xử lý tài nguyên và trạng thái dịch vụ bên ngoài.
 
 Các kết luận về hiệu năng được giới hạn trong phạm vi môi trường, dữ liệu, cấu hình và chính sách xử lý của những lượt thực nghiệm đã ghi nhận.
+
+SD mô tả biến thiên quan sát được, không phải kiểm định khác biệt có ý nghĩa thống kê. Retry, rate limit và trạng thái dịch vụ bên ngoài vẫn ảnh hưởng kết quả; cấu hình điều phối và policy preserve/convert cần được xác nhận từ `run.json` của từng snapshot, không suy từ tên range.

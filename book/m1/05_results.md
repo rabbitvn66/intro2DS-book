@@ -29,9 +29,39 @@ Benchmark Colab 5.000 bài được trình bày ở mục 5.5.
 
 ## 5.1. Số bài và tỷ lệ thành công
 
-Bài thành công khi metadata `ok`, có đủ phiên bản và mọi phiên bản đều tải `ok`,
-trích xuất `ok` hoặc `empty`. Bản không có TeX vẫn giữ bản ghi rỗng theo đề.
-Trạng thái `pending` hoặc chưa rõ không tính thành công. References đánh giá riêng.
+Chất lượng thu thập dữ liệu được đánh giá thông qua hai nhóm chỉ số: độ bao phủ corpus và mức độ hoàn thành các công đoạn xử lý.
+
+**Coverage** đo tỷ lệ publication được ghi nhận so với tổng số publication được phân công.
+
+$$
+Coverage = \frac{N_{observed}}{N_{assigned}}
+$$
+
+Trong đó:
+
+- $N_{assigned}$ là số publication được phân công.
+- $N_{observed}$ là số publication có bản ghi trong snapshot được thống kê.
+
+Một publication được xem là hoàn thành việc thu thập metadata và mã nguồn khi đáp ứng các điều kiện:
+
+- Metadata được thu thập thành công.
+- Có đủ các phiên bản cần thu thập.
+- Tất cả version có `download_status = ok`.
+- Tất cả version có `extract_status` thuộc `ok` hoặc `empty`.
+
+Trạng thái `partial`, `failed`, `pending` và các trạng thái chưa xác định không được tính là hoàn thành trong chỉ số này.
+
+Tỷ lệ hoàn thành được tính trên số publication được ghi nhận:
+
+$$
+CompletionRate = \frac{N_{completed}}{N_{observed}}
+$$
+
+Các publication có nguồn hợp lệ nhưng không chứa TeX vẫn được tính là hoàn thành quá trình thu thập.
+
+References được đánh giá riêng để phân biệt khả năng thu thập mã nguồn với khả năng lấy metadata tài liệu tham khảo từ Semantic Scholar.
+
+Chỉ số hoàn thành metadata và mã nguồn không đồng nghĩa với tỷ lệ publication vượt qua toàn bộ Corpus Validation.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -56,6 +86,42 @@ if bd.need_data():
             "Thành công": "{:,.0f}", "Tỷ lệ thành công": "{:.2%}"}))
 ```
 
+
+```{code-cell} python
+:tags: [remove-input]
+
+if len(bd.m1_member_summary):
+    coverage = bd.m1_member_summary.set_index("member")[[
+        "expected_publications",
+        "observed_publications",
+        "missing_ids",
+    ]].copy()
+
+    coverage.loc["Tổng"] = coverage.sum()
+
+    coverage["Coverage"] = (
+        coverage["observed_publications"]
+        / coverage["expected_publications"]
+    )
+
+    coverage = coverage.rename(columns={
+        "expected_publications": "Số bài được giao",
+        "observed_publications": "Số bài ghi nhận",
+        "missing_ids": "Số bài còn thiếu",
+    })
+
+    display(
+        coverage.rename_axis("MSSV").style.format({
+            "Số bài được giao": "{:,.0f}",
+            "Số bài ghi nhận": "{:,.0f}",
+            "Số bài còn thiếu": "{:,.0f}",
+            "Coverage": "{:.2%}",
+        })
+    )
+```
+
+*Bảng. Độ bao phủ corpus trên phạm vi publication được phân công.*
+
 ## 5.2. Phân bố số phiên bản
 
 ```{code-cell} python
@@ -70,12 +136,36 @@ if bd.need_data():
     plt.show()
 ```
 
-## 5.3. Kích thước trung bình trước và sau lọc
+## 5.3. Kích thước dữ liệu trước và sau trích xuất
 
-Trên lượt preserve, mỗi bài được đo khi mọi version đã ghi nhận đều có số liệu
-đầy đủ. Bảng đọc audit của cùng lượt và phân biệt byte corpus M1, cache gốc và
-đầu vào dẫn xuất của M2. Tổng byte giải nén trước lọc gồm hình ảnh và các tệp
-phụ khác. Bản ghi thiếu số đo được đếm riêng.
+Một trong những mục tiêu của công đoạn Extract là giảm dung lượng dữ liệu cần thiết cho quá trình phân tích, đồng thời bảo toàn các tài nguyên văn bản có giá trị.
+
+Hệ thống phân biệt các phạm vi đo sau:
+
+| Phạm vi | Ý nghĩa |
+|:---|:---|
+| Dung lượng trước lọc | Tổng dung lượng tài nguyên gốc sau giải nén |
+| TeX/BibTeX gốc | Dung lượng các tệp `.tex` và `.bib` gốc |
+| Corpus M1 | Dung lượng dữ liệu trong `m1_source/` |
+| Original Assets | Dung lượng tài nguyên được bảo toàn trong `original_assets/` |
+| Đầu vào M2 | Dung lượng nguồn dẫn xuất trong `source/` |
+
+Tỷ lệ giảm dung lượng corpus được xác định theo công thức:
+
+$$
+ReductionRate = 1 -
+\frac{S_{M1}}{S_{unpacked}}
+$$
+
+Trong đó $S_{M1}$ là dung lượng corpus M1 và $S_{unpacked}$ là tổng dung lượng nguồn giải nén trước lọc.
+
+Hai đại lượng phải được tính trên cùng tập publication có đầy đủ số đo.
+
+Ngoài dung lượng corpus, chính sách preserve/convert còn duy trì các tài nguyên gốc và đầu vào dẫn xuất để phục vụ kiểm tra, phân tích và phục hồi dữ liệu.
+
+Do đó, tổng dung lượng lưu trữ thực tế có thể lớn hơn dung lượng corpus M1. Tỷ lệ giảm dung lượng corpus không đồng nghĩa với tỷ lệ giảm toàn bộ dung lượng sử dụng trên đĩa.
+
+Các thống kê preserve/convert trong mục này được thực hiện trên pilot gồm 60 publication và 94 version có archive lưu cục bộ. Kết quả phản ánh đặc điểm của tập thực nghiệm này, không được sử dụng để suy rộng trực tiếp cho toàn bộ 20.000 publication.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -121,33 +211,150 @@ elif len(bd.m1_size_summary) and len(bd.m1_member_summary):
         "Giảm dung lượng": "{:.2%}"}))
 ```
 
-## 5.4. Thu thập metadata references
 
-References trung bình bằng tổng references chia tổng số bài, bao gồm bài không có
-references hoặc thu thập lỗi. Tỷ lệ hoàn tất truy vấn metadata theo bài bằng
-`(references_ok + references_empty) / số bài`. `empty` nghĩa là truy vấn không trả
-về references; lỗi hoặc chưa rõ không tính thành công. Chỉ số này không đo độ đầy
-đủ của từng trường metadata.
+Kết quả thực nghiệm cho thấy việc lựa chọn tài nguyên văn bản giúp giảm đáng kể dung lượng dữ liệu cần đưa vào quá trình phân tích.
+
+Dung lượng của `original_assets/` lớn hơn dung lượng corpus M1 do thư mục này chứa các tài nguyên hỗ trợ, tệp phụ thuộc và thông tin cần thiết cho việc chuyển đổi hoặc kiểm tra nguồn.
+
+Dung lượng đầu vào M2 có thể khác dung lượng corpus M1 vì hai tập dữ liệu phục vụ các mục tiêu khác nhau.
+
+Việc duy trì nhiều lớp dữ liệu thể hiện sự đánh đổi giữa chi phí lưu trữ và khả năng bảo toàn thông tin, kiểm tra nguồn cũng như phục hồi dữ liệu.
+
+## 5.4. Chất lượng dữ liệu References
+
+Dữ liệu References được đánh giá theo hai khía cạnh: khả năng hoàn tất quá trình truy vấn Semantic Scholar và mức độ đầy đủ của metadata được thu thập.
+
+### Tỷ lệ hoàn tất thu thập
+
+Một thao tác References được xem là hoàn tất khi có trạng thái `ok` hoặc `empty`.
+
+$$
+ReferenceCompletionRate =
+\frac{N_{ok}+N_{empty}}{N_{observed}}
+$$
+
+Trạng thái `empty` biểu thị kết quả truy vấn rỗng hợp lệ, trong khi các thao tác thất bại hoặc chưa xác định không được tính là hoàn tất.
+
+Số reference trung bình trên mỗi publication được xác định theo công thức:
+
+$$
+MeanReferences =
+\frac{N_{references}}{N_{observed}}
+$$
+
+Mẫu số bao gồm cả các publication không có reference hoặc thu thập References thất bại.
+
+### Mức độ đầy đủ của metadata
+
+Để đánh giá khả năng sử dụng dữ liệu trong Milestone 3, nhóm thống kê thêm tỷ lệ reference có arXiv ID và tỷ lệ reference có thông tin ngày.
+
+$$
+ArxivIDRate =
+\frac{N_{references\ with\ arxivID}}
+{N_{references}}
+$$
+
+$$
+DateAvailabilityRate =
+\frac{N_{references\ with\ date}}
+{N_{references}}
+$$
+
+Tỷ lệ có arXiv ID phản ánh mức độ sẵn có của tín hiệu định danh trong dữ liệu M1. Tập ứng viên chính thức của M3 còn phải trải qua bước chuẩn hóa và loại bỏ trùng lặp.
 
 ```{code-cell} python
 :tags: [remove-input]
+
+import pandas as pd
+from IPython.display import display
+
 if len(bd.m1_member_summary):
     refs = bd.m1_member_summary.set_index("member")[[
-        "observed_publications", "references_total", "references_ok", "references_empty"]].copy()
+        "observed_publications",
+        "references_total",
+        "references_ok",
+        "references_empty",
+        "references_with_arxiv_id",
+        "references_with_date",
+    ]].copy()
+
     refs.loc["Tổng"] = refs.sum()
+
     table = pd.DataFrame({
         "Tổng references": refs["references_total"],
-        "References/bài": refs["references_total"] / refs["observed_publications"],
-        "Tỷ lệ lấy metadata": (refs["references_ok"] + refs["references_empty"])
-                                / refs["observed_publications"]})
-    display(table.rename_axis("MSSV").style.format({"Tổng references": "{:,.0f}",
-        "References/bài": "{:.2f}", "Tỷ lệ lấy metadata": "{:.2%}"}))
+
+        "References/bài": (
+            refs["references_total"]
+            / refs["observed_publications"]
+        ),
+
+        "Tỷ lệ hoàn tất": (
+            (
+                refs["references_ok"]
+                + refs["references_empty"]
+            )
+            / refs["observed_publications"]
+        ),
+
+        "Tỷ lệ có arXiv ID": (
+            refs["references_with_arxiv_id"]
+            / refs["references_total"]
+        ),
+
+        "Tỷ lệ có ngày": (
+            refs["references_with_date"]
+            / refs["references_total"]
+        ),
+    })
+
+    display(
+        table.rename_axis("MSSV").style.format({
+            "Tổng references": "{:,.0f}",
+            "References/bài": "{:.2f}",
+            "Tỷ lệ hoàn tất": "{:.2%}",
+            "Tỷ lệ có arXiv ID": "{:.2%}",
+            "Tỷ lệ có ngày": "{:.2%}",
+        })
+    )
 ```
 
-## 5.5. Benchmark thực tế 5.000 bài
+*Bảng. Kết quả thu thập và mức độ đầy đủ của metadata References.*
 
-Mỗi thành viên chạy cấu hình A_PIPELINE trên Colab với 5.000 bài trong range được phân công.
-Số liệu thời gian và RAM từ các report được lưu trong `data/m1_colab_time_ram.json`.
+Tỷ lệ hoàn tất truy vấn không đồng nghĩa với mức độ đầy đủ của metadata trong từng reference.
+
+Các trường hợp thiếu arXiv ID, ngày xuất bản hoặc thông tin tác giả phản ánh hạn chế của dữ liệu được cung cấp bởi Semantic Scholar.
+
+Ngoài ra, References được thu thập ở cấp publication, nên danh sách thu được không nhất thiết bao phủ bibliography của tất cả các phiên bản.
+
+Những đặc điểm này ảnh hưởng trực tiếp đến việc xây dựng tập ứng viên và tính toán đặc trưng trong Milestone 3.
+
+## 5.5. Benchmark trên phạm vi 5.000 publication
+
+Để đánh giá khả năng xử lý dữ liệu quy mô lớn, nhóm thực hiện benchmark trên Google Colab với phạm vi 5.000 arXiv ID được phân công cho mỗi thành viên.
+
+Các lượt benchmark sử dụng cơ chế streaming/discard, trong đó dữ liệu được xử lý theo từng batch. Kết quả đo và báo cáo của batch được lưu trước khi giải phóng dữ liệu cục bộ.
+
+Mỗi batch sử dụng một run ID riêng với cache lạnh.
+
+Các chỉ số được ghi nhận bao gồm:
+
+- Tổng Wall Time đã checkpoint.
+- Thời gian xử lý trung bình trên mỗi ID đầu vào.
+- RAM RSS cực đại.
+- RAM RSS trung bình có trọng số.
+
+Thời gian xử lý trung bình được tính theo:
+
+$$
+MeanTimePerID =
+\frac{T_{checkpointed}}{N_{input}}
+$$
+
+Chỉ số này phản ánh thời gian phân bổ trung bình trên một ID đầu vào, không phải độ trễ xử lý riêng của từng publication trong pipeline đồng thời.
+
+Tổng Wall Time không bao gồm thời gian runtime ngừng hoạt động hoặc những lượt thực thi bị gián đoạn chưa được checkpoint.
+
+Kết quả benchmark phản ánh cấu hình điều phối và chính sách quản lý dữ liệu của các lượt thực nghiệm được ghi nhận. Chi phí lưu trữ và chuyển đổi tài nguyên của chính sách preserve/convert cần được đánh giá bằng phép đo tương ứng.
 
 ```{code-cell} python
 :tags: [remove-input]

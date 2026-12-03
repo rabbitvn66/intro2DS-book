@@ -13,7 +13,7 @@ kernelspec:
 
 # 1. Tổng quan Milestone 1 — Data Crawling
 
-Milestone 1 xây dựng pipeline thu thập dữ liệu từ kho lưu trữ mở arXiv. Với danh sách mã định danh (ID) được phân công, pipeline thực hiện bốn việc: xác định toàn bộ phiên bản (version) của từng bài báo, tải mã nguồn $\LaTeX$ của mọi version, trích xuất riêng các tệp `.tex` và `.bib`, và thu thập danh sách trích dẫn có cấu trúc qua Semantic Scholar API. Kết quả là một corpus được lưu trên đĩa dưới dạng JSON, có nhật ký chạy đầy đủ và được kiểm định tự động.
+Milestone 1 xây dựng pipeline thu thập dữ liệu từ kho lưu trữ mở arXiv. Với danh sách mã định danh (ID) được phân công, pipeline thực hiện bốn việc: xác định toàn bộ phiên bản (version) của từng bài báo, tải mã nguồn $\LaTeX$ của mọi version, trích xuất có chọn lọc, bảo toàn các tài nguyên văn bản cần thiết và chuyển đổi chúng thành đầu vào phù hợp cho quá trình phân tích LaTeX và BibTeX., và thu thập danh sách trích dẫn có cấu trúc qua Semantic Scholar API. Kết quả là một corpus được lưu trên đĩa dưới dạng JSON, có nhật ký chạy đầy đủ và được kiểm định tự động.
 
 Corpus này là đầu vào cho Milestone 2 (phân tích cấu trúc LaTeX, trích xuất BibTeX, loại trùng) và Milestone 3 (đối sánh BibTeX với metadata trích dẫn bằng học máy).
 
@@ -28,7 +28,11 @@ Nhóm được giao 20.000 bài báo arXiv (`configs/solo/ids_all.txt`, từ `25
 | **Nguyễn Lưu Hương** | `24120058` | `2507.01659` – `2507.06658`<br/>(`configs/team/ids_24120058.txt`) | - Kiến trúc baseline (cấu hình `B`).<br/>- Discovery qua arXiv API.<br/>- Tải mã nguồn qua HTTP endpoint `export.arxiv.org/src/`.<br/>- Quản trị repo sách, duyệt Pull Request. |
 | **Lê Nguyễn Thùy Linh** | `24120085` | `2505.15666` – `2505.20665`<br/>(`configs/team/ids_24120085.txt`) | - Discovery qua OAI-PMH.<br/>- Extract: giải nén, chỉ giữ `.tex`/`.bib`, loại bỏ các tệp còn lại (gồm hình ảnh).<br/>- Storage: lưu trữ và kiểm định corpus. |
 
-Mỗi thành viên có một tệp cấu hình chạy đầy đủ cho dải của mình (`configs/team/baseline_<MSSV>.yaml`). Corpus cuối cùng được thu thập bằng cấu hình A_PIPELINE.
+Mỗi thành viên được cung cấp danh sách arXiv ID và tệp cấu hình tương ứng với phạm vi dữ liệu được phân công.
+
+Nhóm sử dụng Bounded Pipeline (`A_PIPELINE`) làm chiến lược điều phối chính cho quá trình thu thập quy mô lớn. Các cấu hình chạy độc lập với chính sách preserve/convert cũng được cung cấp để phục vụ thu thập và kiểm định nguồn dữ liệu.
+
+Các lượt thực thi được phân biệt bằng `run_id`, cho phép quản lý kết quả, theo dõi tiến độ và truy xuất nguồn gốc của từng snapshot dữ liệu.
 
 ## 1.2. Công nghệ và cấu hình
 
@@ -54,6 +58,10 @@ Toàn bộ thiết lập của một lần chạy nằm trong một tệp YAML (
 | `s2_max_retries`, `s2_backoff_base_seconds` | 3, 5 | Ngân sách retry riêng cho Semantic Scholar |
 | `user_agent` | có email liên hệ | arXiv yêu cầu User-Agent mô tả rõ người chạy |
 | `run_id` | `B_{timestamp}` | Chạy mới mỗi lần; đặt giá trị cố định để tiếp tục (resume) một lần chạy dở |
+| `preserve_source_assets` | `true` | Bảo toàn tài nguyên văn bản gốc và tạo nguồn dẫn xuất cho M2 |
+| `delete_archive_after_extract` | `false` | Kiểm soát việc xóa archive sau khi trích xuất và xác minh thành công |
+| `pipeline_extract_workers` | 1 | Số worker thực hiện trích xuất mã nguồn |
+| `extraction_limits` | Theo `ExtractionLimits` | Giới hạn kích thước archive, tệp nguồn và tài nguyên giải nén |
 
 Mã `S2_API_KEY` (nếu có) được đọc từ biến môi trường, không lưu trong repo. Chiến lược chạy được chọn bằng khóa `config_name`. Mã nguồn hiện hỗ trợ bốn giá trị, với vai trò khác nhau trong báo cáo:
 
@@ -72,37 +80,78 @@ Ngoài ra, Kaggle snapshot (`src/discovery/kaggle.py`) được triển khai nh�
 
 ```{mermaid}
 flowchart LR
-  A[Danh sách ID<br/>ids_file] --> B[Discovery<br/>metadata.json]
-  B --> C[Download từng version<br/>export.arxiv.org/src/]
-  C --> D[Extract<br/>chỉ giữ .tex / .bib]
-  D --> E[References<br/>Semantic Scholar]
-  E --> F[Storage và Validation<br/>validation.json]
-  M[ResourceMonitor<br/>psutil] -.-> A
-  M -.-> F
+    A[Danh sách arXiv ID] --> B[Discovery]
+    B --> C[Download]
+    C --> D[Extract: Preserve and Convert]
+    D --> E[References]
+    E --> F[Storage and Validation]
+
+    B -.-> G[Metadata]
+    C -.-> H[Raw archive]
+    D -.-> I[Source assets and audit]
+    E -.-> J[Reference metadata]
+    F -.-> K[Validation report]
+
+    M[Resource Monitor] -.-> B
+    M -.-> F
 ```
+
+Sơ đồ thể hiện thứ tự xử lý logic của các công đoạn trong cấu hình tuần tự. Đối với `A_PIPELINE`, các công đoạn Download, Extract và References được thực hiện chồng lấp giữa nhiều publication, trong khi Storage/Validation chỉ được kích hoạt sau khi các nhánh xử lý của publication tương ứng đã kết thúc.
+
+Các cấu hình sử dụng chung các module nghiệp vụ và hợp đồng dữ liệu, nhưng khác nhau về chiến lược điều phối công việc.
 
 Ở cấu hình `A_PIPELINE`, Extract và References trở thành hai worker độc lập chạy song song với khâu tải của luồng chính, còn Storage và Validation chỉ chạy khi cả hai worker đã xử lý xong bài đó. Chiến lược này được trình bày ở [](02_bounded_pipeline.md). Cả hai kiến trúc dùng chung các module stage và cùng định dạng dữ liệu đầu ra.
 
 ## 1.4. Cấu trúc dữ liệu đầu ra
 
-Mỗi lần chạy ghi toàn bộ kết quả vào `experiments/<run_id>/`. Tên thư mục của một bài (`paper_key`) được tạo từ ID gốc bằng cách đổi `.` thành `-` và `/` thành `__`.
+Dữ liệu được tổ chức theo ba cấp: lần thực thi (run), bài báo (publication) và phiên bản (version).
+
+Mỗi lần thực thi có một `run_id` riêng, chứa thông tin cấu hình, nhật ký xử lý, số liệu tài nguyên và corpus thu thập được.
 
 ```text
-experiments/<run_id>/
-├── run.json                           # cấu hình, thời điểm chạy, run_status, cache_mode
-├── events.jsonl                       # nhật ký từng stage, mỗi bài kết thúc bằng một event "paper"
-├── metrics_events.jsonl               # số đo thời gian và tài nguyên
-├── tmp/<paper_key>/v<N>/source.archive  # tệp nén tạm của từng version
-└── papers/<paper_key>/
-    ├── metadata.json                  # kết quả discovery: tiêu đề, tác giả, danh sách version
-    ├── references.json                # trích dẫn thu thập từ Semantic Scholar
-    ├── validation.json                # báo cáo kiểm định của bài
-    └── versions/v<N>/
-        ├── manifest.json              # trạng thái tải/trích xuất, dung lượng, danh sách tệp giữ lại
-        └── source/                    # chỉ chứa các tệp .tex và .bib
+<output_root>/<run_id>/
+├── run.json
+├── events.jsonl
+├── metrics_events.jsonl
+├── tmp/
+│   └── <paper_key>/v<N>/source.archive
+└── papers/
+    └── <paper_key>/
+        ├── metadata.json
+        ├── references.json
+        ├── validation.json
+        └── versions/
+            └── v<N>/
+                ├── manifest.json
+                ├── original_assets/
+                ├── m1_source/
+                ├── source/
+                ├── source_assets_audit.json
+                ├── recovery_provenance.json
+                └── recovery_compilation.json
 ```
 
-Mỗi trạng thái xử lý dùng chung một bộ giá trị: `pending`, `running`, `ok`, `empty`, `failed`, `skipped`. Trạng thái `empty` biểu thị kết quả rỗng hợp lệ, ví dụ bài chỉ có PDF, không có mã nguồn TeX.
+Cấu trúc trên minh họa một version được xử lý thành công theo chính sách preserve/convert. Các tệp bổ sung phụ thuộc vào kết quả xử lý; chẳng hạn `recovery_compilation.json` chỉ được tạo khi có thông tin biên dịch phù hợp.
+
+| Thành phần | Vai trò |
+|:---|:---|
+| `metadata.json` | Metadata và danh sách phiên bản của publication |
+| `references.json` | Metadata tài liệu tham khảo |
+| `validation.json` | Kết quả kiểm định publication |
+| `manifest.json` | Trạng thái, định dạng nguồn, dung lượng và danh sách tệp của version |
+| `source.archive` | Gói mã nguồn tải từ arXiv |
+| `original_assets/` | Tài nguyên văn bản gốc được lựa chọn và bảo toàn |
+| `m1_source/` | Corpus làm việc của Milestone 1 |
+| `source/` | Các tệp nguồn dẫn xuất phục vụ Milestone 2 |
+| `source_assets_audit.json` | Thông tin lựa chọn, loại bỏ và chuyển đổi tài nguyên |
+| `recovery_provenance.json` | Thông tin truy xuất nguồn gốc và quá trình chuyển đổi |
+| `recovery_compilation.json` | Thông tin hỗ trợ xác định compilation root, nếu có |
+
+Việc phân tách dữ liệu gốc, corpus M1 và đầu vào M2 giúp hệ thống vừa đáp ứng yêu cầu lưu trữ của Milestone 1, vừa bảo toàn các tài nguyên cần thiết để phân tích cấu trúc bài báo.
+
+Các trạng thái xử lý chung bao gồm `pending`, `running`, `ok`, `empty`, `failed` và `skipped`. Riêng công đoạn Extract hỗ trợ thêm trạng thái `partial`, biểu thị trường hợp kết quả trích xuất đã được công bố nhưng thiếu một số tài nguyên nguồn thiết yếu.
+
+Trạng thái `empty` biểu thị kết quả rỗng hợp lệ và không đồng nghĩa với lỗi thu thập.
 
 ## 1.5. Cấu trúc của báo cáo
 

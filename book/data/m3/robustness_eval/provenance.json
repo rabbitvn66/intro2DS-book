@@ -39,7 +39,7 @@
       "title+author": 19,
       "title+author+id": 20
     },
-    "same_masked_entries_evidence": "equal counts in every branch; equal title-baseline MRR in every branch that masks the title",
+    "same_masked_entries_argument": "masking.is_masked hashes (arxiv_id, citation_key, seed) and compares it with a threshold derived from fraction; it does not depend on the branch, so every branch masks the same entries and the set at a lower level is contained in the set at a higher level. The file stores counts, not entry lists; counts and the title-baseline MRR are equal across branches, as this argument implies.",
     "parameters": {
       "logistic_regression": {
         "C": 1

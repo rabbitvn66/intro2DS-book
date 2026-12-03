@@ -294,11 +294,16 @@ không có gì để fit.
 Sáu nhánh che các nhóm đặc trưng sau. Mỗi nhánh đặt các cột ở bảng thành null trên
 mọi pair của entry bị chọn, kèm cờ `*_missing` = True nếu nhóm có cờ. Nhánh kết hợp
 che các nhóm thành phần trên **cùng entry**. Entry bị che được chọn bằng
-`masking.is_masked` với seed 2026, nên mọi nhánh che cùng tập entry ở cùng mức; JSON
-lưu số entry bị che chứ không lưu danh sách. Đặt cột null trên bảng pairs tương
-đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`: script đi kèm có
-test kiểm chứng điều này. GT, split, query, ứng viên và nhãn không đổi, và entry bị
-che vẫn nằm trong mẫu số MRR.
+[`masking.is_masked`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/masking.py#L37-L45).
+Hàm này băm `(arxiv_id, citation_key, seed)` rồi so với ngưỡng suy ra từ `fraction`;
+kết quả không phụ thuộc nhánh. Vì vậy, với seed 2026, mọi nhánh che cùng một tập entry
+ở cùng mức, và tập ở mức thấp nằm trọn trong tập ở mức cao hơn (ngưỡng tăng theo
+`fraction`). JSON chỉ lưu số entry bị che, không lưu danh sách; kết luận về tập entry
+đến từ lập luận trên code, không phải từ một phép so sánh danh sách. Đặt cột null trên
+bảng pairs tương đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`:
+test đi kèm script (`test_robustness_eval.py`) kiểm chứng điều này, và 27 ca test đều
+qua khi chạy lại trên code ở commit 222d1a4. GT, split, query, ứng viên và nhãn không
+đổi, và entry bị che vẫn nằm trong mẫu số MRR.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -341,8 +346,10 @@ display(mr.table([{"Model": mr.MODELS["title_baseline"], "Tham số": "không c�
 ```
 
 Nhánh ID đáng đo vì ID gần như là lối tắt tra cứu, nhãn auto được sinh bởi luật có
-dùng ID ([chương 3](03_labelling.md)), nhiều entry thực tế không có ID, và Q&A M3
-(STT 7) có gợi ý thí nghiệm này. Tỷ lệ entry test có tín hiệu ID nằm ở
+dùng ID ([chương 3](03_labelling.md)) và nhiều entry thực tế không có ID. Theo Q&A M3
+STT 7, thí nghiệm che ID là kết quả phụ và kết quả chính không mask
+([`REQUIREMENTS.md`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/docs/REQUIREMENTS.md)).
+Tỷ lệ entry test có tín hiệu ID nằm ở
 [mục 6.6](#m3-06-candidate-pool) nên không lặp lại ở đây.
 
 Bảng dưới là MRR@5 trên test, mọi entry có GT (mẫu số là các entry của Q test; mỗi

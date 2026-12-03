@@ -8,9 +8,11 @@ validation/test entries is hidden **after** training:
   nothing is retrained and no hyper-parameter is selected again. The title baseline
   ranks candidates by `title_similarity`.
 * Only the entries of the valid and test partitions are masked. Masked entries are chosen
-  with `masking.is_masked(arxiv_id, citation_key, MaskConfig(fraction, seed=2026))`, so
-  every branch masks the same entries at the same level (the file stores counts, not the
-  entry lists). Levels: 0, 0.25, 0.5, 1.
+  with `masking.is_masked(arxiv_id, citation_key, MaskConfig(fraction, seed=2026))`. That
+  function hashes `(arxiv_id, citation_key, seed)` and compares it with a threshold derived
+  from `fraction`; it does not depend on the branch, so every branch masks the same entries
+  at the same level, and the set at a lower level is contained in the set at a higher one
+  (the file stores counts, not the entry lists). Levels: 0, 0.25, 0.5, 1.
 * Six branches: `title`, `author`, `id`, `title+id`, `title+author`, `title+author+id`.
   Combined branches mask all their groups on the same entries. Masking sets the feature
   columns of the pairs table to null (and the `*_missing` flags to true), which the test

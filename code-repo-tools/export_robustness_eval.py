@@ -64,9 +64,11 @@ validation/test entries is hidden **after** training:
   nothing is retrained and no hyper-parameter is selected again. The title baseline
   ranks candidates by `title_similarity`.
 * Only the entries of the valid and test partitions are masked. Masked entries are chosen
-  with `masking.is_masked(arxiv_id, citation_key, MaskConfig(fraction, seed=2026))`, so
-  every branch masks the same entries at the same level (the file stores counts, not the
-  entry lists). Levels: 0, 0.25, 0.5, 1.
+  with `masking.is_masked(arxiv_id, citation_key, MaskConfig(fraction, seed=2026))`. That
+  function hashes `(arxiv_id, citation_key, seed)` and compares it with a threshold derived
+  from `fraction`; it does not depend on the branch, so every branch masks the same entries
+  at the same level, and the set at a lower level is contained in the set at a higher one
+  (the file stores counts, not the entry lists). Levels: 0, 0.25, 0.5, 1.
 * Six branches: `title`, `author`, `id`, `title+id`, `title+author`, `title+author+id`.
   Combined branches mask all their groups on the same entries. Masking sets the feature
   columns of the pairs table to null (and the `*_missing` flags to true), which the test
@@ -193,7 +195,11 @@ def check(run: dict, experiments: dict) -> dict:
         "level0_equals_book_experiments_json": ["title_baseline", "logistic_regression", "lightgbm_ranker"],
         "masked_entries_per_level": EXPECTED_MASKED,
         "masked_columns_per_branch": EXPECTED_COLUMNS,
-        "same_masked_entries_evidence": "equal counts in every branch; equal title-baseline MRR in every branch that masks the title",
+        "same_masked_entries_argument": ("masking.is_masked hashes (arxiv_id, citation_key, seed) and compares it with a "
+                                        "threshold derived from fraction; it does not depend on the branch, so every branch "
+                                        "masks the same entries and the set at a lower level is contained in the set at a "
+                                        "higher level. The file stores counts, not entry lists; counts and the title-baseline "
+                                        "MRR are equal across branches, as this argument implies."),
         "parameters": EXPECTED_PARAMS,
         "seed": 2026,
     }

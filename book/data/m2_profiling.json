@@ -1,0 +1,1713 @@
+{
+  "meta": {
+    "ranges": [
+      "24120027",
+      "24120046",
+      "24120058",
+      "24120085"
+    ],
+    "n_duplicate_publications": 0
+  },
+  "overall": {
+    "counts": {
+      "publications_requested": 20000,
+      "publications_found": 20000,
+      "publications_missing_dir": 0,
+      "versions": 32679,
+      "versions_with_tex": 30598,
+      "categories": {
+        "download_not_ok": 145,
+        "extract_failed": 5,
+        "has_tex": 30599,
+        "no_manifest": 3,
+        "no_tex": 1927
+      },
+      "recovery_status": {
+        "no_tex": 465,
+        "recovered": 7218,
+        "recovered_with_diagnostics": 134
+      }
+    },
+    "rates": {
+      "has_tex": {
+        "count": 30598,
+        "denominator": 32679,
+        "denominator_desc": "all versions",
+        "rate": 0.9363
+      },
+      "no_tex": {
+        "count": 1927,
+        "denominator": 32679,
+        "denominator_desc": "all versions",
+        "rate": 0.059
+      },
+      "download_not_ok": {
+        "count": 145,
+        "denominator": 32679,
+        "denominator_desc": "all versions",
+        "rate": 0.0044
+      },
+      "extract_failed": {
+        "count": 5,
+        "denominator": 32679,
+        "denominator_desc": "all versions",
+        "rate": 0.0002
+      },
+      "extract_partial": {
+        "count": 0,
+        "denominator": 32679,
+        "denominator_desc": "all versions",
+        "rate": 0.0
+      },
+      "no_manifest": {
+        "count": 3,
+        "denominator": 32679,
+        "denominator_desc": "all versions",
+        "rate": 0.0001
+      },
+      "multi_file": {
+        "count": 13283,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.4341
+      },
+      "uses_includes": {
+        "count": 11170,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.3651
+      },
+      "nested_includes_depth_ge2": {
+        "count": 2557,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0836
+      },
+      "has_missing_includes": {
+        "count": 952,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0311
+      },
+      "include_cycle": {
+        "count": 2,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0001
+      },
+      "root_unique": {
+        "count": 29673,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.9698
+      },
+      "root_none": {
+        "count": 7,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0002
+      },
+      "root_multiple": {
+        "count": 918,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.03
+      },
+      "bib_files_kept": {
+        "count": 19952,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.6521
+      },
+      "bibitem_present": {
+        "count": 10377,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.3391
+      },
+      "bbl_present": {
+        "count": 0,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0
+      },
+      "bbl_only_no_bib": {
+        "count": 0,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0
+      },
+      "bbl_biblatex_style": {
+        "count": 0,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0
+      },
+      "bib_cmd_no_recoverable_source": {
+        "count": 3670,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.1199
+      },
+      "bib_cmd_without_bib_file": {
+        "count": 4260,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.1392
+      },
+      "no_bibliography_detected": {
+        "count": 4090,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.1337
+      },
+      "item_list_bibliography": {
+        "count": 16,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0005
+      },
+      "harvarditem_present": {
+        "count": 7,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0002
+      },
+      "reference_cmd_present": {
+        "count": 7,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0002
+      },
+      "unparsed_format_candidate": {
+        "count": 14,
+        "denominator": 30598,
+        "denominator_desc": "versions with TeX",
+        "rate": 0.0005
+      },
+      "multi_version": {
+        "count": 8494,
+        "denominator": 20000,
+        "denominator_desc": "publications found",
+        "rate": 0.4247
+      },
+      "version_mismatch": {
+        "count": 0,
+        "denominator": 20000,
+        "denominator_desc": "publications found",
+        "rate": 0.0
+      }
+    },
+    "distributions": {
+      "versions_per_paper": {
+        "1": 11506,
+        "10": 4,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "15": 1,
+        "16": 1,
+        "2": 5754,
+        "3": 1837,
+        "4": 602,
+        "5": 180,
+        "6": 65,
+        "7": 32,
+        "8": 10,
+        "9": 5
+      },
+      "root_candidates": {
+        "0": 7,
+        "1": 29673,
+        "2": 713,
+        "3": 205
+      },
+      "bib_format": {
+        "bib": 16131,
+        "bib+bibitem": 3821,
+        "bibitem": 6556,
+        "none": 4090
+      },
+      "source_format": {
+        "None": 148,
+        "gz": 80,
+        "pdf": 1925,
+        "tar.gz": 30526
+      },
+      "include_depth": {
+        "0": 20044,
+        "1": 7997,
+        "2": 2250,
+        "3": 287,
+        "4": 20
+      }
+    },
+    "stats": {
+      "tex_files_per_version": {
+        "n": 30598,
+        "min": 1,
+        "median": 1.0,
+        "mean": 4.1,
+        "p90": 11,
+        "max": 177
+      },
+      "source_files_per_version": {
+        "n": 30598,
+        "min": 1,
+        "median": 2.0,
+        "mean": 4.8,
+        "p90": 12,
+        "max": 179
+      },
+      "source_bytes_per_version": {
+        "n": 30598,
+        "min": 1928,
+        "median": 108206.5,
+        "mean": 398590.0,
+        "p90": 263079,
+        "max": 66121841
+      }
+    }
+  },
+  "ranges": {
+    "24120027": {
+      "meta": {
+        "label": "24120027",
+        "run_dir": "D:\\intro2DS\\canonical_exports\\M1_24120027_canonical_6824acf9\\M1_24120027_canonical_6824acf9.zip",
+        "n_ids": 5000,
+        "elapsed_seconds": 69.161,
+        "source": {
+          "path": "D:\\intro2DS\\canonical_exports\\M1_24120027_canonical_6824acf9\\M1_24120027_canonical_6824acf9.zip",
+          "kind": "zip",
+          "sha256": "deec4198e4135297678609b103fa57ccc743894f0dd96c5cc265e40a2c3c9a7b"
+        }
+      },
+      "summary": {
+        "counts": {
+          "publications_requested": 5000,
+          "publications_found": 5000,
+          "publications_missing_dir": 0,
+          "versions": 7915,
+          "versions_with_tex": 7345,
+          "categories": {
+            "download_not_ok": 41,
+            "has_tex": 7345,
+            "no_tex": 529
+          },
+          "recovery_status": {}
+        },
+        "rates": {
+          "has_tex": {
+            "count": 7345,
+            "denominator": 7915,
+            "denominator_desc": "all versions",
+            "rate": 0.928
+          },
+          "no_tex": {
+            "count": 529,
+            "denominator": 7915,
+            "denominator_desc": "all versions",
+            "rate": 0.0668
+          },
+          "download_not_ok": {
+            "count": 41,
+            "denominator": 7915,
+            "denominator_desc": "all versions",
+            "rate": 0.0052
+          },
+          "extract_failed": {
+            "count": 0,
+            "denominator": 7915,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "extract_partial": {
+            "count": 0,
+            "denominator": 7915,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "no_manifest": {
+            "count": 0,
+            "denominator": 7915,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "multi_file": {
+            "count": 2193,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.2986
+          },
+          "uses_includes": {
+            "count": 2185,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.2975
+          },
+          "nested_includes_depth_ge2": {
+            "count": 519,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0707
+          },
+          "has_missing_includes": {
+            "count": 241,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0328
+          },
+          "include_cycle": {
+            "count": 2,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0003
+          },
+          "root_unique": {
+            "count": 7157,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.9744
+          },
+          "root_none": {
+            "count": 4,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0005
+          },
+          "root_multiple": {
+            "count": 184,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0251
+          },
+          "bib_files_kept": {
+            "count": 4615,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.6283
+          },
+          "bibitem_present": {
+            "count": 1431,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1948
+          },
+          "bbl_present": {
+            "count": 0,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_only_no_bib": {
+            "count": 0,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_biblatex_style": {
+            "count": 0,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bib_cmd_no_recoverable_source": {
+            "count": 1289,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1755
+          },
+          "bib_cmd_without_bib_file": {
+            "count": 1436,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1955
+          },
+          "no_bibliography_detected": {
+            "count": 1383,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1883
+          },
+          "item_list_bibliography": {
+            "count": 6,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0008
+          },
+          "harvarditem_present": {
+            "count": 3,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0004
+          },
+          "reference_cmd_present": {
+            "count": 1,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0001
+          },
+          "unparsed_format_candidate": {
+            "count": 6,
+            "denominator": 7345,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0008
+          },
+          "multi_version": {
+            "count": 1995,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.399
+          },
+          "version_mismatch": {
+            "count": 0,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.0
+          }
+        },
+        "distributions": {
+          "versions_per_paper": {
+            "1": 3005,
+            "2": 1377,
+            "3": 422,
+            "4": 134,
+            "5": 30,
+            "6": 21,
+            "7": 10,
+            "8": 1
+          },
+          "root_candidates": {
+            "0": 4,
+            "1": 7157,
+            "2": 157,
+            "3": 27
+          },
+          "bib_format": {
+            "bib": 4531,
+            "bib+bibitem": 84,
+            "bibitem": 1347,
+            "none": 1383
+          },
+          "source_format": {
+            "None": 41,
+            "gz": 1,
+            "pdf": 528,
+            "tar.gz": 7345
+          },
+          "include_depth": {
+            "0": 5317,
+            "1": 1509,
+            "2": 443,
+            "3": 75,
+            "4": 1
+          }
+        },
+        "stats": {
+          "tex_files_per_version": {
+            "n": 7345,
+            "min": 1,
+            "median": 1,
+            "mean": 3.4,
+            "p90": 10,
+            "max": 95
+          },
+          "source_files_per_version": {
+            "n": 7345,
+            "min": 1,
+            "median": 2,
+            "mean": 4.1,
+            "p90": 11,
+            "max": 99
+          },
+          "source_bytes_per_version": {
+            "n": 7345,
+            "min": 7360,
+            "median": 99027,
+            "mean": 328009.7,
+            "p90": 242352,
+            "max": 50643600
+          }
+        }
+      },
+      "samples": [
+        {
+          "arxiv_id": "2507.21660",
+          "version": 1,
+          "reasons": [
+            "single_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21665",
+          "version": 1,
+          "reasons": [
+            "multi_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21684",
+          "version": 1,
+          "reasons": [
+            "nested_include"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21661",
+          "version": 1,
+          "reasons": [
+            "multi_version"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21659",
+          "version": 1,
+          "reasons": [
+            "no_tex"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21663",
+          "version": 1,
+          "reasons": [
+            "bib_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21662",
+          "version": 1,
+          "reasons": [
+            "bibitem"
+          ]
+        },
+        {
+          "arxiv_id": "2508.00003",
+          "version": 1,
+          "reasons": [
+            "item_bibliography"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21704",
+          "version": 2,
+          "reasons": [
+            "root_ambiguity"
+          ]
+        },
+        {
+          "arxiv_id": "2507.21705",
+          "version": 1,
+          "reasons": [
+            "missing_include"
+          ]
+        }
+      ],
+      "missing_sample_categories": [
+        "bbl"
+      ]
+    },
+    "24120046": {
+      "meta": {
+        "label": "24120046",
+        "run_dir": "D:\\intro2DS\\M1_main_38ced47_24120046",
+        "n_ids": 5000,
+        "elapsed_seconds": 1062.533,
+        "source": {
+          "path": "D:\\intro2DS\\M1_main_38ced47_24120046",
+          "kind": "directory"
+        }
+      },
+      "summary": {
+        "counts": {
+          "publications_requested": 5000,
+          "publications_found": 5000,
+          "publications_missing_dir": 0,
+          "versions": 7859,
+          "versions_with_tex": 7352,
+          "categories": {
+            "download_not_ok": 38,
+            "extract_failed": 4,
+            "has_tex": 7352,
+            "no_tex": 465
+          },
+          "recovery_status": {
+            "no_tex": 465,
+            "recovered": 7218,
+            "recovered_with_diagnostics": 134
+          }
+        },
+        "rates": {
+          "has_tex": {
+            "count": 7352,
+            "denominator": 7859,
+            "denominator_desc": "all versions",
+            "rate": 0.9355
+          },
+          "no_tex": {
+            "count": 465,
+            "denominator": 7859,
+            "denominator_desc": "all versions",
+            "rate": 0.0592
+          },
+          "download_not_ok": {
+            "count": 38,
+            "denominator": 7859,
+            "denominator_desc": "all versions",
+            "rate": 0.0048
+          },
+          "extract_failed": {
+            "count": 4,
+            "denominator": 7859,
+            "denominator_desc": "all versions",
+            "rate": 0.0005
+          },
+          "extract_partial": {
+            "count": 0,
+            "denominator": 7859,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "no_manifest": {
+            "count": 0,
+            "denominator": 7859,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "multi_file": {
+            "count": 5365,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.7297
+          },
+          "uses_includes": {
+            "count": 3258,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.4431
+          },
+          "nested_includes_depth_ge2": {
+            "count": 474,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0645
+          },
+          "has_missing_includes": {
+            "count": 87,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0118
+          },
+          "include_cycle": {
+            "count": 0,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "root_unique": {
+            "count": 7144,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.9717
+          },
+          "root_none": {
+            "count": 0,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "root_multiple": {
+            "count": 208,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0283
+          },
+          "bib_files_kept": {
+            "count": 4520,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.6148
+          },
+          "bibitem_present": {
+            "count": 6284,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.8547
+          },
+          "bbl_present": {
+            "count": 0,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_only_no_bib": {
+            "count": 0,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_biblatex_style": {
+            "count": 0,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bib_cmd_no_recoverable_source": {
+            "count": 10,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0014
+          },
+          "bib_cmd_without_bib_file": {
+            "count": 135,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0184
+          },
+          "no_bibliography_detected": {
+            "count": 62,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0084
+          },
+          "item_list_bibliography": {
+            "count": 4,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0005
+          },
+          "harvarditem_present": {
+            "count": 3,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0004
+          },
+          "reference_cmd_present": {
+            "count": 1,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0001
+          },
+          "unparsed_format_candidate": {
+            "count": 4,
+            "denominator": 7352,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0005
+          },
+          "multi_version": {
+            "count": 1955,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.391
+          },
+          "version_mismatch": {
+            "count": 0,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.0
+          }
+        },
+        "distributions": {
+          "versions_per_paper": {
+            "1": 3045,
+            "10": 1,
+            "12": 1,
+            "13": 1,
+            "16": 1,
+            "2": 1381,
+            "3": 384,
+            "4": 126,
+            "5": 36,
+            "6": 12,
+            "7": 6,
+            "8": 3,
+            "9": 3
+          },
+          "root_candidates": {
+            "1": 7144,
+            "2": 148,
+            "3": 60
+          },
+          "bib_format": {
+            "bib": 1006,
+            "bib+bibitem": 3514,
+            "bibitem": 2770,
+            "none": 62
+          },
+          "source_format": {
+            "None": 38,
+            "gz": 10,
+            "pdf": 465,
+            "tar.gz": 7346
+          },
+          "include_depth": {
+            "0": 4145,
+            "1": 2733,
+            "2": 416,
+            "3": 55,
+            "4": 3
+          }
+        },
+        "stats": {
+          "tex_files_per_version": {
+            "n": 7352,
+            "min": 1,
+            "median": 2.0,
+            "mean": 4.2,
+            "p90": 11,
+            "max": 177
+          },
+          "source_files_per_version": {
+            "n": 7352,
+            "min": 1,
+            "median": 3.0,
+            "mean": 4.9,
+            "p90": 12,
+            "max": 179
+          },
+          "source_bytes_per_version": {
+            "n": 7352,
+            "min": 2915,
+            "median": 116716.0,
+            "mean": 276771.1,
+            "p90": 279295,
+            "max": 66121841
+          }
+        }
+      },
+      "samples": [
+        {
+          "arxiv_id": "2507.11665",
+          "version": 3,
+          "reasons": [
+            "single_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11660",
+          "version": 1,
+          "reasons": [
+            "multi_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11662",
+          "version": 1,
+          "reasons": [
+            "nested_include"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11663",
+          "version": 1,
+          "reasons": [
+            "multi_version"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11659",
+          "version": 1,
+          "reasons": [
+            "no_tex"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11661",
+          "version": 1,
+          "reasons": [
+            "bib_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11664",
+          "version": 1,
+          "reasons": [
+            "bibitem"
+          ]
+        },
+        {
+          "arxiv_id": "2507.13084",
+          "version": 1,
+          "reasons": [
+            "item_bibliography"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11754",
+          "version": 2,
+          "reasons": [
+            "root_ambiguity"
+          ]
+        },
+        {
+          "arxiv_id": "2507.11868",
+          "version": 1,
+          "reasons": [
+            "missing_include"
+          ]
+        }
+      ],
+      "missing_sample_categories": [
+        "bbl"
+      ]
+    },
+    "24120058": {
+      "meta": {
+        "label": "24120058",
+        "run_dir": "D:\\intro2DS\\canonical_exports\\M1_24120058_canonical_0aa6b5bd",
+        "n_ids": 5000,
+        "elapsed_seconds": 1014.97,
+        "source": {
+          "path": "D:\\intro2DS\\canonical_exports\\M1_24120058_canonical_0aa6b5bd",
+          "kind": "directory",
+          "repack_report_sha256": "f52a0b6b8ef5a8ee61f8befd41f69918499d135e8f59c74e0f88ad675e8c348b"
+        }
+      },
+      "summary": {
+        "counts": {
+          "publications_requested": 5000,
+          "publications_found": 5000,
+          "publications_missing_dir": 0,
+          "versions": 8125,
+          "versions_with_tex": 7575,
+          "categories": {
+            "download_not_ok": 36,
+            "has_tex": 7576,
+            "no_manifest": 3,
+            "no_tex": 510
+          },
+          "recovery_status": {}
+        },
+        "rates": {
+          "has_tex": {
+            "count": 7575,
+            "denominator": 8125,
+            "denominator_desc": "all versions",
+            "rate": 0.9323
+          },
+          "no_tex": {
+            "count": 510,
+            "denominator": 8125,
+            "denominator_desc": "all versions",
+            "rate": 0.0628
+          },
+          "download_not_ok": {
+            "count": 36,
+            "denominator": 8125,
+            "denominator_desc": "all versions",
+            "rate": 0.0044
+          },
+          "extract_failed": {
+            "count": 0,
+            "denominator": 8125,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "extract_partial": {
+            "count": 0,
+            "denominator": 8125,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "no_manifest": {
+            "count": 3,
+            "denominator": 8125,
+            "denominator_desc": "all versions",
+            "rate": 0.0004
+          },
+          "multi_file": {
+            "count": 2279,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.3009
+          },
+          "uses_includes": {
+            "count": 2295,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.303
+          },
+          "nested_includes_depth_ge2": {
+            "count": 527,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0696
+          },
+          "has_missing_includes": {
+            "count": 290,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0383
+          },
+          "include_cycle": {
+            "count": 0,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "root_unique": {
+            "count": 7362,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.9719
+          },
+          "root_none": {
+            "count": 2,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0003
+          },
+          "root_multiple": {
+            "count": 211,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0279
+          },
+          "bib_files_kept": {
+            "count": 4631,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.6114
+          },
+          "bibitem_present": {
+            "count": 1484,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1959
+          },
+          "bbl_present": {
+            "count": 0,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_only_no_bib": {
+            "count": 0,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_biblatex_style": {
+            "count": 0,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bib_cmd_no_recoverable_source": {
+            "count": 1451,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1916
+          },
+          "bib_cmd_without_bib_file": {
+            "count": 1598,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.211
+          },
+          "no_bibliography_detected": {
+            "count": 1575,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.2079
+          },
+          "item_list_bibliography": {
+            "count": 3,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0004
+          },
+          "harvarditem_present": {
+            "count": 1,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0001
+          },
+          "reference_cmd_present": {
+            "count": 2,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0003
+          },
+          "unparsed_format_candidate": {
+            "count": 1,
+            "denominator": 7575,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0001
+          },
+          "multi_version": {
+            "count": 2090,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.418
+          },
+          "version_mismatch": {
+            "count": 0,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.0
+          }
+        },
+        "distributions": {
+          "versions_per_paper": {
+            "1": 2910,
+            "10": 2,
+            "11": 1,
+            "15": 1,
+            "2": 1410,
+            "3": 469,
+            "4": 139,
+            "5": 41,
+            "6": 15,
+            "7": 7,
+            "8": 3,
+            "9": 2
+          },
+          "root_candidates": {
+            "0": 2,
+            "1": 7362,
+            "2": 164,
+            "3": 47
+          },
+          "bib_format": {
+            "bib": 4516,
+            "bib+bibitem": 115,
+            "bibitem": 1369,
+            "none": 1575
+          },
+          "source_format": {
+            "None": 39,
+            "gz": 6,
+            "pdf": 510,
+            "tar.gz": 7570
+          },
+          "include_depth": {
+            "0": 5475,
+            "1": 1573,
+            "2": 465,
+            "3": 52,
+            "4": 10
+          }
+        },
+        "stats": {
+          "tex_files_per_version": {
+            "n": 7575,
+            "min": 1,
+            "median": 1,
+            "mean": 3.5,
+            "p90": 9,
+            "max": 129
+          },
+          "source_files_per_version": {
+            "n": 7575,
+            "min": 1,
+            "median": 2,
+            "mean": 4.2,
+            "p90": 11,
+            "max": 130
+          },
+          "source_bytes_per_version": {
+            "n": 7575,
+            "min": 5619,
+            "median": 101769,
+            "mean": 326006.3,
+            "p90": 252413,
+            "max": 50530501
+          }
+        }
+      },
+      "samples": [
+        {
+          "arxiv_id": "2507.01659",
+          "version": 1,
+          "reasons": [
+            "single_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01663",
+          "version": 1,
+          "reasons": [
+            "multi_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01696",
+          "version": 1,
+          "reasons": [
+            "nested_include"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01661",
+          "version": 1,
+          "reasons": [
+            "multi_version"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01677",
+          "version": 1,
+          "reasons": [
+            "no_tex"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01670",
+          "version": 1,
+          "reasons": [
+            "bib_file"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01664",
+          "version": 1,
+          "reasons": [
+            "bibitem"
+          ]
+        },
+        {
+          "arxiv_id": "2507.02028",
+          "version": 1,
+          "reasons": [
+            "item_bibliography"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01671",
+          "version": 2,
+          "reasons": [
+            "root_ambiguity"
+          ]
+        },
+        {
+          "arxiv_id": "2507.01668",
+          "version": 1,
+          "reasons": [
+            "missing_include"
+          ]
+        }
+      ],
+      "missing_sample_categories": [
+        "bbl"
+      ]
+    },
+    "24120085": {
+      "meta": {
+        "label": "24120085",
+        "run_dir": "D:\\intro2DS\\canonical_exports\\M1_24120085_canonical_646360c7\\M1_24120085_canonical_646360c7.zip",
+        "n_ids": 5000,
+        "elapsed_seconds": 84.214,
+        "source": {
+          "path": "D:\\intro2DS\\canonical_exports\\M1_24120085_canonical_646360c7\\M1_24120085_canonical_646360c7.zip",
+          "kind": "zip",
+          "sha256": "9036fb0ce2ecd847eb44cb646a4ba057e8ec9427d78422c5ff4c6fbcf9ba4edf"
+        }
+      },
+      "summary": {
+        "counts": {
+          "publications_requested": 5000,
+          "publications_found": 5000,
+          "publications_missing_dir": 0,
+          "versions": 8780,
+          "versions_with_tex": 8326,
+          "categories": {
+            "download_not_ok": 30,
+            "extract_failed": 1,
+            "has_tex": 8326,
+            "no_tex": 423
+          },
+          "recovery_status": {}
+        },
+        "rates": {
+          "has_tex": {
+            "count": 8326,
+            "denominator": 8780,
+            "denominator_desc": "all versions",
+            "rate": 0.9483
+          },
+          "no_tex": {
+            "count": 423,
+            "denominator": 8780,
+            "denominator_desc": "all versions",
+            "rate": 0.0482
+          },
+          "download_not_ok": {
+            "count": 30,
+            "denominator": 8780,
+            "denominator_desc": "all versions",
+            "rate": 0.0034
+          },
+          "extract_failed": {
+            "count": 1,
+            "denominator": 8780,
+            "denominator_desc": "all versions",
+            "rate": 0.0001
+          },
+          "extract_partial": {
+            "count": 0,
+            "denominator": 8780,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "no_manifest": {
+            "count": 0,
+            "denominator": 8780,
+            "denominator_desc": "all versions",
+            "rate": 0.0
+          },
+          "multi_file": {
+            "count": 3446,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.4139
+          },
+          "uses_includes": {
+            "count": 3432,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.4122
+          },
+          "nested_includes_depth_ge2": {
+            "count": 1037,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1245
+          },
+          "has_missing_includes": {
+            "count": 334,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0401
+          },
+          "include_cycle": {
+            "count": 0,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "root_unique": {
+            "count": 8010,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.962
+          },
+          "root_none": {
+            "count": 1,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0001
+          },
+          "root_multiple": {
+            "count": 315,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0378
+          },
+          "bib_files_kept": {
+            "count": 6186,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.743
+          },
+          "bibitem_present": {
+            "count": 1178,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1415
+          },
+          "bbl_present": {
+            "count": 0,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_only_no_bib": {
+            "count": 0,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bbl_biblatex_style": {
+            "count": 0,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "bib_cmd_no_recoverable_source": {
+            "count": 920,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1105
+          },
+          "bib_cmd_without_bib_file": {
+            "count": 1091,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.131
+          },
+          "no_bibliography_detected": {
+            "count": 1070,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.1285
+          },
+          "item_list_bibliography": {
+            "count": 3,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0004
+          },
+          "harvarditem_present": {
+            "count": 0,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0
+          },
+          "reference_cmd_present": {
+            "count": 3,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0004
+          },
+          "unparsed_format_candidate": {
+            "count": 3,
+            "denominator": 8326,
+            "denominator_desc": "versions with TeX",
+            "rate": 0.0004
+          },
+          "multi_version": {
+            "count": 2454,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.4908
+          },
+          "version_mismatch": {
+            "count": 0,
+            "denominator": 5000,
+            "denominator_desc": "publications found",
+            "rate": 0.0
+          }
+        },
+        "distributions": {
+          "versions_per_paper": {
+            "1": 2546,
+            "10": 1,
+            "2": 1586,
+            "3": 562,
+            "4": 203,
+            "5": 73,
+            "6": 17,
+            "7": 9,
+            "8": 3
+          },
+          "root_candidates": {
+            "0": 1,
+            "1": 8010,
+            "2": 244,
+            "3": 71
+          },
+          "bib_format": {
+            "bib": 6078,
+            "bib+bibitem": 108,
+            "bibitem": 1070,
+            "none": 1070
+          },
+          "source_format": {
+            "None": 30,
+            "gz": 63,
+            "pdf": 422,
+            "tar.gz": 8265
+          },
+          "include_depth": {
+            "0": 5107,
+            "1": 2182,
+            "2": 926,
+            "3": 105,
+            "4": 6
+          }
+        },
+        "stats": {
+          "tex_files_per_version": {
+            "n": 8326,
+            "min": 1,
+            "median": 1.0,
+            "mean": 5.0,
+            "p90": 14,
+            "max": 88
+          },
+          "source_files_per_version": {
+            "n": 8326,
+            "min": 1,
+            "median": 2.0,
+            "mean": 5.9,
+            "p90": 15,
+            "max": 88
+          },
+          "source_bytes_per_version": {
+            "n": 8326,
+            "min": 1928,
+            "median": 115557.0,
+            "mean": 634459.1,
+            "p90": 276771,
+            "max": 52888221
+          }
+        }
+      },
+      "samples": [
+        {
+          "arxiv_id": "2505.15667",
+          "version": 1,
+          "reasons": [
+            "single_file"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15666",
+          "version": 1,
+          "reasons": [
+            "multi_file"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15693",
+          "version": 1,
+          "reasons": [
+            "nested_include"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15668",
+          "version": 1,
+          "reasons": [
+            "multi_version"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15678",
+          "version": 1,
+          "reasons": [
+            "no_tex"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15670",
+          "version": 1,
+          "reasons": [
+            "bib_file"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15675",
+          "version": 1,
+          "reasons": [
+            "bibitem"
+          ]
+        },
+        {
+          "arxiv_id": "2505.17158",
+          "version": 1,
+          "reasons": [
+            "item_bibliography"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15679",
+          "version": 1,
+          "reasons": [
+            "root_ambiguity"
+          ]
+        },
+        {
+          "arxiv_id": "2505.15683",
+          "version": 1,
+          "reasons": [
+            "missing_include"
+          ]
+        }
+      ],
+      "missing_sample_categories": [
+        "bbl"
+      ]
+    }
+  },
+  "duplicates": [],
+  "errors": [],
+  "metric_labels": {
+    "has_tex": "Version có TeX đọc được",
+    "no_tex": "Version không có TeX (NO_TEX_SOURCE)",
+    "download_not_ok": "Version tải không thành công",
+    "extract_failed": "Version giải nén lỗi",
+    "extract_partial": "Version giải nén thiếu core asset",
+    "no_manifest": "Version thiếu manifest",
+    "multi_file": "Nhiều file .tex",
+    "uses_includes": "Dùng `\\input`/`\\include`",
+    "nested_includes_depth_ge2": "Include lồng nhau (độ sâu >= 2)",
+    "has_missing_includes": "Có include trỏ tới file không tồn tại",
+    "include_cycle": "Có vòng include",
+    "root_unique": "Đúng 1 root candidate",
+    "root_none": "Không có root candidate",
+    "root_multiple": "Nhiều root candidate",
+    "bib_files_kept": "Có file .bib trong source",
+    "bibitem_present": "Có `\\bibitem`/thebibliography trong .tex",
+    "bbl_present": "Có file .bbl",
+    "bbl_only_no_bib": "Có .bbl nhưng không có .bib",
+    "bbl_biblatex_style": "Có .bbl kiểu biblatex (`\\entry`)",
+    "bib_cmd_without_bib_file": "Gọi `\\bibliography` nhưng thiếu file .bib đã gọi",
+    "bib_cmd_no_recoverable_source": "Gọi `\\bibliography` nhưng không có nguồn bibliography khôi phục được",
+    "no_bibliography_detected": "Không phát hiện bibliography nào",
+    "multi_version": "Publication có >= 2 version",
+    "version_mismatch": "Publication lệch version giữa metadata và thư mục",
+    "item_list_bibliography": "Bibliography viết bằng `\\item` (>= 3 mục sau tiêu đề References)",
+    "harvarditem_present": "Có `\\harvarditem`",
+    "reference_cmd_present": "Có `\\reference`",
+    "unparsed_format_candidate": "Không có nguồn parse được nhưng có `\\item`/`\\harvarditem`/`\\reference`"
+  },
+  "stat_labels": {
+    "tex_files_per_version": "Số file .tex mỗi version",
+    "source_files_per_version": "Số file source mỗi version",
+    "source_bytes_per_version": "Dung lượng source mỗi version (byte)"
+  },
+  "source_quality": [
+    {
+      "member": "24120027",
+      "versions_without_manifest": 0,
+      "versions_with_unreadable_listed_files": 0,
+      "unreadable_listed_files": 0,
+      "publications_without_readable_metadata": 0
+    },
+    {
+      "member": "24120046",
+      "versions_without_manifest": 0,
+      "versions_with_unreadable_listed_files": 0,
+      "unreadable_listed_files": 0,
+      "publications_without_readable_metadata": 0
+    },
+    {
+      "member": "24120058",
+      "versions_without_manifest": 3,
+      "versions_with_unreadable_listed_files": 3,
+      "unreadable_listed_files": 10,
+      "publications_without_readable_metadata": 4
+    },
+    {
+      "member": "24120085",
+      "versions_without_manifest": 0,
+      "versions_with_unreadable_listed_files": 0,
+      "unreadable_listed_files": 0,
+      "publications_without_readable_metadata": 0
+    }
+  ],
+  "provenance": {
+    "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+    "profiler_sha256": "f2a4d3fc5e9f458634e8f4a3c15e9e13835fd240fc57b04db020f35d5182fdcf",
+    "source_adapter_sha256": "9956603c40d82f9c3575c2af96896b5471b8391c0c0a720fb226ac28913e7a68",
+    "scan_files_sha256": {
+      "24120027.json": "4e371dc56ee4302e7a094324ebaa7bbb07f1db065dba5da6a95735e4700c270b",
+      "24120046.json": "44da99ba0318e1d24060fb1f5e3cbed1b10e58a95c2d4501dd009825140f1e7c",
+      "24120058.json": "882691db03e30c0816f7aeb06ab9835720f05ed85361a1749a6f7b3870629291",
+      "24120085.json": "c6bb60c5d7343359395ffe97fda6557204891033dc72b7f0dd3ffa8b586346cb"
+    },
+    "scope": "Read-only source-byte profiling of the four listed local snapshots. Version sets are independent of current M1/M2 QA snapshots.",
+    "max_read_bytes_per_file": 8000000
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "title_similarity": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9999985926975231,
+    "positive": {
+      "mean": 0.9991926439215738,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.40768137239144747,
+      "median": 0.39795918367346933
+    }
+  },
+  "first_author_match": {
+    "null_rate": 0.0,
+    "auc": 0.9845530174964108,
+    "positive": {
+      "mean": 0.9839294971487818,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.014823462155960239,
+      "median": 0.0
+    }
+  },
+  "year_diff": {
+    "null_rate": 0.004833534730613776,
+    "auc": 0.13605288631549858,
+    "positive": {
+      "mean": 0.40331491712707185,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 4.350895888976875,
+      "median": 3.0
+    }
+  },
+  "arxiv_id_match": {
+    "null_rate": 0.7994682070086253,
+    "auc": 0.9991204925241864,
+    "positive": {
+      "mean": 0.9982409850483729,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.0,
+      "median": 0.0
+    }
+  },
+  "title_token_set_similarity": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9995771017931827,
+    "positive": {
+      "mean": 0.9994700084333704,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.45294882946210463,
+      "median": 0.4356435643564357
+    }
+  },
+  "title_partial_similarity": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9997484262782171,
+    "positive": {
+      "mean": 0.9992876308322216,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.4805763845520325,
+      "median": 0.4580152671755725
+    }
+  },
+  "title_similarity_rank": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.0,
+    "positive": {
+      "mean": 1.0,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 36.0400102693292,
+      "median": 24.0
+    }
+  },
+  "title_similarity_gap_best": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.0,
+    "positive": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 0.5915299757894212,
+      "median": 0.6
+    }
+  },
+  "title_similarity_margin": {
+    "null_rate": 0.0010963998499937497,
+    "auc": 1.0,
+    "positive": {
+      "mean": 0.43161787517105915,
+      "median": 0.4457831325301205
+    },
+    "negative": {
+      "mean": 0.0,
+      "median": 0.0
+    }
+  },
+  "title_similarity_z": {
+    "null_rate": 0.0010963998499937497,
+    "auc": 0.9992545744068352,
+    "positive": {
+      "mean": 4.719658806062278,
+      "median": 4.637693096891326
+    },
+    "negative": {
+      "mean": -0.12159846638694502,
+      "median": -0.18984610881892355
+    }
+  },
+  "title_compact_gap_best": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.0,
+    "positive": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 0.6052933036820609,
+      "median": 0.6153846153846154
+    }
+  },
+  "candidate_count": {
+    "null_rate": 0.0,
+    "auc": 0.2942737089113501,
+    "positive": {
+      "mean": 39.81171591498185,
+      "median": 33.0
+    },
+    "negative": {
+      "mean": 70.31227310005103,
+      "median": 51.0
+    }
+  },
+  "title_compact_similarity": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9999986028180119,
+    "positive": {
+      "mean": 0.9992355761038954,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.39399231789306,
+      "median": 0.384
+    }
+  },
+  "title_exact_match": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9887506480041472,
+    "positive": {
+      "mean": 0.9775012960082945,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.0,
+      "median": 0.0
+    }
+  },
+  "title_token_jaccard": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9999955271599043,
+    "positive": {
+      "mean": 0.995605234885766,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.07340280376309367,
+      "median": 0.05555555555555555
+    }
+  },
+  "title_char_ngram_similarity": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9999980552025272,
+    "positive": {
+      "mean": 0.9976227073722724,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.10217076385747582,
+      "median": 0.08080808080808081
+    }
+  },
+  "author_overlap": {
+    "null_rate": 0.0,
+    "auc": 0.9950138225397505,
+    "positive": {
+      "mean": 0.9427340850155614,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.02770986870214565,
+      "median": 0.0
+    }
+  },
+  "last_author_match": {
+    "null_rate": 0.00014583940997541563,
+    "auc": 0.9430087345674678,
+    "positive": {
+      "mean": 0.9054783150031127,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.019460845868177083,
+      "median": 0.0
+    }
+  },
+  "author_count_diff": {
+    "null_rate": 0.00014583940997541563,
+    "auc": 0.12538814707967166,
+    "positive": {
+      "mean": 2.9293421871757626,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 7.496764540864036,
+      "median": 2.0
+    }
+  },
+  "title_length_ratio": {
+    "null_rate": 0.001067752823034293,
+    "auc": 0.9914177394873386,
+    "positive": {
+      "mean": 0.9988839462007526,
+      "median": 1.0
+    },
+    "negative": {
+      "mean": 0.7111232135303317,
+      "median": 0.7352941176470589
+    }
+  },
+  "title_missing": {
+    "null_rate": 0.0,
+    "auc": 0.4994523680407331,
+    "positive": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 0.0010952639185337354,
+      "median": 0.0
+    }
+  },
+  "author_missing": {
+    "null_rate": 0.0,
+    "auc": 0.5,
+    "positive": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 0.0,
+      "median": 0.0
+    }
+  },
+  "year_missing": {
+    "null_rate": 0.0,
+    "auc": 0.5002861166316882,
+    "positive": {
+      "mean": 0.005391394504924832,
+      "median": 0.0
+    },
+    "negative": {
+      "mean": 0.004819161241548436,
+      "median": 0.0
+    }
+  }
+}

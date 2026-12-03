@@ -1,0 +1,64 @@
+{
+  "available": true,
+  "config": {},
+  "counts": {
+    "bibtex_rows": 1525114,
+    "elements": 3070456,
+    "hierarchy_rows": 4315702,
+    "publications_attempted": 5000,
+    "publications_failed": 40,
+    "publications_ok": 4960,
+    "versions_exported": 7275
+  },
+  "data_source": "m1_run_dir",
+  "end_to_end_wall_seconds": 9517.618782899997,
+  "environment": {
+    "cpu_count": 12,
+    "git_dirty": false,
+    "git_sha": "0f48d32ba01a2d99ef8d614f0fffab45c717a9ab",
+    "platform": "windows",
+    "pyarrow_version": "26.0.1",
+    "python_version": "3.12.7",
+    "total_ram_bytes": 16873545728
+  },
+  "file_name": "benchmark_M2_MAIN_0f48d32_24120046_20261201.json",
+  "id_list": {
+    "count": 5000,
+    "file_name": "ids_24120046.txt",
+    "sha256": "1ebfaec4561e950c2b0c5d7dbb38e93b5e629e49235b94da55b236a784f15026",
+    "sha256_definition": "SHA-256 of unique IDs, sorted, joined by newline"
+  },
+  "label": "M2_MAIN_0f48d32_24120046_20261201",
+  "mode": "pipeline",
+  "output_total_bytes": 559724799,
+  "peak_rss_bytes": 1853857792,
+  "process_source": "__main__.run.<locals>.process",
+  "stage_wall_seconds": {
+    "checksum": 1.0008639000006951,
+    "end_to_end": 9517.618782899997,
+    "export_parts": 340.5884580002312,
+    "merge": 407.4133171000067,
+    "pipeline": 8652.17883260038,
+    "validate": 48.98821830000088
+  },
+  "throughput": {
+    "mean_seconds_per_publication": {
+      "denominator": 5000,
+      "denominator_definition": "publications attempted (successful and failed); numerator is the wall seconds of stage end_to_end",
+      "numerator": 9517.618782899997,
+      "value": 1.9035237565799994
+    },
+    "publications_per_second": {
+      "denominator": 9517.618782899997,
+      "denominator_definition": "wall seconds of stage end_to_end; numerator counts publications that finished without error",
+      "numerator": 4960,
+      "value": 0.5211387546758517
+    },
+    "versions_per_second": {
+      "denominator": 9517.618782899997,
+      "denominator_definition": "wall seconds of stage end_to_end (processing, export, merge; excludes validation and checksums); numerator counts exported versions only",
+      "numerator": 7275,
+      "value": 0.7643718629570204
+    }
+  }
+}

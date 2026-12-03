@@ -1,0 +1,30 @@
+{
+  "current_main_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "status": "NOT_MEASURED",
+  "reason": "The official M1 benchmark requires a fixed 1000-ID, four-range cohort with 40-ID pilot and CPU-only Colab measurements. Only 247/1000 benchmark IDs and 10/40 pilot IDs have local M1 inputs from member 24120058; benchmark-preparation source/metadata manifests were not found locally or in searched Drive. No equivalent Colab runtime/cold-run input snapshot is available.",
+  "official_benchmark_ids": 1000,
+  "local_available_benchmark_ids": 247,
+  "official_pilot_ids": 40,
+  "local_available_pilot_ids": 10,
+  "historical_m1_summary": {
+    "path": "/Users/huong/Documents/it/nmkhdl/m1_summary/run.json",
+    "classification": "INCOMPLETE",
+    "reason": "warm/resumed run.json names only one input ID and lacks a code commit; per_paper.csv is aggregated over a different workload",
+    "run_id": "M1_stage_24120058",
+    "cache_mode": "warm",
+    "num_input_ids": 1
+  },
+  "metrics": {
+    "papers_attempted": "NOT_MEASURED",
+    "papers_successful": "NOT_MEASURED",
+    "papers_failed": "NOT_MEASURED",
+    "runtime": "NOT_MEASURED",
+    "throughput": "NOT_MEASURED",
+    "peak_memory": "NOT_MEASURED"
+  },
+  "required_next_inputs": [
+    "official benchmark-preparation manifest and all four-range cohort inputs",
+    "CPU-only Google Colab benchmark runtime",
+    "valid arXiv/S2 access under repository rate limits"
+  ]
+}

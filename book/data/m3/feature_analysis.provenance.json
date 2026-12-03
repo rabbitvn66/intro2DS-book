@@ -1,0 +1,33 @@
+{
+  "member": "24120046",
+  "scope": "Diagnostic analysis of the available local handoff pairs, restricted to train publications from the model predictions. Not independently verified as the exact pairs used for the group model.",
+  "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "analysis_tool_sha256": "4bfb3c10aa42c1e1be3fc3ba106998866a718256bfa887d21f8f161e05b725da",
+  "pairs_path": "D:\\intro2DS\\M3_handoff_24120046_20261202\\trainer_input\\pairs.parquet",
+  "pairs_sha256": "668b046fe60955526fffa3250e09f3bd2633e9f5923cc6b0b7b81900a00fafc5",
+  "predictions_sha256": "019db100c4b182eaadcae7eeaff84abaf9711b13a28694a6fd367964fd0070d5",
+  "labels_sha256": "e45657a33df046fe3d72a057dcdcf1a8dbc9cc778f599311963e02be7c0c3bad",
+  "splits_sha256": "fe70471025641241305412a9c64839605a2353c0c3bc839b5d6dcfacf27d2ebb",
+  "labels_source": "Only non-null groundtruth_arxiv_id from model predictions; no candidate prediction used as a label.",
+  "train_publications": 501,
+  "train_publications_with_gt": 498,
+  "train_labeled_entries": 9645,
+  "train_manual_entries": 196,
+  "train_auto_entries": 9449,
+  "train_labeled_pairs": 383984,
+  "positive_pairs": 9645,
+  "negative_pairs": 374339,
+  "original_group_pairs_verified": false,
+  "feature_analysis_sha256": "2e59a01aa3c74fe0b6a8104ddf6dfa54b6300cd3e28ffd9a7df777753bb07627",
+  "manual_analysis_sha256": "e0acefdda6fc5d4110163e5c813c184c609524759cc8e333ccce91879c09d53b",
+  "pairing_handoff_manifest_sha256": "1250412162df091bc8996f5d591d6c05972e19554711c6561613ea38095ddcce",
+  "input_handoff_code_commit": "be3459598f1be0a59db7451245287ec1eb5e36b8",
+  "analysis_code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "analysis_environment": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "pyarrow": "21.0.0",
+    "scikit_learn": "1.8.0"
+  }
+}

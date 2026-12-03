@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "checked_at": {
+    "utc": "2026-12-03T13:18:14.343013+00:00",
+    "roots": {
+      "24120027": "1Fs8lHw-uqBcx5_XyAgiIKJw94CxThhgZ",
+      "24120058": "18NlrS-0nENy1Xjc9U3ckX1zuNwKj6mlj",
+      "24120085": "1iZz2TpGrALcVPCsjpc8daHgOM8hyzrf4"
+    }
+  },
+  "sources": [
+    {
+      "member": "24120027",
+      "drive_id": "15k7Pmjr3Nsy7LPiagzqkJlGiDotVNonI",
+      "drive_path": "24120027/M2_benchmark.json",
+      "bytes": 892,
+      "sha256": "17727f3a32c28813afc8e6ae76d3652d414d3dd8dedb92900f82dccfb6d0f7fc",
+      "local_path": "tmp\\completion_audit_20261203\\benchmarks\\24120027\\M2_benchmark.json"
+    },
+    {
+      "member": "24120058",
+      "drive_id": "14ksrMd_cL0z6etf7PzWmhCio-f8duXEN",
+      "drive_path": "24120058/m1/benchmark_new_code/M1_benchmark_24120058_main_222d1a4.zip",
+      "bytes": 13326,
+      "sha256": "506255c488f1bf3e5d2dae49f88305b05e34a2553fa26f0fb4636e543f564ec7",
+      "local_path": "tmp\\completion_audit_20261203\\benchmarks\\24120058\\M1_benchmark_24120058_main_222d1a4.zip"
+    },
+    {
+      "member": "24120058",
+      "drive_id": "1uP23mJo2lMWkS0DPt-iNcoOK0Ti0jzBT",
+      "drive_path": "24120058/m2/benchmark_new_code/M2_benchmark_24120058_main_222d1a4.zip",
+      "bytes": 7011037,
+      "sha256": "0cc2dde72efc46d4e5f95f73fc00603297a5d93f7266da6100101499e075d423",
+      "local_path": "tmp\\completion_audit_20261203\\benchmarks\\24120058\\M2_benchmark_24120058_main_222d1a4.zip"
+    }
+  ],
+  "availability": [
+    {
+      "member": "24120027",
+      "m1": "No original Colab benchmark report found in inspected public tree",
+      "m2": "Summary with estimates; environment unspecified"
+    },
+    {
+      "member": "24120058",
+      "m1": "NOT_MEASURED",
+      "m2": "Measured 20-paper macOS pilot; not Colab"
+    },
+    {
+      "member": "24120085",
+      "m1": "No original Colab benchmark report found in inspected public tree",
+      "m2": "No dedicated benchmark report found in inspected public tree"
+    }
+  ],
+  "source_files_sha256": {
+    "24120027_M2_benchmark.json": "17727f3a32c28813afc8e6ae76d3652d414d3dd8dedb92900f82dccfb6d0f7fc",
+    "24120046_M2_benchmark.json": "a0db24b3fdbdc60b79739460c47a8e4daea6f087796c4d3fcafe2503a112aa94",
+    "24120058_M1_benchmark_status.json": "b759c399f9368cebdbc775a55a9124698f772263b59b5f8279de2e3bd4b13c7d",
+    "24120058_M2_benchmark.json": "ef64441ddf054c179eff01a58c4ec584f2d3f027207ed7153359ccc528e82324"
+  },
+  "m1_existing_excerpts": "Existing Colab streaming/discard excerpts in m1_colab_time_ram.json are a separate source and are not overwritten by this audit."
+}

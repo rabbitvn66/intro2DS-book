@@ -2,6 +2,8 @@
 title: 7. Data Profiling
 short_title: 07. Profiling
 label: m2-07-profiling
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -93,32 +95,89 @@ python -m m2.src.parsing.profiling merge --inputs profile-member.json --out-json
 
 Khi tổng hợp toàn nhóm, truyền tất cả scan JSON tương ứng vào merge; công cụ báo các publication trùng và chỉ giữ range xuất hiện đầu tiên; label range trùng bị từ chối. Summary chung được tính lại từ các record giữ lại, không lấy trung bình giản đơn tỷ lệ của từng range. Cần kiểm tra lỗi scan, phạm vi ID và version mismatch trước khi diễn giải. Để Book tạo bảng và biểu đồ chi tiết, lưu bản tổng hợp đã kiểm tra dưới `book/data/m2_profiling.json` (định dạng có trường overall do merge sinh ra). Không thay thế số liệu chưa đo bằng 0.
 
+### Phạm vi byte nguồn và kết quả profiling
+
+Profiling đọc bốn snapshot local có tệp nguồn thực. Snapshot ở đây được giữ
+riêng với bộ metadata/manifest và output dùng cho QA ở chương 8: cùng range
+không mặc định có cùng version hoặc cùng tài nguyên dẫn xuất. Bảng nguồn giữ
+snapshot, số ID và số version của phép khảo sát; không dùng kết quả này để
+thay trạng thái thu thập hoặc parser. Byte được khảo sát là `source/`, có thể
+gồm TeX/BibTeX dẫn xuất từ M1, nên phân bố định dạng không phải inventory
+định dạng nguyên bản của mọi archive.
+
 ```{code-cell} python
 :tags: [remove-input]
 import json
 from pathlib import Path
 import pandas as pd
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import plotly.io as pio
 from IPython.display import display
-
-def locate(name):
-    return next((p for p in [Path("data")/name, Path("../data")/name, Path("book/data")/name] if p.is_file()), None)
-
-p = locate("m2_profiling.json")
-if p:
-    profile = json.loads(p.read_text(encoding="utf-8"))
-    summary = profile["overall"]
-    display(pd.DataFrame.from_dict(summary["rates"], orient="index"))
-    for name in ("bib_format", "include_depth", "root_candidates"):
-        dist = summary["distributions"][name]
-        if dist and all(isinstance(v, (int,float)) for v in dist.values()):
-            pd.Series(dist).plot.bar(title=name, ylabel="Số version", rot=30)
-            plt.tight_layout()
-            plt.show()
-else:
-    print("Chưa có artifact source profiling đầy đủ; không suy diễn phân phối cấu trúc nguồn từ số liệu QA.")
+pio.renderers.default = "plotly_mimetype"
+path = next(base / "data/m2_profiling.json" for base in [Path.cwd(), *Path.cwd().parents]
+            if (base / "data/m2_profiling.json").is_file())
+profile = json.loads(path.read_text(encoding="utf-8"))
+groups = {"Toàn nhóm": profile["overall"], **{k:v["summary"] for k,v in profile["ranges"].items()}}
+rows=[]
+for member,item in profile["ranges"].items():
+    counts=item["summary"]["counts"]
+    rows.append({"Range":member,"Snapshot":item["meta"]["run_dir"].replace(chr(92),"/").rsplit("/",1)[-1],
+        "ID yêu cầu":counts["publications_requested"],"Publication tìm thấy":counts["publications_found"],
+        "Version":counts["versions"],"Version có TeX đọc được":counts["versions_with_tex"]})
+c=profile["overall"]["counts"]
+rows.append({"Range":"Tổng","Snapshot":"Hợp các snapshot trên","ID yêu cầu":c["publications_requested"],
+    "Publication tìm thấy":c["publications_found"],"Version":c["versions"],"Version có TeX đọc được":c["versions_with_tex"]})
+display(pd.DataFrame(rows).style.hide(axis="index").format({k:"{:,.0f}" for k in rows[-1] if k not in ["Range","Snapshot"]},escape="html"))
+quality=pd.DataFrame(profile["source_quality"]).rename(columns={"member":"Range",
+    "publications_without_readable_metadata":"Publication không đọc được metadata",
+    "versions_without_manifest":"Version không đọc được manifest",
+    "versions_with_unreadable_listed_files":"Version có tệp khai báo không đọc được",
+    "unreadable_listed_files":"Số tệp khai báo không đọc được"})
+display(quality.style.hide(axis="index").format({c:"{:,.0f}" for c in quality.columns if c!="Range"},escape="html"))
+def ratio(rate):
+    return f'{rate["count"]:,}/{rate["denominator"]:,} ({rate["count"]/rate["denominator"]:.2%})' if rate["denominator"] else "Chưa xác định"
+rates=[]
+for key,value in profile["overall"]["rates"].items():
+    row={"Chỉ số":profile["metric_labels"].get(key,key),"Mẫu số":value["denominator_desc"]}
+    row.update({label:ratio(item["rates"][key]) for label,item in groups.items()})
+    rates.append(row)
+display(pd.DataFrame(rates).style.hide(axis="index").format(escape="html"))
 ```
+
+Các tỷ lệ dùng đúng tử số/mẫu số, không lấy trung bình tỷ lệ của từng range.
+Một version có thể thuộc nhiều nhóm. Các chỉ báo include/root/bibliography
+là kết quả dò mẫu trên prefix tối đa 8.000.000 byte mỗi tệp; chúng không xác
+nhận nội dung biên dịch được hay bibliography đã khôi phục đầy đủ.
+Publication tìm thấy nghĩa là có thư mục/record nguồn, không mặc định có
+metadata hợp lệ hoặc đủ mọi version. Khi metadata không đọc được, profiler
+chỉ biết các version quan sát được; không suy rằng chúng đã đủ revision.
+
+```{code-cell} python
+:tags: [remove-input]
+for metric,title in [("bib_format","Dạng bibliography trong source"),
+                     ("include_depth","Độ sâu include ước lượng"),
+                     ("root_candidates","Số root candidate (3 biểu diễn từ 3 trở lên)")]:
+    fig=go.Figure()
+    for position,(label,summary) in enumerate(groups.items()):
+        dist=summary["distributions"][metric]
+        fig.add_bar(x=list(dist),y=list(dist.values()),name=label,visible=position==0,
+            hovertemplate="%{x}<br>%{y:,} version<extra>%{fullData.name}</extra>")
+    buttons=[dict(label=label,method="update",args=[{"visible":[i==j for i in range(len(groups))]},
+             {"title":title+" — "+label}]) for j,label in enumerate(groups)]
+    fig.update_layout(template="plotly_white",title=title+" — Toàn nhóm",xaxis_title=metric,
+        yaxis_title="Số version có TeX",showlegend=False,updatemenus=[dict(buttons=buttons,x=1,xanchor="right",y=1.2)])
+    fig.show()
+stats=[]
+for key,value in profile["overall"]["stats"].items():
+    if value:stats.append({"Chỉ số":profile["stat_labels"].get(key,key),**value})
+display(pd.DataFrame(stats).style.hide(axis="index").format({k:"{:,.1f}" for k in ["min","median","mean","p90","max"]},na_rep="Chưa xác định",escape="html"))
+```
+
+Các record lỗi scan và số tài nguyên liệt kê nhưng không đọc được được giữ
+trong artifact và `data/profiling_source_issues.csv`. Manifest không đọc được
+không được thay bằng một nguồn rỗng hợp lệ. Trường hợp thiếu tài nguyên của snapshot không được tự gán
+thành lỗi parser hoặc suy thành không có nguồn TeX của publication gốc.
 
 ## 7.4. Vai trò của profiling đối với các bước tiếp theo
 
-Profiling mô tả đầu vào và giúp chọn ưu tiên cho gathering, xử lý bibliography và recovery. Khi khảo sát các snapshot khác nhau, cần đối chiếu cùng dải ID và khóa (arxiv_id, version), ghi rõ mẫu số, phiên bản code và provenance. Source profiling không thay thế kiểm thử parser hoặc benchmark. Độ bao phủ, trạng thái parsing, lỗi/cảnh báo và thống kê dedup được trình bày tập trung tại [Chương 08 — Parsing Results & Data Quality](08_results_qa.md); thời gian, RAM và dung lượng được trình bày tại [Chương 09 — Performance Evaluation](09_performance.md). Chương này chỉ sinh bảng và biểu đồ profiling từ artifact m2_profiling.json khi có dữ liệu.
+Profiling mô tả đầu vào và giúp chọn ưu tiên cho gathering, xử lý bibliography và recovery. Khi khảo sát các snapshot khác nhau, cần đối chiếu cùng dải ID và khóa (arxiv_id, version), ghi rõ mẫu số, phiên bản code và provenance. Source profiling không thay thế kiểm thử parser hoặc benchmark. Độ bao phủ, trạng thái parsing, lỗi/cảnh báo và thống kê dedup được trình bày tập trung tại [Chương 08 — Parsing Results & Data Quality](08_results_qa.md); thời gian, RAM và dung lượng được trình bày tại [Chương 09 — Performance Evaluation](09_performance.md). Các bảng và biểu đồ profiling của chương này đọc artifact `data/m2_profiling.json`.

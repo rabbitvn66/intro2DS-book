@@ -66,7 +66,7 @@ flowchart TD
 
 1. Catalog chuẩn hóa ID, metadata và tập reference của từng bài, đồng thời theo dõi crawl status và số candidate.
 2. Pairing tạo các cặp và đặc trưng so sánh title, author, year, identifier. Những trường chẩn đoán luật auto được giữ riêng, không làm feature huấn luyện.
-3. Manual labels được kiểm tra theo snapshot BibTeX, fingerprint và candidate pool. Auto labels được tạo bằng luật cố định `auto_rule_v8`, trước huấn luyện.
+3. Manual labels được kiểm tra theo snapshot BibTeX, fingerprint và candidate pool. Auto labels được tạo bằng luật cố định từ ID, title, tác giả và năm, trước huấn luyện.
 4. Chia train, valid, test theo publication trên toàn nhóm; manual và auto registries tách rời.
 5. Chuẩn bị model input, kiểm tra tính đầy đủ của candidate matrix, train Logistic Regression hoặc LightGBM Ranker, chọn bằng cross-validation ở cấp publication chỉ trên tập train rồi báo valid/test.
 6. Xếp hạng tối đa năm reference cho mỗi query, tính MRR@5, sau đó xuất sáu bảng Parquet theo dải ID từng thành viên.

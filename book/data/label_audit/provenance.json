@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "scope": "Diagnostic rule replay on 20 manual publications; not production automatic pool and not model evaluation",
+  "code_commit": "be3459598f1be0a59db7451245287ec1eb5e36b8",
+  "code_context_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "source_report": "D:\\GitHub\\intro2DS\\tmp\\manual_auto_v8_20261203_drive58\\REPORT.md",
+  "source_report_sha256": "9cb89717f67e32606404e11cba6b1eca4983fcc28b3323faf9c05d5b48716776",
+  "files_sha256": {
+    "summary_manual_normalized.csv": "e91a9363d47454d1a92ff064bb594f182bbcd8a55a2efc8d5de2d2b123c6081d",
+    "summary_auto_normalized.csv": "93e3a679db3c36a1089863d183373b9fa1c6817b138f28bc6893d3d8bdf1ede9",
+    "summary_metrics_normalized.csv": "bcc2260d59ac92b190285b1b5399e9ef8554d0058f51edb2eb697132d2587643",
+    "summary_causes_normalized.csv": "c2454bfaca05ebb16c4b30ae28c403b76fed0719ffb0b5d3d132758169ab6a00",
+    "summary_manual_papers.csv": "fcbe468e3795bafed4185cb010b766a31047f9e86ef12e6f89ca6af8504a52a0"
+  },
+  "input_notes": [
+    "24120058 uses M2 matching the manual manifest checksum and M1 full-range Option A catalog.",
+    "24120085 includes two member-confirmed additional labels.",
+    "Blank GT after joining M2 is not a verified negative.",
+    "The one assignment on blank GT was independently verified as a false positive in the source report."
+  ],
+  "derived_manual_papers": {
+    "source": "D:\\GitHub\\intro2DS\\tmp\\manual_auto_v8_20261203_drive58\\case_details.csv",
+    "source_sha256": "99b4d8b33606f7ce8aa6f0caeb59c819dc7b68ab5653f2244775016b84ee88a8",
+    "aggregation": "Group case_details by member_id/arxiv_id. Count M2 entries and non-null manual_ref_arxiv_id; blank = entries - matches."
+  }
+}

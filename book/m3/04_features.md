@@ -275,7 +275,7 @@ Bảng `pairs.parquet` chứa ba cột khóa, 23 cột thuộc `FEATURE_NAMES` v
 - `auto_id_metadata_conflict`, `auto_id_full_author_conflict`: phát hiện mâu thuẫn metadata dù ID có vẻ khớp.
 - `auto_year_diff`, `auto_ref_year_from_id`, `auto_entry_year_missing`: kiểm tra năm dùng trong luật.
 
-Trong `auto_rule_v8`, năm từ arXiv ID chỉ được dùng dự phòng khi ngày reference thiếu hoặc không đọc được. Ngày hợp lệ từ Semantic Scholar được giữ nguyên, kể cả khi khác năm arXiv. Quy tắc dự phòng này chỉ áp dụng cho luật gán nhãn, không thay đổi định nghĩa `year_diff` của model.
+Trong luật gán nhãn tự động, năm từ arXiv ID chỉ được dùng dự phòng khi ngày reference thiếu hoặc không đọc được. Ngày hợp lệ từ Semantic Scholar được giữ nguyên, kể cả khi khác năm arXiv. Quy tắc dự phòng này chỉ áp dụng cho luật gán nhãn, không thay đổi định nghĩa `year_diff` của model.
 
 Ranker loại toàn bộ cột tiền tố `auto_`, vì chúng có thể chứa tín hiệu trực tiếp mà luật sử dụng để tạo nhãn, kể cả ID trước khi che. Việc tách cột này giúp tránh đưa chẩn đoán riêng của luật vào feature model, nhưng không loại bỏ hoàn toàn thiên lệch do nhãn auto được tạo từ các tín hiệu metadata tương tự. Chi tiết luật và cách tạo ground truth được trình bày tại [chương 3](#m3-03-labelling).
 

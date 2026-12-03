@@ -126,7 +126,9 @@ Model được chọn theo CV rồi fit lại trên tập train. Valid/test dùn
 holdout và các so sánh đã định nghĩa; điểm test không tham gia quy tắc chọn
 model của code. Kết quả test của một model có thể cao hơn model được chọn bởi
 CV, như thể hiện trong [chương đánh giá](06_evaluation.md). Ablation của pipeline gắn
-cứng Logistic Regression; kết quả ablation với cả hai mô hình nằm ở chương 6, mục 6.4.
+cứng Logistic Regression; kết quả ablation với cả hai mô hình nằm ở chương 6, mục 6.4. Ngoài thí nghiệm che ID
+có train lại, nhóm còn đánh giá độ bền sau train: fit model một lần với cấu hình đã
+chọn rồi che sáu nhánh đặc trưng ở valid/test; kết quả ở chương 6, mục 6.5.2.
 
 ## 5.5. Top-5 và phạm vi tái lập
 

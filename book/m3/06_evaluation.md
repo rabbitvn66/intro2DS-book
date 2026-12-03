@@ -230,11 +230,23 @@ luận.
 
 Ablation bỏ từng nhóm vì thế không đủ để xếp hạng tầm quan trọng của các nhóm; dấu
 của Δ trong bảng, kể cả dấu dương ở LR, không nên đọc như thứ tự đóng góp. Hai hướng
-mở rộng chưa chạy là bỏ đồng thời cả ba nhóm title, hoặc chỉ giữ lại một nhóm.
+mở rộng chưa chạy là bỏ đồng thời cả ba nhóm title, hoặc chỉ giữ lại một nhóm. Thí
+nghiệm che kết hợp ở [mục 6.5.2](#m3-06-robustness-post-train) cho thấy author và ID
+là tín hiệu dự phòng cho title, điều phù hợp với việc bỏ riêng từng nhóm gần như không
+đổi MRR; đó là phép che sau huấn luyện chứ không phải ablation huấn luyện lại, nên chỉ
+là một cách đọc, chưa được kiểm chứng trực tiếp.
 
-## 6.5. Masking tín hiệu ID
+## 6.5. Che tín hiệu đầu vào
 
-Thí nghiệm che `arxiv_id_match` theo entry ở các mức 0%, 25%, 50% và 100%,
+Mục này có hai thí nghiệm che, trả lời hai câu hỏi khác nhau. Mục 6.5.1 che
+`arxiv_id_match` rồi huấn luyện lại toàn bộ quy trình; mục 6.5.2 giữ model đã huấn
+luyện trên dữ liệu đủ và che nhiều nhóm đặc trưng lúc đánh giá.
+
+### 6.5.1. Che `arxiv_id_match` có huấn luyện lại
+
+Ở mỗi mức che, model được **train và chọn siêu tham số lại** trên dữ liệu đã che;
+nguồn là `experiments.json` của gói model. Thí nghiệm che `arxiv_id_match` theo
+entry ở các mức 0%, 25%, 50% và 100%,
 dùng cùng seed 2026. Mỗi mức được train và chọn siêu tham số lại bằng CV;
 split, GT và tập candidate giữ theo contract đầu vào. Như vậy số đo bao gồm
 cả thay đổi feature lẫn lựa chọn cấu hình ở mức che tương ứng. Các cột
@@ -267,6 +279,276 @@ MRR không giảm khi che ID; điều đó chưa chứng minh ID không hữu í
 tập dữ liệu. Tỷ lệ pair còn ID khác null dùng mẫu số là toàn bộ pair của các
 paper test, khác tỷ lệ entry được chọn che và khác Q có GT.
 
+(m3-06-robustness-post-train)=
+### 6.5.2. Robustness sau huấn luyện, 6 nhánh
+
+Khác với mục 6.5.1, thí nghiệm này **không huấn luyện lại**. Logistic Regression và
+LightGBM được fit **một lần** trên dữ liệu đủ đặc trưng, với cấu hình đã chọn ở
+[chương 5](05_modeling.md); chỉ entry của valid/test bị che lúc đánh giá, không chọn
+lại siêu tham số. Vì vậy đây là phép đo độ bền khi đầu vào thiếu trường lúc suy
+luận. Nó **không** đo được model học được gì nếu được train trên dữ liệu thiếu: che
+sau train tạo ra tình huống ngoài phân phối so với tập train, vì model được fit
+trên dữ liệu chưa bị che. Title baseline xếp ứng viên theo `title_similarity` và
+không có gì để fit.
+
+Sáu nhánh che các nhóm đặc trưng sau. Mỗi nhánh đặt các cột ở bảng thành null trên
+mọi pair của entry bị chọn, kèm cờ `*_missing` = True nếu nhóm có cờ. Nhánh kết hợp
+che các nhóm thành phần trên **cùng entry**. Entry bị che được chọn bằng
+`masking.is_masked` với seed 2026, nên mọi nhánh che cùng tập entry ở cùng mức; JSON
+lưu số entry bị che chứ không lưu danh sách. Đặt cột null trên bảng pairs tương
+đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`: script đi kèm có
+test kiểm chứng điều này. GT, split, query, ứng viên và nhãn không đổi, và entry bị
+che vẫn nằm trong mẫu số MRR.
+
+```{code-cell} python
+:tags: [remove-input]
+import hashlib
+import json
+rb_folder = mr.DATA.parent / "robustness_eval"
+rb_provenance = json.loads((rb_folder / "provenance.json").read_text(encoding="utf-8"))
+for name, digest in rb_provenance["files_sha256"].items():
+    assert hashlib.sha256((rb_folder / name).read_bytes()).hexdigest() == digest, name
+rb = json.loads((rb_folder / "robustness_eval.json").read_text(encoding="utf-8"))
+rb_results, rb_design = rb["results"], rb["design"]["branches"]
+RB_BRANCHES = ["title", "author", "id", "title+id", "title+author", "title+author+id"]
+assert set(rb_results) == set(RB_BRANCHES)
+RB_LEVELS = sorted(float(k) for k in rb_results["title"])
+RB_MODELS = ["title_baseline", "logistic_regression", "lightgbm_ranker"]
+assert RB_LEVELS[0] == 0.0 and all(set(rb_results[b]) == set(rb_results["title"]) for b in RB_BRANCHES)
+assert rb["metadata"]["commit"] == data["metrics"]["commit"], "robustness run and model package use different commits"
+
+def vn(x, digits=4):
+    return f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
+
+def present_null(branch):
+    present = set(rb_design[branch]["columns_present_and_masked"])
+    parts = []
+    for component in branch.split("+"):
+        columns = [c for c in rb_design[component]["set_null"] if c in present]
+        parts.append(f"{len(columns)} cột title_*" if component == "title" else ", ".join(columns))
+    return "; ".join(parts)
+
+display(mr.table([{"Nhánh": branch, "Cột bị đặt null": present_null(branch),
+    "Cờ missing = True": ", ".join(rb_design[branch]["set_true"]) or "không có",
+    "Số đặc trưng bị đổi": len(rb_design[branch]["columns_present_and_masked"])}
+    for branch in RB_BRANCHES]))
+rb_models = rb["models"]
+display(mr.table([{"Model": mr.MODELS["title_baseline"], "Tham số": "không có (xếp theo title_similarity)",
+                   "Số đặc trưng": 1, "Fit lại (s)": "không fit"}]
+    + [{"Model": mr.MODELS[name], "Tham số": ", ".join(f"{k}={v}" for k, v in rb_models[name]["params"].items()),
+        "Số đặc trưng": len(rb_models[name]["features"]), "Fit lại (s)": f"{rb_models[name]['fit_seconds']:.1f}"}
+       for name in RB_MODELS[1:]]))
+```
+
+Nhánh ID đáng đo vì ID gần như là lối tắt tra cứu, nhãn auto được sinh bởi luật có
+dùng ID ([chương 3](03_labelling.md)), nhiều entry thực tế không có ID, và Q&A M3
+(STT 7) có gợi ý thí nghiệm này. Tỷ lệ entry test có tín hiệu ID nằm ở
+[mục 6.6](#m3-06-candidate-pool) nên không lặp lại ở đây.
+
+Bảng dưới là MRR@5 trên test, mọi entry có GT (mẫu số là các entry của Q test; mỗi
+ô ghi điểm và Δ so với không che, cùng model). JSON cũng có điểm valid, manual và
+auto; trang này hiển thị test, và bảng phụ ở mức che 100% tách manual/auto.
+
+```{code-cell} python
+:tags: [remove-input]
+def delta_text(x):
+    return "0.000" if abs(x) < 5e-4 else f"{x:+.3f}".replace("-", "−")
+
+def rb_cell(branch, level, model, part="test", pool="all", with_delta=True):
+    item = rb_results[branch][str(level)]["models"][model][part][pool]
+    return f"{item['mrr_at_5']:.4f} ({delta_text(item['delta_vs_unmasked'])})" if with_delta else f"{item['mrr_at_5']:.4f}"
+
+def masked_text(branch, level):
+    item = rb_results[branch][str(level)]
+    return f"{100*level:.0f}% ({item['test_entries_masked']}/{item['test_entries_in_Q']} entry)"
+
+for model in RB_MODELS:  # the unmasked level must be the same in every branch
+    assert len({rb_results[b]["0.0"]["models"][model]["test"]["all"]["mrr_at_5"] for b in RB_BRANCHES}) == 1
+rows = [{"Nhánh": "— (không che)", "Mức che": "0%",
+         **{mr.MODELS[m]: rb_cell("title", 0.0, m, with_delta=False) for m in RB_MODELS}}]
+for branch in RB_BRANCHES:
+    for level in RB_LEVELS[1:]:
+        rows.append({"Nhánh": branch, "Mức che": masked_text(branch, level),
+                     **{mr.MODELS[m]: rb_cell(branch, level, m) for m in RB_MODELS}})
+display(mr.table(rows))
+
+def ci_text(branch, level, model):
+    ci = rb_results[branch][str(level)]["models"][model]["test"]["all"]["ci95"]
+    return f"[{ci['low']:.4f}; {ci['high']:.4f}]"
+
+def ci_overlap(branch, level):
+    a, b = (rb_results[branch][str(level)]["models"][m]["test"]["all"]["ci95"] for m in RB_MODELS[1:])
+    return a["low"] <= b["high"] and b["low"] <= a["high"]
+
+ci_rows = [{"Nhánh": "— (không che)" if level == 0.0 else branch, "Mức che": masked_text(branch, level),
+            **{f"CI95 {mr.MODELS[m]}": ci_text(branch, level, m) for m in RB_MODELS},
+            "CI của LR và LightGBM chồng nhau": "có" if ci_overlap(branch, level) else "không"}
+           for branch in RB_BRANCHES for level in RB_LEVELS if level > 0 or branch == "title"]
+display(mr.table(ci_rows))
+ci_meta = rb_results["title"]["0.5"]["models"]["logistic_regression"]["test"]["all"]["ci95"]
+n_boot = f"{ci_meta['n_boot']:,}".replace(",", ".")
+print(f"CI95: bootstrap theo paper, {n_boot} lần (theo báo cáo của lần chạy); "
+      "đây là CI của từng model, không phải CI của hiệu giữa hai model.")
+
+manual_rows = []
+for label, branch, level in [("— (không che)", "title", 0.0)] + [(b, b, 1.0) for b in RB_BRANCHES]:
+    row = {"Nhánh": label}
+    for m in RB_MODELS:
+        for pool, name in (("manual", "manual"), ("auto", "auto")):
+            entries = rb_results[branch][str(level)]["models"][m]["test"][pool]["entries"]
+            row[f"{mr.MODELS[m]}, {name} ({entries} entry)"] = rb_cell(branch, level, m, pool=pool, with_delta=False)
+    manual_rows.append(row)
+display(mr.table(manual_rows))
+```
+
+*Bảng phụ: MRR@5 test ở mức che 100%, tách entry manual và auto (hàng đầu là không che).*
+
+```{code-cell} python
+:tags: [remove-input]
+POOLS = [("all", "Tất cả"), ("manual", "Manual"), ("auto", "Auto")]
+STYLE = {"title_baseline": "#C58B2A", "logistic_regression": "#4C72B0", "lightgbm_ranker": "#168678"}
+random_test = experiments["random_baseline"]["test"]
+random_value = {"all": random_test["mrr_at_5"], "manual": random_test["manual"]["mrr_at_5"],
+                "auto": random_test["auto"]["mrr_at_5"]}
+x_values = [100 * level for level in RB_LEVELS]
+
+def series(pool):
+    ys = []
+    for branch in RB_BRANCHES:
+        for model in RB_MODELS:
+            ys.append([rb_results[branch][str(l)]["models"][model]["test"][pool]["mrr_at_5"] for l in RB_LEVELS])
+        ys.append([random_value[pool]] * len(RB_LEVELS))
+    return ys
+
+from plotly.subplots import make_subplots
+fig = make_subplots(rows=2, cols=3, shared_yaxes=True, subplot_titles=RB_BRANCHES,
+                    horizontal_spacing=0.04, vertical_spacing=0.14)
+initial = series("all")
+for index, branch in enumerate(RB_BRANCHES):
+    row, col = index // 3 + 1, index % 3 + 1
+    for number, model in enumerate(RB_MODELS):
+        fig.add_scatter(x=x_values, y=initial[index * 4 + number], mode="lines+markers", row=row, col=col,
+                        name=mr.MODELS[model], legendgroup=model, showlegend=index == 0,
+                        line=dict(color=STYLE[model]), marker=dict(size=6),
+                        hovertemplate=f"{branch}, che %{{x:.0f}}%<br>MRR@5 %{{y:.4f}}<extra>{mr.MODELS[model]}</extra>")
+    fig.add_scatter(x=x_values, y=initial[index * 4 + 3], mode="lines", row=row, col=col,
+                    name="Ngẫu nhiên (kỳ vọng giải tích, không phải model)", legendgroup="random", showlegend=index == 0,
+                    line=dict(color="#555555", dash="dash"),
+                    hovertemplate="Kỳ vọng ngẫu nhiên %{y:.4f}<extra></extra>")
+buttons = [dict(label=label, method="update",
+                args=[{"y": series(pool)}, {"title.text": f"MRR@5 test sau khi che lúc đánh giá — {label.lower()}"}])
+           for pool, label in POOLS]
+fig.update_layout(template="plotly_white", height=640,
+                  title="MRR@5 test sau khi che lúc đánh giá — tất cả",
+                  updatemenus=[dict(buttons=buttons, x=0, y=1.2, xanchor="left", yanchor="top")],
+                  legend=dict(orientation="h", y=-0.1), margin=dict(t=120))
+fig.update_xaxes(tickvals=x_values, ticktext=[f"{v:.0f}%" for v in x_values])
+fig.update_yaxes(range=[0, 1.02])
+fig.update_xaxes(title_text="% entry test bị che", row=2)
+fig.update_yaxes(title_text="MRR@5", col=1)
+fig.show()
+```
+
+```{code-cell} python
+:tags: [remove-input]
+from IPython.display import Markdown
+T = lambda branch, level, model: rb_results[branch][str(level)]["models"][model]["test"]["all"]["mrr_at_5"]
+LR, LG, TB = "logistic_regression", "lightgbm_ranker", "title_baseline"
+entries_q = rb_results["title"]["0.0"]["test_entries_in_Q"]
+one_entry = 0.5 / entries_q
+random_all = random_value["all"]
+masked_levels = RB_LEVELS[1:]
+top = RB_LEVELS[-1]
+
+# author / ID alone
+alone = [(abs(rb_results[b][str(l)]["models"][m]["test"]["all"]["delta_vs_unmasked"]), b, l, m)
+         for b in ("author", "id") for l in masked_levels for m in (LR, LG)]
+biggest = max(alone)
+assert all(rb_design[b]["model_features_affected"][TB] == [] for b in ("author", "id"))
+assert all(T(b, l, TB) == T(b, 0.0, TB) for b in ("author", "id") for l in masked_levels)
+
+# features left when title, author and ID are all masked
+left = set(rb_models["logistic_regression"]["features"]) - set(rb_design["title+author+id"]["columns_present_and_masked"])
+assert left == {"year_diff", "year_missing", "candidate_count"}, left
+
+# ranking of the two models
+assert all(T(b, l, LG) > T(b, l, LR) for b in ("title", "title+id") for l in masked_levels)
+assert all(T(b, l, LR) > T(b, l, LG) for b in ("title+author", "title+author+id") for l in masked_levels)
+overlaps = [ci_overlap(b, l) for b in RB_BRANCHES for l in RB_LEVELS if l > 0 or b == "title"]  # same rows as the CI table
+assert all(overlaps), "model CIs no longer overlap in every row: rewrite the paragraph on the LR/LightGBM reversal"
+
+# author is the larger fallback for title, ID the smaller one (both models, top level)
+assert all(T("title", top, m) - T("title+author", top, m) > T("title", top, m) - T("title+id", top, m) > 0 for m in (LR, LG))
+
+# unmasked level and CV
+lr_cv = experiments["logistic_regression"]["selection"]["cv_mrr_at_5"]
+lg_cv = experiments["lightgbm_ranker"]["selection"]["cv_mrr_at_5"]
+assert T("id", 0.0, LR) > T("id", 0.0, LG) and lg_cv > lr_cv
+gap0 = T("id", 0.0, LR) - T("id", 0.0, LG)
+assert gap0 < one_entry
+
+# retrained ID masking (6.5.1)
+retrained = experiments["mask"]["levels"]
+base_key = min(retrained, key=float)
+retrain_drop = min(retrained[k][m]["test"]["mrr_at_5"] - retrained[base_key][m]["test"]["mrr_at_5"]
+                   for k in retrained for m in experiments["mask"]["models"])
+assert retrain_drop >= -1e-12, "retrained ID masking now lowers test MRR: rewrite the comparison with 6.5.1"
+assert rb["design"]["title_baseline_note"].count("ref_arxiv_id") == 1
+
+paragraphs = [
+    f"**Đọc kết quả.** Che sau huấn luyện: model fit một lần trên dữ liệu đủ, chỉ che entry valid/test, "
+    f"cùng tập entry cho mọi nhánh, seed {rb['metadata']['mask_seed']}. Che riêng tác giả hoặc arXiv ID "
+    f"gần như không đổi MRR@5 của hai model: |Δ| lớn nhất là {vn(biggest[0])} "
+    f"({mr.MODELS[biggest[3]]}, che {biggest[1]} ở mức {100*biggest[2]:.0f}%), tương đương khoảng "
+    f"{vn(biggest[0]/one_entry, 1)} entry tụt từ hạng 1 xuống hạng 2 (mỗi entry là 0,5/{entries_q} = "
+    f"{vn(one_entry)}). Title baseline không dùng hai nhóm này nên điểm không đổi.",
+
+    f"Che title thì hai model bền hơn title baseline nhiều. Ở mức {top*100:.0f}%, title baseline giảm từ "
+    f"{vn(T('title', 0.0, TB))} xuống {vn(T('title', top, TB))}, trong khi LR và LightGBM còn "
+    f"{vn(T('title', top, LR))} và {vn(T('title', top, LG))}, vì hai model còn các nhóm author, ID và year.",
+
+    f"Che kết hợp cho thấy các nhóm đặc trưng bù cho nhau. Ở mức {top*100:.0f}%, thiếu cả title và ID thì MRR@5 còn "
+    f"{vn(T('title+id', top, LR))} (LR) và {vn(T('title+id', top, LG))} (LightGBM), giảm thêm "
+    f"{vn(T('title', top, LR) - T('title+id', top, LR))} và {vn(T('title', top, LG) - T('title+id', top, LG))} so với "
+    f"chỉ che title. Thiếu cả title và author thì còn {vn(T('title+author', top, LR))} và "
+    f"{vn(T('title+author', top, LG))}. Thiếu cả ba nhóm, chỉ còn `year_diff`, `year_missing`, `candidate_count`, "
+    f"MRR@5 còn {vn(T('title+author+id', top, LR))} và {vn(T('title+author+id', top, LG))}. Trong dữ liệu này author "
+    f"là tín hiệu dự phòng lớn của title; ID là tín hiệu dự phòng nhỏ hơn và chỉ có ở một phần entry "
+    f"([mục 6.6](#m3-06-candidate-pool)).",
+
+    f"Thứ hạng của hai model đảo chiều theo loại thông tin bị mất. Khi chỉ mất title (nhánh title và title+id), "
+    f"LightGBM cao hơn LR ở cả {len(masked_levels)} mức che; khi mất cả title và author (nhánh title+author và "
+    f"title+author+id), LR cao hơn LightGBM ở cả {len(masked_levels)} mức. Tuy nhiên CI95 của hai model chồng nhau ở "
+    f"{sum(overlaps)}/{len(overlaps)} dòng của bảng và báo cáo không có CI cho hiệu cặp giữa hai model, nên chênh lệch "
+    f"này chưa có ý nghĩa thống kê (chưa kiểm định); hướng đảo chiều chỉ là quan sát. Giả thuyết, chưa kiểm chứng: "
+    f"LightGBM học các tương tác dựa vào title và author, nên khi cả hai là NaN cây đi theo nhánh mặc định mà model "
+    f"hầu như chưa gặp lúc train; LR thay giá trị thiếu bằng median "
+    f"([`SimpleImputer(strategy=\"median\")`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/model.py#L153)), "
+    f"nên trọng số tuyến tính của year và ID ổn định hơn.",
+
+    f"Ở mức 0, LR đạt {vn(T('id', 0.0, LR))}, nhỉnh hơn LightGBM {vn(T('id', 0.0, LG))}, dù LightGBM có CV cao hơn "
+    f"({vn(lg_cv)} so với {vn(lr_cv)}). Chênh lệch {vn(gap0)} nhỏ hơn mức một entry tụt từ hạng 1 xuống hạng 2 "
+    f"({vn(one_entry)}), nằm trong nhiễu; model được chọn theo CV vẫn giữ nguyên.",
+
+    f"Title baseline ở mức che {top*100:.0f}% đạt {vn(T('title', top, TB))}. Đây không phải tín hiệu học được: khi "
+    f"`title_similarity` là null, mọi ứng viên của entry đồng điểm và thứ hạng do quy tắc phá hòa theo "
+    f"`ref_arxiv_id` tăng dần quyết định. Điểm này gần kỳ vọng ngẫu nhiên giải tích {vn(random_all)} "
+    f"(đường nét đứt ở biểu đồ), chênh {vn(T('title', top, TB) - random_all)}; chênh lệch này chưa được kiểm định.",
+
+    f"So với mục 6.5.1, che ID có huấn luyện lại cũng không làm giảm test MRR của hai model (Δ nhỏ nhất so với không "
+    f"che là {vn(retrain_drop)}). Hai kiểu che cùng chỉ ra rằng ID không phải nguồn chính của điểm cao, nhưng trả lời "
+    f"hai câu hỏi khác nhau: mục 6.5.1 hỏi model tốt đến đâu nếu cả quy trình train được làm trên dữ liệu thiếu ID, "
+    f"còn mục 6.5.2 hỏi một model đã train với ID chịu được bao nhiêu khi suy luận thiếu ID.",
+
+    f"**Giới hạn.** Test chỉ có {summary['test_papers']} paper và {entries_q} entry, nên các CI ở trên rộng khi che "
+    f"nhiều. Nhãn auto được sinh bằng luật dùng chính title, author, ID và năm ([chương 3](03_labelling.md)), nên điểm "
+    f"của entry auto vừa phản ánh độ bền của model vừa phản ánh mức khớp với luật. Mỗi ô là một lần chạy với một seed "
+    f"che. Chưa làm thí nghiệm train lại khi che title hoặc author; nhóm không chạy thí nghiệm này vì thời gian.",
+]
+display(Markdown("\n\n".join(paragraphs)))
+```
+
+(m3-06-candidate-pool)=
 ## 6.6. Candidate pool và các entry chưa đứng đầu
 
 ```{code-cell} python
@@ -335,7 +617,20 @@ của `run_experiments` ngoài các thí nghiệm con). Thí nghiệm che chiế
 thời gian, nên nếu bỏ nó thì phần còn lại khoảng 13 phút. Con số này chỉ là phép
 trừ từ báo cáo, không phải một lần chạy lại không có thí nghiệm che.
 Ablation LightGBM ở mục 6.4 là lần chạy riêng ngoài gói `model_r2`, mất 9,8 phút
-(589,2 s, gồm 79,5 s fit tham chiếu); thời gian này không cộng vào wall của gói. Report ghi môi trường Linux trên WSL2; RAM trong
+(589,2 s, gồm 79,5 s fit tham chiếu); thời gian này không cộng vào wall của gói.
+
+```{code-cell} python
+:tags: [remove-input]
+rb_seconds = rb["metadata"]["total_seconds"]
+rb_fit = {name: rb["models"][name]["fit_seconds"] for name in ("logistic_regression", "lightgbm_ranker")}
+display(Markdown(
+    f"Robustness sau huấn luyện ([mục 6.5.2](#m3-06-robustness-post-train)) cũng là lần chạy riêng ngoài gói "
+    f"`model_r2`, mất khoảng {vn(rb_seconds/60, 1)} phút ({vn(rb_seconds, 1)} s theo `metadata.total_seconds`, tính từ "
+    f"lúc bắt đầu fit lại, chưa gồm đọc input; trong đó fit lại LR {vn(rb_fit['logistic_regression'], 1)} s và LightGBM "
+    f"{vn(rb_fit['lightgbm_ranker'], 1)} s). Thời gian này không cộng vào wall của gói."))
+```
+
+Report ghi môi trường Linux trên WSL2; RAM trong
 bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có
 phạm vi riêng với benchmark thu thập M1 và benchmark parser M2. Chưa có đối
 chứng tốc độ giữa các model trong cùng điều kiện đo.

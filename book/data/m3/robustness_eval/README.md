@@ -1,0 +1,34 @@
+# Post-training robustness evaluation (masking at inference)
+
+`robustness_eval.json` holds the MRR@5 of three models when part of the input of the
+validation/test entries is hidden **after** training:
+
+* The Logistic Regression and the LightGBM ranker are fitted **once** on the full
+  feature set (the configuration chosen in `book/data/m3/model_results/experiments.json`);
+  nothing is retrained and no hyper-parameter is selected again. The title baseline
+  ranks candidates by `title_similarity`.
+* Only the entries of the valid and test partitions are masked. Masked entries are chosen
+  with `masking.is_masked(arxiv_id, citation_key, MaskConfig(fraction, seed=2026))`, so
+  every branch masks the same entries at the same level (the file stores counts, not the
+  entry lists). Levels: 0, 0.25, 0.5, 1.
+* Six branches: `title`, `author`, `id`, `title+id`, `title+author`, `title+author+id`.
+  Combined branches mask all their groups on the same entries. Masking sets the feature
+  columns of the pairs table to null (and the `*_missing` flags to true), which the test
+  `test_robustness_eval.py` shows equal to removing the field from the BibTeX entry and
+  recomputing the features. The `id` branch lists `arxiv_id_match`, `doi_match` and
+  `url_match`; only `arxiv_id_match` exists in the pairs table.
+* GT, splits, queries, candidates and labels are unchanged; masked entries stay in the MRR
+  denominator. `delta_vs_unmasked` is the MRR at the level minus the MRR at level 0, for the
+  same model, partition and pool. `ci95` is the bootstrap over publications written by the run.
+* Results are stored for partitions `valid` and `test` and for pools `all`, `manual`, `auto`.
+
+Because the models are not retrained, this measures robustness to missing fields at
+inference. It does not measure what a model would learn if it were trained on masked data
+(the retrained ID masking is in `experiments.json`).
+
+`provenance.json` lists the SHA-256 of the source file, of the published file and of the
+two scripts. The published file differs from the source only in that
+`source.experiments_json` and `source.model_input` (local absolute paths) are set to null.
+The run read `experiments.json` of package `model_r1`; the Book publishes `model_r2`, whose
+`experiments.json` is identical after removing `metadata.run_at` (see `reproducibility.json`).
+Files are kept with LF line endings (`.gitattributes`) so the checksums are stable.

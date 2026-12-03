@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "source_file": {
+    "name": "robustness_eval.json",
+    "sha256": "f8f5b4e5c943380566990e909b1bca98c6cc484a478d2206f7a9f712c6f9476e",
+    "bytes": 181608
+  },
+  "scripts": {
+    "robustness_eval.py": "bcf7314d81fe9aa573b033244261fdc6f20ec4783b15444a33dba44b33e89e77",
+    "test_robustness_eval.py": "c656c91a89a2fcaceb1a5e13d4d5edaf1ffe58f49f161638c50b9b80add3db4a"
+  },
+  "files_sha256": {
+    "robustness_eval.json": "4cca55ddeec78560fe69f6a791848ce23b8c9b59dafdfddbd850a94837452c02"
+  },
+  "transformation": "JSON re-serialized with sorted keys and indent 2; the only content changes are that the fields source.experiments_json, source.model_input (local absolute paths) are set to null and source.local_paths_removed is added",
+  "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "seed": 2026,
+  "mask_seed": 2026,
+  "source_experiments_sha256": "e935411df20f25c2adf5ad19a1b262d736f46f3654e315884b9ff94f30efc438",
+  "source_experiments_note": "the run read experiments.json of package model_r1; the Book publishes model_r2, identical after removing metadata.run_at (see model_results/reproducibility.json)",
+  "checks_before_export": {
+    "status": "ok",
+    "level0_equals_book_experiments_json": [
+      "title_baseline",
+      "logistic_regression",
+      "lightgbm_ranker"
+    ],
+    "masked_entries_per_level": {
+      "0.0": 0,
+      "0.25": 109,
+      "0.5": 200,
+      "1.0": 399
+    },
+    "masked_columns_per_branch": {
+      "title": 14,
+      "author": 5,
+      "id": 1,
+      "title+id": 15,
+      "title+author": 19,
+      "title+author+id": 20
+    },
+    "same_masked_entries_argument": "masking.is_masked hashes (arxiv_id, citation_key, seed) and compares it with a threshold derived from fraction; it does not depend on the branch, so every branch masks the same entries and the set at a lower level is contained in the set at a higher level. The file stores counts, not entry lists; counts and the title-baseline MRR are equal across branches, as this argument implies.",
+    "parameters": {
+      "logistic_regression": {
+        "C": 1
+      },
+      "lightgbm_ranker": {
+        "n_estimators": 100,
+        "num_leaves": 8,
+        "min_child_samples": 5
+      }
+    },
+    "seed": 2026
+  }
+}

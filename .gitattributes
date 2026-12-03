@@ -1,5 +1,7 @@
 # Preserve checksummed model-report bytes in Windows and Linux checkouts.
 book/data/m3/model_results/** text eol=lf
+book/data/m3/ablation_lgbm/** text eol=lf
+book/data/m3/robustness_eval/** text eol=lf
 book/data/m3/feature_analysis*.json text eol=lf
 book/data/benchmarks/** text eol=lf
 book/data/m2_profiling.json text eol=lf

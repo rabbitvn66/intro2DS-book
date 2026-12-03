@@ -1,0 +1,139 @@
+{
+  "config": {},
+  "counts": {
+    "bibtex_rows": 5207,
+    "elements": 42489,
+    "hierarchy_rows": 54829,
+    "publications_attempted": 100,
+    "publications_failed": 0,
+    "publications_ok": 100,
+    "versions_exported": 130
+  },
+  "data_source": "m1_run_dir",
+  "end_to_end_wall_seconds": 19.397722196998075,
+  "environment": {
+    "cpu_count": 16,
+    "cpu_count_available": 16,
+    "git_dirty": false,
+    "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+    "machine": "x86_64",
+    "platform": "wsl",
+    "psutil_version": "7.2.2",
+    "pyarrow_version": "26.0.1",
+    "python_version": "3.12.16",
+    "system": "Linux",
+    "system_release": "6.18.33.2-microsoft-standard-WSL2",
+    "total_ram_bytes": 10426675200
+  },
+  "failures": [],
+  "id_list": {
+    "count": 100,
+    "file_name": "auto_reserve_ids_24120085.txt",
+    "sha256": "165f6c4389a30ff6f1f05ed85680a5089e7b9759d0bbc62f03ae40bc52055260",
+    "sha256_definition": "SHA-256 of unique IDs, sorted, joined by newline"
+  },
+  "label": "autoreserve_r1",
+  "mode": "pipeline",
+  "notes": [
+    "peak_rss_bytes is the maximum sampled RSS of this process and its children during stage end_to_end; spikes shorter than the sampling interval can be missed (see process_lifetime_max_rss_bytes)."
+  ],
+  "output": {
+    "files": {
+      "bibtex.parquet": {
+        "bytes": 952398,
+        "sha256": "f24a46e092ef944bf45b6df0b61458bfeb50600e0bdfe50423bcb099d5c5a53d"
+      },
+      "elements.parquet": {
+        "bytes": 4327873,
+        "sha256": "e553569413d76005ed395d4617f6a8c5d9e6807cb9ee14f18ae040202513ef91"
+      },
+      "hierarchy.parquet": {
+        "bytes": 457115,
+        "sha256": "8904aeb2d156232065a5402b5e1603f9cb669f11d241de8a0b8620f343c901f8"
+      },
+      "hierarchy_internal.parquet": {
+        "bytes": 700066,
+        "sha256": "e1a9ae270e8e101c798621669088e39dec3ae235eebb08395175afcd3737301a"
+      }
+    },
+    "intermediate_parts_bytes": 6727861,
+    "parts_kept": false,
+    "total_bytes": 6437452
+  },
+  "peak_rss_bytes": 287576064,
+  "peak_rss_bytes_whole_run": 412942336,
+  "process_lifetime_max_rss_bytes": 412131328,
+  "process_source": "__main__.run.<locals>.process",
+  "run_dir_name": "M1_autoreserve_24120085",
+  "schema_version": 1,
+  "stages": {
+    "checksum": {
+      "calls": 1,
+      "peak_rss_bytes": 412942336,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 411328512,
+      "wall_seconds": 0.004812741004570853
+    },
+    "end_to_end": {
+      "calls": 1,
+      "peak_rss_bytes": 287576064,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 82423808,
+      "wall_seconds": 19.397722196998075
+    },
+    "export_parts": {
+      "calls": 100,
+      "peak_rss_bytes": 152023040,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 85712896,
+      "wall_seconds": 0.9230128629933461
+    },
+    "merge": {
+      "calls": 1,
+      "peak_rss_bytes": 287576064,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 150544384,
+      "wall_seconds": 0.6705475049966481
+    },
+    "pipeline": {
+      "calls": 100,
+      "peak_rss_bytes": 152023040,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 82423808,
+      "wall_seconds": 17.53699137904914
+    },
+    "validate": {
+      "calls": 1,
+      "peak_rss_bytes": 411328512,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 287576064,
+      "wall_seconds": 0.3196696119994158
+    }
+  },
+  "started_at_utc": "2026-12-01T06:42:46.337914+00:00",
+  "throughput": {
+    "mean_seconds_per_publication": {
+      "denominator": 100,
+      "denominator_definition": "publications attempted (successful and failed); numerator is the wall seconds of stage end_to_end",
+      "numerator": 19.397722196998075,
+      "value": 0.19397722196998074
+    },
+    "publications_per_second": {
+      "denominator": 19.397722196998075,
+      "denominator_definition": "wall seconds of stage end_to_end; numerator counts publications that finished without error",
+      "numerator": 100,
+      "value": 5.15524446553192
+    },
+    "versions_per_second": {
+      "denominator": 19.397722196998075,
+      "denominator_definition": "wall seconds of stage end_to_end (processing, export, merge; excludes validation and checksums); numerator counts exported versions only",
+      "numerator": 130,
+      "value": 6.701817805191496
+    }
+  },
+  "validation": {
+    "error_total": 0,
+    "passed": true,
+    "warning_total": 0
+  }
+}

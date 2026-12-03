@@ -1,0 +1,440 @@
+{
+  "config": {},
+  "counts": {
+    "bibtex_rows": 3013359,
+    "elements": 1967685,
+    "hierarchy_rows": 3031511,
+    "publications_attempted": 3001,
+    "publications_failed": 65,
+    "publications_ok": 2936,
+    "versions_exported": 4968
+  },
+  "data_source": "m1_run_dir",
+  "end_to_end_wall_seconds": 2247.631127766006,
+  "environment": {
+    "cpu_count": 16,
+    "cpu_count_available": 16,
+    "git_dirty": false,
+    "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+    "machine": "x86_64",
+    "platform": "wsl",
+    "psutil_version": "7.2.2",
+    "pyarrow_version": "26.0.1",
+    "python_version": "3.12.16",
+    "system": "Linux",
+    "system_release": "6.18.33.2-microsoft-standard-WSL2",
+    "total_ram_bytes": 10426671104
+  },
+  "failures": [
+    {
+      "arxiv_id": "2505.15679",
+      "error_type": "RuntimeError",
+      "message": "2505.15679: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.15822",
+      "error_type": "RuntimeError",
+      "message": "2505.15822: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.15958",
+      "error_type": "RuntimeError",
+      "message": "2505.15958: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16019",
+      "error_type": "RuntimeError",
+      "message": "2505.16019: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16041",
+      "error_type": "RuntimeError",
+      "message": "2505.16041: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16083",
+      "error_type": "RuntimeError",
+      "message": "2505.16083: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16284",
+      "error_type": "RuntimeError",
+      "message": "2505.16284: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16286",
+      "error_type": "RuntimeError",
+      "message": "2505.16286: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16299",
+      "error_type": "RuntimeError",
+      "message": "2505.16299: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16337",
+      "error_type": "RuntimeError",
+      "message": "2505.16337: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16340",
+      "error_type": "RuntimeError",
+      "message": "2505.16340: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16427",
+      "error_type": "RuntimeError",
+      "message": "2505.16427: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16544",
+      "error_type": "RuntimeError",
+      "message": "2505.16544: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16621",
+      "error_type": "RuntimeError",
+      "message": "2505.16621: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16642",
+      "error_type": "RuntimeError",
+      "message": "2505.16642: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16666",
+      "error_type": "RuntimeError",
+      "message": "2505.16666: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16668",
+      "error_type": "RuntimeError",
+      "message": "2505.16668: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16824",
+      "error_type": "RuntimeError",
+      "message": "2505.16824: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.16982",
+      "error_type": "RuntimeError",
+      "message": "2505.16982: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17009",
+      "error_type": "RuntimeError",
+      "message": "2505.17009: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17025",
+      "error_type": "RuntimeError",
+      "message": "2505.17025: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17065",
+      "error_type": "RuntimeError",
+      "message": "2505.17065: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17177",
+      "error_type": "RuntimeError",
+      "message": "2505.17177: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17210",
+      "error_type": "RuntimeError",
+      "message": "2505.17210: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17249",
+      "error_type": "RuntimeError",
+      "message": "2505.17249: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17271",
+      "error_type": "RuntimeError",
+      "message": "2505.17271: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17290",
+      "error_type": "RuntimeError",
+      "message": "2505.17290: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17296",
+      "error_type": "RuntimeError",
+      "message": "2505.17296: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17343",
+      "error_type": "RuntimeError",
+      "message": "2505.17343: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17379",
+      "error_type": "RuntimeError",
+      "message": "2505.17379: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17403",
+      "error_type": "RuntimeError",
+      "message": "2505.17403: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17447",
+      "error_type": "RuntimeError",
+      "message": "2505.17447: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17454",
+      "error_type": "RuntimeError",
+      "message": "2505.17454: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17688",
+      "error_type": "RuntimeError",
+      "message": "2505.17688: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17718",
+      "error_type": "RuntimeError",
+      "message": "2505.17718: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17753",
+      "error_type": "RuntimeError",
+      "message": "2505.17753: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17765",
+      "error_type": "RuntimeError",
+      "message": "2505.17765: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17809",
+      "error_type": "RuntimeError",
+      "message": "2505.17809: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17921",
+      "error_type": "RuntimeError",
+      "message": "2505.17921: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17991",
+      "error_type": "RuntimeError",
+      "message": "2505.17991: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.17996",
+      "error_type": "RuntimeError",
+      "message": "2505.17996: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18020",
+      "error_type": "RuntimeError",
+      "message": "2505.18020: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18029",
+      "error_type": "RuntimeError",
+      "message": "2505.18029: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18031",
+      "error_type": "RuntimeError",
+      "message": "2505.18031: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18072",
+      "error_type": "RuntimeError",
+      "message": "2505.18072: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18141",
+      "error_type": "RuntimeError",
+      "message": "2505.18141: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18147",
+      "error_type": "RuntimeError",
+      "message": "2505.18147: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18160",
+      "error_type": "RuntimeError",
+      "message": "2505.18160: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18196",
+      "error_type": "RuntimeError",
+      "message": "2505.18196: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    },
+    {
+      "arxiv_id": "2505.18291",
+      "error_type": "RuntimeError",
+      "message": "2505.18291: all recorded versions failed or were skipped",
+      "stage": "pipeline"
+    }
+  ],
+  "id_list": {
+    "count": 3001,
+    "file_name": "ids_rest_ok.txt",
+    "sha256": "064db93bcb69a44403f0e3c7b9d1feb403e96dc85ab6b1e4ab8fc3a30e59fd05",
+    "sha256_definition": "SHA-256 of unique IDs, sorted, joined by newline"
+  },
+  "label": "rest_r1",
+  "mode": "pipeline",
+  "notes": [
+    "peak_rss_bytes is the maximum sampled RSS of this process and its children during stage end_to_end; spikes shorter than the sampling interval can be missed (see process_lifetime_max_rss_bytes)."
+  ],
+  "output": {
+    "files": {
+      "bibtex.parquet": {
+        "bytes": 310728813,
+        "sha256": "6fa6ab952389f4c1b2c168d1415ec76084eea7c805e4519cfa4cb3f4bee79357"
+      },
+      "elements.parquet": {
+        "bytes": 200515675,
+        "sha256": "08841b701e96a52b64ac658b2c23b21e29091ac3a8873a1bcb0d306f57b6108d"
+      },
+      "hierarchy.parquet": {
+        "bytes": 21706739,
+        "sha256": "43198aefbfcfda4d82d3e857cbc22e2e813ed29df178478711e6d3aa60adb185"
+      },
+      "hierarchy_internal.parquet": {
+        "bytes": 32401182,
+        "sha256": "225802bca54f8d81ca061fa4ecf812978e6f4e3e6d346e6584d12e0e266faeb9"
+      }
+    },
+    "intermediate_parts_bytes": 574135786,
+    "parts_kept": false,
+    "total_bytes": 565352409
+  },
+  "peak_rss_bytes": 3264925696,
+  "peak_rss_bytes_whole_run": 3264925696,
+  "process_lifetime_max_rss_bytes": 3264991232,
+  "process_source": "__main__.run.<locals>.process",
+  "run_dir_name": "M1_rest_24120085",
+  "schema_version": 1,
+  "stages": {
+    "checksum": {
+      "calls": 1,
+      "peak_rss_bytes": 2895339520,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 2895339520,
+      "wall_seconds": 0.3532101330056321
+    },
+    "end_to_end": {
+      "calls": 1,
+      "peak_rss_bytes": 3264925696,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 82399232,
+      "wall_seconds": 2247.631127766006
+    },
+    "export_parts": {
+      "calls": 2936,
+      "peak_rss_bytes": 1697341440,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 85291008,
+      "wall_seconds": 56.66693204486364
+    },
+    "merge": {
+      "calls": 1,
+      "peak_rss_bytes": 1712713728,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 1305931776,
+      "wall_seconds": 23.702312877001532
+    },
+    "pipeline": {
+      "calls": 3001,
+      "peak_rss_bytes": 3264925696,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 82399232,
+      "wall_seconds": 2161.3703787558916
+    },
+    "validate": {
+      "calls": 1,
+      "peak_rss_bytes": 2921316352,
+      "peak_rss_source": "psutil_sampling",
+      "rss_start_bytes": 1686077440,
+      "wall_seconds": 19.817518757998187
+    }
+  },
+  "started_at_utc": "2026-12-02T23:26:56.063140+00:00",
+  "throughput": {
+    "mean_seconds_per_publication": {
+      "denominator": 3001,
+      "denominator_definition": "publications attempted (successful and failed); numerator is the wall seconds of stage end_to_end",
+      "numerator": 2247.631127766006,
+      "value": 0.748960722347886
+    },
+    "publications_per_second": {
+      "denominator": 2247.631127766006,
+      "denominator_definition": "wall seconds of stage end_to_end; numerator counts publications that finished without error",
+      "numerator": 2936,
+      "value": 1.30626416573888
+    },
+    "versions_per_second": {
+      "denominator": 2247.631127766006,
+      "denominator_definition": "wall seconds of stage end_to_end (processing, export, merge; excludes validation and checksums); numerator counts exported versions only",
+      "numerator": 4968,
+      "value": 2.210327103334726
+    }
+  },
+  "validation": {
+    "error_total": 0,
+    "passed": true,
+    "warning_total": 627
+  }
+}

@@ -48,14 +48,40 @@
     {
       "member": "24120085",
       "m1": "No original Colab benchmark report found in inspected public tree",
-      "m2": "No dedicated benchmark report found in inspected public tree"
+      "m2": "Measured local WSL2 passes (5 sequential passes covering the range, one record each); not Colab"
     }
   ],
   "source_files_sha256": {
     "24120027_M2_benchmark.json": "17727f3a32c28813afc8e6ae76d3652d414d3dd8dedb92900f82dccfb6d0f7fc",
     "24120046_M2_benchmark.json": "a0db24b3fdbdc60b79739460c47a8e4daea6f087796c4d3fcafe2503a112aa94",
     "24120058_M1_benchmark_status.json": "b759c399f9368cebdbc775a55a9124698f772263b59b5f8279de2e3bd4b13c7d",
-    "24120058_M2_benchmark.json": "ef64441ddf054c179eff01a58c4ec584f2d3f027207ed7153359ccc528e82324"
+    "24120058_M2_benchmark.json": "ef64441ddf054c179eff01a58c4ec584f2d3f027207ed7153359ccc528e82324",
+    "24120085_M2_benchmark_selected_r1.json": "4e918d7d96baca7bf6bdbcd82caf608958154b9be52e339f6b9f854f84301efe",
+    "24120085_M2_benchmark_autoreserve_r1.json": "594e29d68f4d0007fc8b4ed46002307b66cf4cfb19af517697e6af283626aa29",
+    "24120085_M2_benchmark_manual15_r2.json": "878ab24721cf89e68c8e21f36d653392dd31dc356ecc2db11f37a88ae2ff31ac",
+    "24120085_M2_benchmark_rest_r1.json": "0729bc95a62198b70470e50c4b5ecb4de90e28cffe947c968faebecb30416fd4",
+    "24120085_M2_benchmark_rest_d1_r1.json": "32f9ac23fb24e8f23b3097ea1b15871e7dd52b46b49c6aa77719083a6985be5b"
   },
-  "m1_existing_excerpts": "Existing Colab streaming/discard excerpts in m1_colab_time_ram.json are a separate source and are not overwritten by this audit."
+  "m1_existing_excerpts": "Existing Colab streaming/discard excerpts in m1_colab_time_ram.json are a separate source and are not overwritten by this audit.",
+  "local_passes_24120085": {
+    "ids_assigned": 5000,
+    "publications_with_m2_rows": 4617,
+    "overlapping_publications": 7,
+    "publications_kept_from_each_pass": {
+      "selected_r1": 500,
+      "autoreserve_r1": 100,
+      "manual15_r2": 15,
+      "rest_r1": 2722,
+      "rest_d1_r1": 1280
+    },
+    "source": "merge_report.json of the combined snapshot (absolute paths not copied)",
+    "labels": [
+      "selected_r1",
+      "autoreserve_r1",
+      "manual15_r2",
+      "rest_r1",
+      "rest_d1_r1"
+    ],
+    "note": "Source reports are copied verbatim from the pass output folders; the merged snapshot keeps seven publications from manual15_r2 although they were also processed in selected_r1. manual15_r1 (older code, replaced by r2) is not included."
+  }
 }

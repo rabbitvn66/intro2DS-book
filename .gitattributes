@@ -1,0 +1,2 @@
+# Preserve checksummed model-report bytes in Windows and Linux checkouts.
+book/data/m3/model_results/** text eol=lf

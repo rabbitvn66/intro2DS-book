@@ -1,0 +1,7 @@
+partition,pool,publications,publications_with_gt,publications_without_gt,entries,labeled_entries
+train,manual,12,12,0,1127,707
+train,auto,1992,1961,31,111291,37996
+valid,manual,4,4,0,345,254
+valid,auto,4,4,0,248,103
+test,manual,4,4,0,466,301
+test,auto,4,4,0,242,98

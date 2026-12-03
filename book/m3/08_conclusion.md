@@ -2,6 +2,8 @@
 title: 8. Conclusion & Key Findings
 short_title: 08. Conclusion
 label: m3-08-conclusion
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -31,7 +33,31 @@ Ba milestone giải quyết ba tầng vấn đề phụ thuộc lẫn nhau: đ�
 
 Số liệu thu thập xem [M1 — Chương 05: Kết quả thu thập dữ liệu](../m1/05_results.md). Kết quả parsing, dedup và kiểm thử chất lượng xem [M2 — Chương 08: Parsing Results & Data Quality](../m2/08_results_qa.md), hiệu năng xem [M2 — Chương 09: Performance Evaluation](../m2/09_performance.md). Các kết quả baseline, so sánh model, ablation, mask ID và MRR@5 theo từng nhóm được tập trung tại [M3 — Chương 06: Experiments & Evaluation](06_evaluation.md). Tình trạng dataset công bố xem [Chương 07 — Final Dataset & Reproducibility](07_dataset.md).
 
-Kết quả replay rule trên manual ở [chương gán nhãn](03_labelling.md) chỉ đánh giá rule trên phạm vi manual đó. Nó không thay thế MRR@5 của model, chất lượng toàn auto pool hoặc kiểm định dataset xuất cuối. Các nhận định về model và đóng góp của feature cần artifact đánh giá tương ứng; không suy từ việc code đã hỗ trợ train, masking hoặc ablation.
+Kết quả replay rule trên manual ở [chương gán nhãn](03_labelling.md) chỉ đánh giá rule trên phạm vi manual đó. MRR dưới đây thuộc snapshot nhãn của gói model; chênh lệch nhãn với replay được giữ riêng ở chương 6.
+
+```{code-cell} python
+:tags: [remove-input]
+import sys
+from pathlib import Path
+from IPython.display import display
+for base in [Path.cwd(), *Path.cwd().parents]:
+    if (base / "model_results.py").is_file():
+        sys.path.insert(0, str(base)); break
+import model_results as mr
+result = mr.load()
+metrics = result["metrics"]
+display(mr.table([{"Model chọn theo CV": mr.MODELS[metrics["selected_model"]["name"]],
+    "Paper test": metrics["test"]["papers_total"], "Entry test có GT": metrics["test"]["entries"],
+    "MRR@5": metrics["test"]["mrr_at_5"], "Manual MRR@5": metrics["test"]["manual"]["mrr_at_5"],
+    "Auto MRR@5": metrics["test"]["auto"]["mrr_at_5"]}],
+    decimals=["MRR@5", "Manual MRR@5", "Auto MRR@5"]))
+```
+
+Title baseline đạt điểm cao, còn chênh lệch giữa hai model học nhỏ trên tập
+test. Các phép bỏ nhóm hoặc che ID không cho thấy mọi feature đều làm điểm
+test tăng; kết quả này được giới hạn theo split và candidate pool đã đo.
+Điểm auto không thay thế precision của toàn auto pool, và manifest model
+không thay thế kiểm định dataset xuất cuối.
 
 ## 8.3. Hạn chế
 
@@ -39,7 +65,9 @@ Metadata Semantic Scholar có thể thiếu hoặc khác bibliography gốc; m�
 
 Tích Descartes theo publication vẫn có chi phí tăng theo m × n, đặc biệt với bibliography dài. Việc khử trùng lặp và kiểm tra đầy đủ candidate matrix giúp tránh lặp dữ liệu hoặc đánh giá trên pool bị cắt sai, nhưng không loại bỏ chi phí tính feature.
 
-Việc benchmark M2 trên Colab CPU và đánh giá M3 trên dữ liệu thực cần artifact đo độc lập. Test chức năng và validator schema không thay thế các phép đo thực nghiệm này.
+Số đo model gắn với report, checksum và môi trường thư viện của lần chạy;
+benchmark M2 giữ phạm vi thực nghiệm riêng. Test chức năng và validator schema
+không thay thế việc đánh giá xếp hạng trên GT hoặc đối chiếu nội dung nguồn.
 
 ## 8.4. Điều kiện sử dụng và bàn giao
 

@@ -1,0 +1,77 @@
+{
+  "selected_model": "lightgbm_ranker",
+  "predictions": 113719,
+  "publications": 2020,
+  "labeled_entries": 39459,
+  "manual_gt": 1262,
+  "replay_manual_gt": 1264,
+  "label_snapshot_differences": [
+    {
+      "member_id": "24120046",
+      "arxiv_id": "2507.12511",
+      "citation_key": "ott2025decision",
+      "replay_gt": "2502.16408",
+      "model_gt": null,
+      "partition": "train"
+    },
+    {
+      "member_id": "24120046",
+      "arxiv_id": "2507.13046",
+      "citation_key": "Cunha:2019dwb",
+      "replay_gt": "1904.09997",
+      "model_gt": null,
+      "partition": "train"
+    }
+  ],
+  "inputs": {
+    "auto_publications": {
+      "path": "/home/thuylinh/m3work/merged/model_input/auto_publications.parquet",
+      "rows": 2000
+    },
+    "labels": {
+      "path": "/home/thuylinh/m3work/merged/model_input/labels.parquet",
+      "rows": 39459
+    },
+    "manual_publications": {
+      "path": "/home/thuylinh/m3work/merged/model_input/manual_publications.parquet",
+      "rows": 20
+    },
+    "pairs": {
+      "path": "/home/thuylinh/m3work/merged/model_input/pairs.parquet",
+      "rows": 3254681
+    },
+    "queries": {
+      "path": "/home/thuylinh/m3work/merged/model_input/queries.parquet",
+      "rows": 113719
+    },
+    "splits": {
+      "path": "/home/thuylinh/m3work/merged/model_input/splits.parquet",
+      "rows": 2020
+    }
+  },
+  "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "seed": 2026,
+  "test_entries": 399,
+  "test_papers": 8,
+  "mrr_at_5": 0.995405179615706,
+  "test_ci95": {
+    "high": 1.0,
+    "level": 0.95,
+    "low": 0.9894630959472279,
+    "n_boot": 1000
+  },
+  "test_rank_histogram": {
+    "1": 396,
+    "3": 2,
+    "2": 1
+  },
+  "verified": {
+    "output_checksums": true,
+    "prediction_keys_and_top5": true,
+    "mrr_recomputed": true,
+    "paper_ci_recomputed": true,
+    "cv_papers_in_train": true,
+    "original_training_inputs": false
+  },
+  "scope": "One completed shared model run, not an independent reproduction of training or final six-table dataset validation."
+}

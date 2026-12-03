@@ -143,7 +143,7 @@
     },
     "scope": "JSON/JSONL only; actual TeX and source archive bytes are not included in this shared folder. Source sizes and statuses are reported from manifest/audit, not remeasured from absent assets."
   },
-  "m2_definition": "Merged Parquet coverage measured independently; no_tex/failure version counts from five source QA reports whose only overlap consists of seven usable selected/manual papers. The complete 178 failed-version examples and all publication registries are retained: without-output publications having any failed version are failed (88); all remaining without-output publications have only no_tex (295), since skipped=0. Strict ok/partial remain unknown. Benchmark counts 85 all-failed/skipped publications, excluding three mixed failed/no_tex publications. Bibliography after count is merged table rows, not unique scholarly works.",
+  "m2_definition": "Publication/version statuses from processing reports selected in the merged-Parquet snapshot order; each usable version matches an independently read table root. Pre-dedup BibTeX counts for overlapping publications are not provided.",
   "m2_source_evidence": [
     {
       "name": "bibtex.parquet",
@@ -696,5 +696,93 @@
     }
   },
   "shared_readme_sha256": "f7832b6bb9659c95fe21401b9fb941171fa1649b2f056239b452f036d35f83cc",
-  "counts_are_report_or_table_measurements": true
+  "counts_are_report_or_table_measurements": true,
+  "m2_processing_reports": {
+    "name": "m2_processing_reports.tar.gz",
+    "file_id": "1R1NRiANxtB9Vlv-pz4pUza0a-IWKozDJ",
+    "bytes": 16983881,
+    "sha256": "baf12648c211840cccb7ad98867a2446bbda1c3bb9d14b4ef8f529172c6844e7",
+    "selection_order": [
+      "selected_r1",
+      "autoreserve_r1",
+      "manual15_r2",
+      "rest_r1",
+      "rest_d1_r1"
+    ],
+    "members": [
+      {
+        "run": "autoreserve_r1",
+        "path": "m2_autoreserve/autoreserve_r1/processing_report.json",
+        "bytes": 3960061,
+        "sha256": "0fbabc2d3ce51f93aabb5dfef816fd26dfd73c23225b18235f6b088074b80807",
+        "publications": 100
+      },
+      {
+        "run": "manual15_r2",
+        "path": "m2_manual15/manual15_r2/processing_report.json",
+        "bytes": 688140,
+        "sha256": "b3e1911526c1f2a56ed3684bd7ce46286f3cf3ef2f3402128d3797c4353cf14c",
+        "publications": 15
+      },
+      {
+        "run": "rest_r1",
+        "path": "m2_rest/rest_r1/processing_report.json",
+        "bytes": 96156843,
+        "sha256": "b7cf104537a06d96d573d4cdcbf6401ea7b630857efa2707304108d3215c985f",
+        "publications": 3001
+      },
+      {
+        "run": "rest_d1_r1",
+        "path": "m2_rest_d1/rest_d1_r1/processing_report.json",
+        "bytes": 44187467,
+        "sha256": "adb5ee6c0f8e120c01645056ad206cab32a7ed0fafe695fdfe33c0e193bb4488",
+        "publications": 1384
+      },
+      {
+        "run": "selected_r1",
+        "path": "m2_selected/selected_r1/processing_report.json",
+        "bytes": 20856684,
+        "sha256": "7d75d798dccdcdddc7de5fc8e577f97533acfaa13a893779dda3b41e703881dc",
+        "publications": 507
+      }
+    ],
+    "publication_status": {
+      "partial": 2456,
+      "ok": 2161,
+      "no_tex": 295,
+      "failed": 88
+    },
+    "version_status": {
+      "partial": 3777,
+      "ok": 4405,
+      "failed": 178,
+      "no_tex": 454
+    },
+    "output_version_identity_matches": true,
+    "failure_version_identity_matches": true
+  },
+  "m2_partial_qa": {
+    "member": "24120085",
+    "assigned_publications": 5000,
+    "validator_batches": 1,
+    "validator_passed": true,
+    "structural_errors": 0,
+    "validator_warnings": 1444,
+    "partial_publications": 2456,
+    "partial_with_elements": 2456,
+    "partial_with_hierarchy": 2456,
+    "partial_without_bibtex": 32,
+    "partial_missing_citation_keys": 124,
+    "partial_missing_citation_keys_total": 1442,
+    "usable_roots": 8182,
+    "versions_with_hierarchy": 8182,
+    "root_only_versions": [],
+    "reported_partial_versions": 3777,
+    "bib_review_partial_publications": 1117,
+    "unresolved_conditional_partial_publications": 363,
+    "include_issue_partial_publications": 60,
+    "partial_versions_with_affecting_reason": 3777,
+    "scope": "Read-only QA of unchanged checksum-verified merged Parquet and publication/version diagnostics; no parser rerun or semantic full-text manual audit.",
+    "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc"
+  }
 }

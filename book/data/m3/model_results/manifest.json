@@ -1,0 +1,92 @@
+{
+  "commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+  "complete": true,
+  "input_sha256": {
+    "auto_publications": {
+      "auto_publications.parquet": "756663c94554e4815dd591c2ae35df661edd4af451c721f9f28bcc3594149329"
+    },
+    "labels": {
+      "labels.parquet": "76814101f7c90ae78834a045d1eb31bf70d11fb1bda8934aef53d5999fd2c3ee"
+    },
+    "manual_publications": {
+      "manual_publications.parquet": "94536f3f396905dc2165f7b542e904a671da0d3a61883496f34d9746fe0b8abb"
+    },
+    "pairs": {
+      "pairs.parquet": "ffceb20ad930f2f236f0094f75985515a2fda95437443ef40a1642b757b5881f"
+    },
+    "queries": {
+      "queries.parquet": "c4d820ee6d2e733a1e358e256e8a2371d5f988d56a0f7f77f28dcb8822ed54bc"
+    },
+    "splits": {
+      "splits.parquet": "b9289fe45e26aeb261cd30d9a8627787c9200d06e59cec341a2020117d4d161a"
+    }
+  },
+  "label_meta_sha256": "adf30ff8de368db1ff371c7390ead08cc65c3bfae75c1d8c2d0185d965e17897",
+  "masked_pairs_sha256": {
+    "0.0": {
+      "pairs.parquet": "8c6fecfe31f37e1df1dc5935a3dec8fd5192ffd9f741b5f9277280f945fb370d"
+    },
+    "0.25": {
+      "pairs.parquet": "ba950af21b5b349ea362d1dd96ffe631ca39fb12e64108749a104f0ce118f59c"
+    },
+    "0.5": {
+      "pairs.parquet": "142fad85680224c97de4d26a1d5da3043b94964a2154fc14e9aa0a261377bf06"
+    },
+    "1.0": {
+      "pairs.parquet": "a888adf356261c1346e517177384b407158eb843d9acbdf9dbb90e2f31d6fea0"
+    }
+  },
+  "output_sha256": {
+    "experiments.json": "333bb902d81f7b89cf4d1244b2a882a757b3ce29c4f4519d3097cb7e6bbc016f",
+    "handoff_G4.md": "0ce8ebca5189b716efb4e0dd4978ca4c2ee8316e77a0f6ad520af84c8ef19112",
+    "metrics.json": "0e8899dc6f7c156eb5e888d0ff0f3cf0771281d84bb9bd7d84af120beef2d063",
+    "predictions.parquet": "019db100c4b182eaadcae7eeaff84abaf9711b13a28694a6fd367964fd0070d5"
+  },
+  "prepared_input": {
+    "labeling_manifest_sha256": "8330b58e81be1f16311df829e238eedaa507669081b413187b4eab92c741748b",
+    "mask_source_sha256": {
+      "bibtex": {
+        "bibtex.parquet": "320994cd49c0b4b44547f60239a11f304ec9b6a834f6615a153440893c7d5ecc"
+      },
+      "crawl_status": {
+        "crawl_status.parquet": "6022de57f7199e57c859a24a472d535c139c74afbf76dacdbb7d2635c4a30d60"
+      },
+      "papers": {
+        "papers.parquet": "73f7eb57391079922ba73939966b90ae5306cb1666f9960a00b519cfd353bca6"
+      },
+      "queries": {
+        "queries.parquet": "ee272c407700d7d1c2baeccb8cc246f2b1ec99529137beb5a09b90e7cd66b49d"
+      },
+      "references": {
+        "references.parquet": "bce75cf24cb14c36e8fde73335e764ad4510784b23d31eeda195b3dd63d86254"
+      }
+    },
+    "output_sha256": {
+      "auto_publications.parquet": "756663c94554e4815dd591c2ae35df661edd4af451c721f9f28bcc3594149329",
+      "label_meta.csv": "adf30ff8de368db1ff371c7390ead08cc65c3bfae75c1d8c2d0185d965e17897",
+      "labels.parquet": "76814101f7c90ae78834a045d1eb31bf70d11fb1bda8934aef53d5999fd2c3ee",
+      "manual_publications.parquet": "94536f3f396905dc2165f7b542e904a671da0d3a61883496f34d9746fe0b8abb",
+      "pairs.parquet": "ffceb20ad930f2f236f0094f75985515a2fda95437443ef40a1642b757b5881f",
+      "queries.parquet": "c4d820ee6d2e733a1e358e256e8a2371d5f988d56a0f7f77f28dcb8822ed54bc",
+      "splits.parquet": "b9289fe45e26aeb261cd30d9a8627787c9200d06e59cec341a2020117d4d161a"
+    },
+    "source_sha256": {
+      "auto_publications.parquet": "756663c94554e4815dd591c2ae35df661edd4af451c721f9f28bcc3594149329",
+      "label_meta.csv": "adf30ff8de368db1ff371c7390ead08cc65c3bfae75c1d8c2d0185d965e17897",
+      "labels.parquet": "76814101f7c90ae78834a045d1eb31bf70d11fb1bda8934aef53d5999fd2c3ee",
+      "manual_publications.parquet": "94536f3f396905dc2165f7b542e904a671da0d3a61883496f34d9746fe0b8abb",
+      "pairs.parquet": "8c6fecfe31f37e1df1dc5935a3dec8fd5192ffd9f741b5f9277280f945fb370d",
+      "queries.parquet": "ee272c407700d7d1c2baeccb8cc246f2b1ec99529137beb5a09b90e7cd66b49d",
+      "splits.parquet": "b9289fe45e26aeb261cd30d9a8627787c9200d06e59cec341a2020117d4d161a"
+    },
+    "stage": "prepare_model_input",
+    "version": 1
+  },
+  "prepared_input_manifest_json": "{\n  \"labeling_manifest_sha256\": \"8330b58e81be1f16311df829e238eedaa507669081b413187b4eab92c741748b\",\n  \"mask_source_sha256\": {\n    \"bibtex\": {\n      \"bibtex.parquet\": \"320994cd49c0b4b44547f60239a11f304ec9b6a834f6615a153440893c7d5ecc\"\n    },\n    \"crawl_status\": {\n      \"crawl_status.parquet\": \"6022de57f7199e57c859a24a472d535c139c74afbf76dacdbb7d2635c4a30d60\"\n    },\n    \"papers\": {\n      \"papers.parquet\": \"73f7eb57391079922ba73939966b90ae5306cb1666f9960a00b519cfd353bca6\"\n    },\n    \"queries\": {\n      \"queries.parquet\": \"ee272c407700d7d1c2baeccb8cc246f2b1ec99529137beb5a09b90e7cd66b49d\"\n    },\n    \"references\": {\n      \"references.parquet\": \"bce75cf24cb14c36e8fde73335e764ad4510784b23d31eeda195b3dd63d86254\"\n    }\n  },\n  \"output_sha256\": {\n    \"auto_publications.parquet\": \"756663c94554e4815dd591c2ae35df661edd4af451c721f9f28bcc3594149329\",\n    \"label_meta.csv\": \"adf30ff8de368db1ff371c7390ead08cc65c3bfae75c1d8c2d0185d965e17897\",\n    \"labels.parquet\": \"76814101f7c90ae78834a045d1eb31bf70d11fb1bda8934aef53d5999fd2c3ee\",\n    \"manual_publications.parquet\": \"94536f3f396905dc2165f7b542e904a671da0d3a61883496f34d9746fe0b8abb\",\n    \"pairs.parquet\": \"ffceb20ad930f2f236f0094f75985515a2fda95437443ef40a1642b757b5881f\",\n    \"queries.parquet\": \"c4d820ee6d2e733a1e358e256e8a2371d5f988d56a0f7f77f28dcb8822ed54bc\",\n    \"splits.parquet\": \"b9289fe45e26aeb261cd30d9a8627787c9200d06e59cec341a2020117d4d161a\"\n  },\n  \"source_sha256\": {\n    \"auto_publications.parquet\": \"756663c94554e4815dd591c2ae35df661edd4af451c721f9f28bcc3594149329\",\n    \"label_meta.csv\": \"adf30ff8de368db1ff371c7390ead08cc65c3bfae75c1d8c2d0185d965e17897\",\n    \"labels.parquet\": \"76814101f7c90ae78834a045d1eb31bf70d11fb1bda8934aef53d5999fd2c3ee\",\n    \"manual_publications.parquet\": \"94536f3f396905dc2165f7b542e904a671da0d3a61883496f34d9746fe0b8abb\",\n    \"pairs.parquet\": \"8c6fecfe31f37e1df1dc5935a3dec8fd5192ffd9f741b5f9277280f945fb370d\",\n    \"queries.parquet\": \"ee272c407700d7d1c2baeccb8cc246f2b1ec99529137beb5a09b90e7cd66b49d\",\n    \"splits.parquet\": \"b9289fe45e26aeb261cd30d9a8627787c9200d06e59cec341a2020117d4d161a\"\n  },\n  \"stage\": \"prepare_model_input\",\n  \"version\": 1\n}\n",
+  "prepared_input_manifest_sha256": "fcafc72bfa9c73fcc6fa3b375b4cc5bbec732b728a15ec11bddd3ec35c2d19e9",
+  "scope": "all_entries",
+  "seed": 2026,
+  "selected_model": "lightgbm_ranker",
+  "stage": "run_tv3",
+  "version": 1
+}

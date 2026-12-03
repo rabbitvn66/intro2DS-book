@@ -41,7 +41,7 @@ flowchart LR
 | Gathering | Chọn root có bằng chứng, theo include đang hoạt động, ghi tệp đã dùng và cảnh báo dependency |
 | Bibliography | Đọc nguồn bibliography được hỗ trợ, hợp nhất field/key qua version; ghi xung đột cần review |
 | Hierarchy và chuẩn hóa | Dựng cây từng version; giữ nội dung được hỗ trợ, chuẩn hóa toán và citation; không đưa references vào cây thân bài |
-| Dedup và export | Dùng lại element có nội dung đã làm sạch trùng nhau, xuất cạnh theo version và BibTeX thống nhất |
+| Dedup và export | Đối chiếu exact `(kind, content)` và occurrence để dùng lại ID qua version; root riêng từng version, xuất cạnh theo version và BibTeX thống nhất |
 | QA | Phân biệt kết quả đủ, một phần, nguồn rỗng và lỗi; kiểm tra schema/khóa/đồ thị, giữ provenance |
 
 ## 1.3. Đầu ra và ranh giới giữa các milestone
@@ -56,7 +56,9 @@ Root không có parent. Một element có thể gắn với parent khác ở cá
 
 ## 1.4. Cách đọc số liệu và mức bằng chứng
 
-Các phép đo trình bày trong sách gồm pilot QA offline 60 publication và snapshot 5.000 publication của `24120058`. Hai tập có phạm vi và phiên bản xử lý khác nhau; không cộng chúng thành kết quả toàn nhóm, cũng không dùng snapshot lịch sử để kết luận chất lượng code hiện tại. Số liệu của từng tập được trình bày ở [profiling](07_profiling.md); phân tích kết quả và hiệu năng thuộc chương 8–9.
+Các kết quả theo range được đọc từ `data/corpus_results/` tại [chương 8](08_results_qa.md), kèm nguồn snapshot và phạm vi coverage. Pilot kiểm tra chức năng không được gộp vào corpus toàn range hoặc dùng thay số đo trên corpus đó. [Profiling](07_profiling.md) khảo sát cấu trúc đầu vào từ artifact riêng; nó không thay thế trạng thái xử lý, validator hay benchmark parser.
+
+Coverage M1 và M2 cần được đọc riêng. State thu thập có thể chứng minh một ID đã được thử nhưng chưa có corpus bàn giao; nếu report M2 không có record cho ID đó thì giữ trạng thái thiếu output, không tự gán parser `failed` hoặc `no_tex`. Nguyên nhân download và References cũng phải phân biệt, vì lỗi S2 không tự chứng minh source TeX không có.
 
 Báo cáo cần tách ba câu hỏi: parser đã chạy tới những version nào; bao nhiêu version hoàn tất không còn vấn đề ảnh hưởng; và dữ liệu xuất có thỏa cấu trúc không. Validator đạt chỉ trả lời các kiểm tra được thực hiện, không chứng minh mọi câu, công thức hay bibliography đều được khôi phục chính xác. Benchmark cuối cần đo wall time parser đầu–cuối, thời gian/publication, RAM cực đại và kích thước đầu ra trên Colab CPU; không thay các số này bằng thời gian crawl M1.
 

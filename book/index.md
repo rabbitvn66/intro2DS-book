@@ -4,13 +4,13 @@ title: Tổng quan
 
 # arXiv Project — Nhóm 5 (intro2DS)
 
-Báo cáo Jupyter Book cho đồ án môn học **Nhập môn Khoa học Dữ liệu** (Introduction to Data Science). Toàn bộ nội dung sách được cập nhật và mở rộng xuyên suốt các mốc Milestone của đồ án.
+Báo cáo Jupyter Book cho đồ án môn học **Nhập môn Khoa học Dữ liệu** (Introduction to Data Science), trình bày luồng xử lý từ thu thập nguồn đến dữ liệu có cấu trúc và đối sánh tham chiếu. Mô tả triển khai được phân biệt với phạm vi dữ liệu và kết quả thực nghiệm của từng snapshot.
 
-| Milestone | Nội dung chính | Trạng thái |
+| Milestone | Nội dung chính | Phạm vi đầu ra |
 |:--|:--|:--|
-| [Milestone 1](#m1-01-overview) | **Milestone 1 — Data Crawling**: Giải quyết danh sách ID, tải toàn bộ mã nguồn $\LaTeX$ cho mọi phiên bản, thu thập dữ liệu trích dẫn có cấu trúc. | Đã hoàn thành |
-| [Milestone 2](#m2-index) | **Milestone 2 — Data Parsing**: Phân tích cây cấu trúc tài liệu $\LaTeX$, chuẩn hoá nội dung và khử trùng lặp dữ liệu. | Đã cập nhật kết quả pilot |
-| [Milestone 3](#m3-index) | **Milestone 3 — Machine Learning & Dataset**: Huấn luyện mô hình đối sánh trích dẫn và công bố tập dữ liệu chuẩn trên Hugging Face. | Đang xây dựng nội dung báo cáo |
+| [Milestone 1](#m1-01-overview) | **Data Crawling**: khám phá các version, tải và bảo toàn nguồn, thu thập metadata trích dẫn. | Corpus, trạng thái công đoạn, audit và provenance theo snapshot |
+| [Milestone 2](#m2-index) | **Data Parsing**: thu gom nguồn, dựng hierarchy, chuẩn hóa và khử trùng lặp. | `elements`, `hierarchy`, `bibtex` cùng coverage/diagnostics |
+| [Milestone 3](#m3-index) | **Reference Matching & Dataset**: tạo ứng viên, gán nhãn, chia tập, xếp hạng và xuất dữ liệu. | Contract nhãn/predictions và dataset; kết quả model/công bố cần artifact xác minh riêng |
 
 ---
 

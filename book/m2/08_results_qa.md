@@ -60,8 +60,11 @@ của report. Publication toàn `no_tex` được ghi riêng, không cộng vào
 
 ## 8.2. Kết quả theo publication
 
-Mẫu số của cả hai tỷ lệ là **toàn bộ ID được giao**. ID không được thử hoặc không
-có nguồn M1 vẫn ở mẫu số. Chỉ đưa các range có số liệu vào tổng.
+Mẫu số của cả hai tỷ lệ là **toàn bộ ID được giao**. ID không có nguồn hoặc không
+có output M2 vẫn ở mẫu số. Với 44 ID của `24120058`, [state/retry M1](../m1/05_results.md#m1-05-collection-audit)
+xác nhận đã xử lý ở upstream nhưng chưa có output trong snapshot M2. Giữ chúng
+ở nhóm thiếu kết quả, không tự gán parser `failed` hay `no_tex`. Chỉ đưa các
+range có số liệu vào tổng.
 
 ```{code-cell} python
 :tags: [remove-input]

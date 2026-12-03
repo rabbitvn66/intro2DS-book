@@ -35,7 +35,9 @@ Các số liệu thu thập và thực nghiệm được trình bày ở [kết 
 
 Giữ archive, `original_assets/`, `m1_source/` và `source/` làm tăng chi phí lưu trữ. Tỷ lệ giảm byte corpus không phải tỷ lệ giảm toàn bộ dung lượng đĩa; chi phí chuyển đổi và kiểm định cần số đo cùng phạm vi run.
 
-Các chỉ số parsing, chất lượng nhãn và MRR không được suy từ trạng thái M1 `ok`. Tương tự, `run_status=completed` chỉ mô tả điều phối đã kết thúc; `partial` của extraction vẫn phải đi cùng nguồn kể cả khi validator không ghi error.
+Các chỉ số parsing, chất lượng nhãn và MRR không được suy từ trạng thái M1 `ok`. `run_status=completed` chỉ mô tả điều phối đã kết thúc. Nguồn extraction `partial` vẫn được giữ kèm diagnostics, nhưng không được tính là hoàn tất nguồn; validator publication hiện tại ghi error `CORE_ASSETS_SKIPPED` và trả `failed`, dù bước kiểm tra manifest có thể chỉ ghi warning.
+
+Trạng thái của một stage và việc publication có mặt trong corpus bàn giao là hai điều kiện khác nhau. Với range `24120058`, evidence state/retry xác nhận 44 ID đã được xử lý nhưng không được bổ sung vào corpus; một số chỉ lỗi References, nên không gọi toàn bộ nhóm này là không tải được source. Các bản ghi attempt phục vụ truy nguyên, không thay thế nguồn/manifest còn thiếu trong snapshot bàn giao. Phạm vi và nguyên nhân được đối chiếu tại [kết quả thu thập](05_results.md#m1-05-collection-audit).
 
 ## 7.3. Hợp đồng bàn giao sang M2
 

@@ -13,7 +13,7 @@ kernelspec:
 
 # 3. Các bước trong Pipeline
 
-Quy trình thu thập dữ liệu (crawling pipeline) được xây dựng theo kiến trúc phân tách rõ ràng thành 5 công đoạn liên hoàn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn đảm nhiệm một vai trò chuyên biệt và được đo kiểm nghiêm ngặt.
+Quy trình thu thập dữ liệu (crawling pipeline) gồm 5 công đoạn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn có đầu vào, trạng thái và bản ghi riêng để theo dõi kết quả xử lý; kiểm định corpus đối chiếu hợp đồng giữa các công đoạn.
 
 ---
 

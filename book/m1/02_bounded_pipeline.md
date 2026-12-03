@@ -215,7 +215,7 @@ Việc kiểm tra trạng thái bão hòa trước khi Prefetch giúp tránh tí
 
 ## 2.6. Các tham số điều phối
 
-| Tham số | Mặc định trong code | Cấu hình thực nghiệm | Ý nghĩa |
+| Tham số | Mặc định trong code | Ví dụ cấu hình | Ý nghĩa |
 |:---|---:|---:|:---|
 | `discovery_batch_size` | 20 | 20 | Số ID trong một batch |
 | `pipeline_max_inflight` | 4 | 5 | Số publication chưa hoàn tất tối đa |
@@ -224,7 +224,7 @@ Việc kiểm tra trạng thái bão hòa trước khi Prefetch giúp tránh tí
 | `pipeline_extract_workers` | 1 | 2 | Số worker thực hiện Extract |
 | `pipeline_prefetch_remaining` | 5 | 5 | Ngưỡng kích hoạt Prefetch |
 
-Các tham số được lựa chọn dựa trên kết quả thực nghiệm về thời gian xử lý, mức sử dụng bộ nhớ và tỷ lệ hoàn thành.
+Các giá trị ví dụ mô tả một cấu hình được code hiện tại hỗ trợ, không phải bằng chứng mọi giá trị đã được kiểm chứng trong pilot. Số Extract worker độc lập với số luồng gửi request; điều kiện thực thi của từng run phải đọc từ cấu hình và code gắn với run đó. Phạm vi cấu hình của các số đo ở chương 6 được phân biệt với ví dụ cấu hình này.
 
 
 

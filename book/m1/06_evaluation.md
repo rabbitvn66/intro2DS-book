@@ -183,23 +183,23 @@ Vì mỗi phương án chỉ được thực hiện một lần, kết quả ch�
 Tuy nhiên, xét trên mức độ hoàn thành, thời gian thực hiện và khả năng tích hợp với pipeline, nhóm lựa chọn arXiv API kết hợp HTTP Download làm bộ công cụ chính.
 
 
-## 6.2. Từ baseline tuần tự đến ba cách tổ chức đồng thời
+## 6.2. Ba cách tổ chức xử lý đồng thời
 
-Sau khi chọn arXiv API + HTTP, nhóm thay cách điều phối công việc. Các hàm extraction, references và storage vẫn giữ mục tiêu xử lý chung; thứ tự và khả năng chồng lấp giữa các paper/stage phụ thuộc phương án. Vì vậy, tiêu chí chính là **wall time từ bắt đầu đến khi mọi ID kết thúc**.
+Trên bộ công cụ arXiv API + HTTP, nhóm đối chiếu ba cách điều phối công việc. Các hàm extraction, references và storage giữ mục tiêu xử lý chung; thứ tự và khả năng chồng lấp giữa các paper/stage phụ thuộc phương án. Tiêu chí chính là **wall time từ bắt đầu đến khi mọi ID kết thúc**.
 
 | Phương án | Cách xử lý đã kiểm tra từ source | Setting dùng trong các pilot |
 |---|---|---|
 | **Batch lanes** | Discovery theo batch. Với từng paper, references chạy song song nhánh download → extract; chờ hai nhánh xong mới storage. Vòng paper không dùng pool nhiều paper. | discovery batch size = 20. |
-| **Bounded pipeline** | Một producer thực hiện discovery/download; pool extract và một consumer references chồng lấp công việc giữa các paper. Chỉ storage khi hai consumer hoàn tất; semaphore giới hạn paper đang xử lý. | Max inflight = **5**, extract workers = **2**, references worker = 1; extract queue = 2, references queue = 4, prefetch remaining = 5; discovery batch size = 20. |
+| **Bounded pipeline** | Một producer thực hiện discovery/download; một Extract worker và một References worker chồng lấp công việc giữa các paper. Chỉ storage khi hai nhánh hoàn tất; semaphore giới hạn paper đang xử lý. | Max inflight = **5**; extract queue = 2, references queue = 4, prefetch remaining = 5; discovery batch size = 20. Commit nguồn ghi trong artifact tạo một Extract worker. |
 | **Parallel papers** | Pool xử lý nhiều paper. Trong mỗi paper, extract → references → storage tuần tự sau download; khóa dùng chung giới hạn truy cập arXiv và references. | `max_workers` = **2**; discovery batch size mặc định = 1 trong snapshot thực nghiệm. |
 
-Các setting trên là kết quả đã chọn sau khảo sát nhiều giá trị trên cùng tập ID. Nhóm chỉ trình bày các pilot kiểm chứng setting cuối, không trình bày grid tuning. Số worker extract và số worker paper là hai khái niệm khác nhau.
+Điều kiện thực nghiệm được đối chiếu với `source_commits` của từng tập trong `data/evaluation_benchmarks.json`. Code Bounded tại [commit gắn với các số đo](https://github.com/qaztyhn/intro2DS/blob/2c7d4c4fca536f6cf634d520f0c976409715bd1f/src/pipeline.py) tạo một Extract worker, không đọc khóa `pipeline_extract_worker` có trong phần setting của artifact. Vì vậy các số đo này không được gán cho cấu hình hai Extract worker hoặc dùng làm bằng chứng đã tối ưu số worker. Code hiện tại hỗ trợ `pipeline_extract_workers`; đó là khả năng cấu hình, cần phân biệt với điều kiện đã được ghi cho pilot. Số worker extract và số worker paper cũng là hai khái niệm khác nhau.
 
 **Quy tắc đo:** cùng tập ID và thứ tự trong từng đợt; cold application cache, output/run ID riêng; cùng pacing/retry và chế độ references không API key. Các run chạy tuần tự, xáo thứ tự cấu hình theo vòng; không loại run chậm hoặc paper lỗi. RAM là RSS của cây tiến trình do ResourceMonitor đo; mỗi thanh RAM là trung bình đỉnh của các run, không phải một đỉnh toàn bộ các lần chạy.
 
 Các bảng dùng trung bình và **độ lệch chuẩn mẫu (SD)** qua các run, không phải sai số chuẩn. Thành công trong pilot là validation đạt; khác tiêu chí hoàn tất metadata/source ở mục 5.1. Với n ID/run và k lần lặp, mẫu số tỷ lệ là n × k lượt paper, không phải số paper duy nhất.
 
-## 6.3. Kiểm chứng ba cấu hình đã chốt
+## 6.3. Đối chiếu trên tập 40 ID
 
 Mỗi cấu hình chạy **5 lần**, tổng 15 run. Đây là tập 40 ID của đợt pilot xử lý đồng thời, khác tập đối chiếu B/K/D1 trước đó; nhóm không dùng hai tập để suy ra trực tiếp mức tăng tốc từ baseline sang đa luồng.
 
@@ -214,9 +214,9 @@ print(f"Bounded thấp hơn Batch trung bình {gap40:.3f} s ({100*gap40/s40.loc[
 
 Cả ba phương án đều đạt 38/40 paper trong từng run. Hai ID `2507.15396` và `2507.16398` thất bại tại references với `NOT_FOUND`, nên tỷ lệ của mỗi cấu hình là 190/200 lượt paper. Bounded có wall time trung bình thấp nhất, nhưng chênh lệch với Batch chỉ khoảng một giây và nhỏ so với độ biến thiên quan sát được. RAM của hai phương án cũng gần nhau; Batch có SD wall nhỏ hơn trong đợt này.
 
-Parallel papers chậm hơn rõ rệt trong pilot 40 ID dù cùng kết quả crawl. Nhóm tiếp tục kiểm chứng **Batch và Bounded** trên 100 ID. Đây là quyết định nhằm thu hẹp phương án cho bước tiếp.
+Trong pilot 40 ID này, Parallel papers có wall time cao hơn dù cùng số paper đạt validation. Phép đối chiếu Batch và Bounded trên 100 ID được báo riêng theo tập ID và số lượt lặp, không suy ra kết quả của nó từ pilot 40 ID.
 
-## 6.4. Pilot 100 ID, đợt 1: giữ nguyên lượt biến thiên lớn
+## 6.4. Pilot 100 ID với ba lượt lặp
 
 Batch và Bounded mỗi cấu hình chạy **3 lần** trên cùng 100 ID. Tập 100 ID khác tập pilot 40 ID; mọi so sánh hiệu năng được thực hiện giữa các cấu hình trong cùng đợt.
 
@@ -236,7 +236,7 @@ display(first_runs.style.hide(axis="index").format({"Wall time (s)":"{:.3f}"}))
 
 Ở đợt này, Batch có trung bình wall time thấp hơn. Tuy nhiên, Bounded vòng 1 kéo dài 1.786,047 giây, chỉ đạt 89/100 và ghi nhận 37 attempt HTTP 429 cùng 70 attempt NETWORK_ERROR ở download. Hai run Bounded sau đạt 100/100, với wall time quanh 512–525 giây. Batch vòng 1 cũng có lỗi tải và đạt 97/100; hai vòng sau đạt 100/100.
 
-Các quan sát này phù hợp với giả thuyết thời gian chờ/retry dịch vụ bên ngoài góp phần làm tăng biến thiên. Chúng **không tách được chính xác phần ảnh hưởng của mạng khỏi cách điều phối**. Bounded vòng 1 được giữ trong trung bình và SD, không bị loại để cải thiện kết quả. Với độ biến thiên lớn và chỉ ba run, nhóm chưa chốt lựa chọn từ đợt này mà thực hiện thêm một đợt độc lập.
+Các quan sát này phù hợp với giả thuyết thời gian chờ/retry dịch vụ bên ngoài góp phần làm tăng biến thiên. Chúng **không tách được chính xác phần ảnh hưởng của mạng khỏi cách điều phối**. Bounded vòng 1 được giữ trong trung bình và SD, không bị loại để cải thiện kết quả. Ba lượt có độ biến thiên lớn chưa đủ để kết luận một phương án nhanh hơn ổn định.
 
 Tổng thời gian thao tác từng stage dưới đây được tính lại từ từng run. Discovery gồm cả batch và thao tác từng paper; các stage chồng lấp, nên không cộng chúng để suy ra wall time.
 
@@ -245,7 +245,7 @@ Tổng thời gian thao tác từng stage dưới đây được tính lại t�
 show_stages("pilot100_first")
 ```
 
-## 6.5. Pilot 100 ID, đợt 2: tăng số lần lặp và kiểm thử lần cuối
+## 6.5. Pilot 100 ID với năm lượt lặp
 
 Giữ nguyên setting và cùng tập 100 ID của đợt 1, nhóm chạy **5 lần mới cho mỗi cấu hình**, tổng 10 run. Đợt này được báo cáo độc lập, không gộp thành tám run với đợt trước; mọi lượt lỗi/chậm vẫn được tính.
 
@@ -286,9 +286,9 @@ Discovery + download gần tương đương giữa hai phương án ở đợt c
 |---|---|---|
 | Công cụ discovery/download | **arXiv API + HTTP** | Wall time thấp nhất và 40/40 paper thành công trong phép đối chiếu công cụ. Chưa có RAM B/K/D1; mỗi công cụ mới có một run. |
 | Cách tổ chức xử lý | **Bounded pipeline** | Pilot 40 ID gần ngang Batch; đợt 100 ID đầu biến thiên lớn; đợt 100 ID lặp 5 lần cho wall time thấp hơn, RAM tương đương và 500/500 lượt paper đạt. |
-| Setting triển khai | **Max inflight = 5, extract workers = 2** | Discovery batch size = 20, một references worker; các queue/prefetch giữ như bảng setting. |
+| Phạm vi số đo Bounded | **Max inflight = 5, một Extract worker trong commit nguồn** | Số đo được gắn với code và điều kiện pilot; không xác nhận hiệu năng của cấu hình hai Extract worker. |
 
-Các tham số tương ứng trên `main` hiện tại:
+Ví dụ cấu hình được `main` hiện tại hỗ trợ; cấu hình này không được xem là đã benchmark chỉ từ các số đo trên:
 
 ```yaml
 config_name: A_PIPELINE
@@ -300,15 +300,15 @@ pipeline_references_queue: 4
 pipeline_prefetch_remaining: 5
 ```
 
-Các thực nghiệm cho thấy Bounded Pipeline là phương án phù hợp với đặc điểm công việc của hệ thống thu thập dữ liệu.
+Nhóm dùng Bounded Pipeline để cho phép chồng lấp công việc và giới hạn số publication đang xử lý. Trong các run được trình bày, lợi thế wall time phụ thuộc tập thử và điều kiện dịch vụ; đây là căn cứ lựa chọn trong phạm vi các run đó, không phải chứng minh cấu hình này tối ưu.
 
 Discovery và Download chịu ảnh hưởng đáng kể từ độ trễ mạng và giới hạn truy cập arXiv. Trong khi đó, Extract chủ yếu thực hiện xử lý dữ liệu cục bộ và References truy cập một dịch vụ độc lập.
 
-Việc tổ chức các công đoạn thành những lane hoạt động chồng lấp giúp giảm thời gian chờ giữa các stage, đồng thời duy trì giới hạn truy cập đối với các dịch vụ bên ngoài.
+Các lane cho phép Extract và References chạy khi producer xử lý công việc khác, trong khi truy cập từng dịch vụ vẫn chịu pacing. Mức giảm wall time do riêng sự chồng lấp cần phép đối chứng giữ các điều kiện còn lại tương đương; các số đo hiện có chưa tách được ảnh hưởng đó khỏi mạng và retry.
 
 Cơ chế semaphore và bounded queue giúp kiểm soát số lượng publication đang xử lý, hạn chế tích lũy công việc khi một công đoạn có tốc độ xử lý thấp hơn.
 
-Cấu hình thực nghiệm được lựa chọn dựa trên kết quả Wall Time, mức sử dụng bộ nhớ và tỷ lệ hoàn thành quan sát được.
+Việc chọn các giá trị cấu hình cần đi cùng `run.json`, code thực thi và phép đo tương ứng. Không suy hiệu quả của việc tăng Extract worker từ một artifact có khóa setting không được code đọc.
 
 Tuy nhiên, kết quả không chứng minh rằng cấu hình này tối ưu đối với mọi workload. Hiệu năng còn phụ thuộc vào số phiên bản của từng publication, kích thước archive, tốc độ xử lý tài nguyên và trạng thái dịch vụ bên ngoài.
 

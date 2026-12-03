@@ -22,4 +22,6 @@ To add 24120085, replace its pending JSON with exported available data plus its 
 
 The CSVs contain per-publication/version coverage only, not article text. Raw JSON bundles and downloads stay outside this directory. The independent Colab benchmark in `../m1_colab_time_ram.json` is not a runtime measurement for these corpus snapshots.
 
+Collection attempts are distinct from available corpus records. When state/retry evidence exists, pass both `m1_collection_audit` (summary JSON) and `m1_missing_audit` (per-ID CSV) in the export plan. The exporter verifies the missing-ID set against corpus coverage and writes them under `evidence/`, referenced by `m1.collection_audit_file`. Counts such as `observed`, `complete` and M2 statuses still come from the corpus/report artifacts; a failed collection attempt must not create an M2 parser status. The audit summary preserves Drive file IDs and content hashes without publishing raw logs.
+
 `unsupported_formats.csv` records direct archive-header inspection for unsupported-format cases. `outer_format` describes compression; `inner_format` describes the decompressed bytes. These are evidence-backed cases, not a rule assigning every unknown format to HTML. Update this file with inspected cases when adding another range.

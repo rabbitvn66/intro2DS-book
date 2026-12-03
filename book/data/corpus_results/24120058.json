@@ -48,7 +48,8 @@
       "before_bytes": 39810341489,
       "after_m1_bytes": 2592698731,
       "definition": "Paired publication totals over all recorded versions: original unpacked bytes from complete audit scans versus m1_source bytes. Missing measurements are excluded together."
-    }
+    },
+    "collection_audit_file": "evidence/24120058_collection_audit.json"
   },
   "m2": {
     "versions": 8056,
@@ -372,6 +373,11 @@
         "file_id": "1_Bq3XX9ueOyftCfLXma2rgoDr5-v4Z9y",
         "archive_bytes": 91868432,
         "selected_json_sha256": "2532a34192ecb7cb94ec590fa719e54485154fb3a7e3b8d80a8dc37ff410f965"
+      },
+      {
+        "definition": "Separate collection/retry state evidence; does not add corpus or M2 output records.",
+        "audit_sha256": "de92617b413e8b8be0a129e4347153ff29d6694a1d31cf1ee824f855bdeeec5e",
+        "coverage_sha256": "cd124d2af863d449c5a6e950a911e5bb80c5627033d49716f07f1e5082b2c252"
       }
     ],
     "m2": [

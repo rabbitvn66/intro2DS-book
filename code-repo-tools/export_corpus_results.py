@@ -313,6 +313,31 @@ def export(plan, out):
             name = f"{member}_{suffix}"
             shutil.copyfile(plan[key], qa_dir / name)
             m2[target] = "qa/" + name
+    if bool(plan.get("m1_collection_audit")) != bool(plan.get("m1_missing_audit")):
+        raise ValueError("Collection audit requires both its summary and per-ID CSV")
+    if plan.get("m1_collection_audit"):
+        audit = read(plan["m1_collection_audit"])
+        with Path(plan["m1_missing_audit"]).open(encoding="utf-8") as handle:
+            missing_rows = list(csv.DictReader(handle))
+        missing_ids = {p["arxiv_id"] for p in papers if not p["observed"]}
+        if (audit["member"] != member or audit["assigned_ids"] != m1["assigned"]
+                or audit["corpus_publications"] != m1["observed"]
+                or {r["arxiv_id"] for r in missing_rows} != missing_ids
+                or len(missing_rows) != len(missing_ids)):
+            raise ValueError("Collection state audit does not match the corpus coverage")
+        folder = out / "evidence"
+        folder.mkdir(exist_ok=True)
+        name = f"{member}_missing_audit.csv"
+        target = folder / name
+        if target.resolve() != Path(plan["m1_missing_audit"]).resolve():
+            shutil.copyfile(plan["m1_missing_audit"], target)
+        audit["coverage_file"] = name
+        relative = f"evidence/{member}_collection_audit.json"
+        (out / relative).write_text(json.dumps(audit, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        m1["collection_audit_file"] = relative
+        evidence1.append({"definition": "Separate collection/retry state evidence; does not add corpus or M2 output records.",
+                          "audit_sha256": digest(plan["m1_collection_audit"]),
+                          "coverage_sha256": digest(plan["m1_missing_audit"])})
     result = dict(schema_version=1, member=member, status="available", expected_publications=m1["assigned"],
                   m1=m1, m2=m2, coverage_file=f"{member}_papers.csv",
                   versions_file=f"{member}_versions.csv", source=plan.get("source", {}),

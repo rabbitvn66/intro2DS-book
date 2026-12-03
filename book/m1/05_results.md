@@ -23,6 +23,7 @@ range đã có nguồn xác minh. Phạm vi nguồn nằm ở cuối trang.
 ```{code-cell} python
 :tags: [remove-input]
 import sys
+import json
 from pathlib import Path
 for base in [Path.cwd(), *Path.cwd().parents]:
     if (base / "corpus_results.py").is_file():
@@ -48,9 +49,9 @@ Mẫu số là toàn bộ ID được giao của range, bao gồm ID chưa có d
 ```{code-cell} python
 :tags: [remove-input]
 rows = [{"Range": r["member"], "ID được giao": r["m1"]["assigned"],
-         "Bài quan sát": r["m1"]["observed"], "Hoàn tất nguồn": r["m1"]["complete"],
+         "Có bản ghi corpus": r["m1"]["observed"], "Hoàn tất nguồn": r["m1"]["complete"],
          "Tỷ lệ hoàn tất": r["m1"]["complete"] / r["m1"]["assigned"]} for r in ranges]
-total = {k: sum(x[k] for x in rows) for k in ("ID được giao", "Bài quan sát", "Hoàn tất nguồn")}
+total = {k: sum(x[k] for x in rows) for k in ("ID được giao", "Có bản ghi corpus", "Hoàn tất nguồn")}
 rows.append({"Range": "Tổng có dữ liệu", **total,
              "Tỷ lệ hoàn tất": total["Hoàn tất nguồn"] / total["ID được giao"]})
 display(cr.table(rows, percent=["Tỷ lệ hoàn tất"]))
@@ -60,8 +61,9 @@ cr.stacked(ranges, "m1", "Trạng thái extraction M1 theo version").show()
 ### Phạm vi đã đối chiếu và nguyên nhân chưa hoàn tất
 
 Toàn bộ danh sách ID được giao của mỗi range đã được đối chiếu với snapshot,
-bao gồm ID không có metadata hay thư mục nguồn. **Đã đối chiếu ID không đồng
-nghĩa ID đó đã từng được crawl thành công hoặc đã được chạy thử.** Một bài chưa
+bao gồm ID không có metadata hay thư mục nguồn trong corpus bàn giao. Coverage
+corpus và trạng thái attempt được đo riêng: đã đối chiếu một ID chưa tự chứng
+minh đã thử crawl; evidence state/log xác nhận attempt khi có. Một bài chưa
 hoàn tất vẫn có thể có một số version dùng được.
 
 Bảng sau phân nhóm mỗi bài chưa hoàn tất đúng một lần theo nguyên nhân chính.
@@ -76,7 +78,7 @@ for r in ranges:
     shown = ["missing_record", "download_failed", "extract_failed", "extract_partial"]
     incomplete_rows.append({"Range": r["member"], "ID đã đối chiếu": m["assigned"],
         "Chưa hoàn tất nguồn": m["assigned"] - m["complete"],
-        "Thiếu bản ghi": reasons.get("missing_record", 0),
+        "Vắng trong corpus": reasons.get("missing_record", 0),
         "Download lỗi": reasons.get("download_failed", 0),
         "Extraction lỗi": reasons.get("extract_failed", 0),
         "Extraction partial": reasons.get("extract_partial", 0),
@@ -88,6 +90,51 @@ failure_rows = [{"Range": r["member"], "Công đoạn": f["stage"], "Mã lỗi t
 if failure_rows:
     display(cr.table(failure_rows))
 ```
+
+(m1-05-collection-audit)=
+### Đối chiếu corpus với state và retry
+
+State thu thập và log retry được giữ riêng với corpus. Các bảng dưới chỉ xét
+range có evidence state đã đối chiếu đúng danh sách ID; không suy số attempt
+cho range chưa có evidence. Mỗi bài trong bảng nguyên nhân được xếp đúng một
+nhóm để tránh cộng hai lần bài lỗi cả download lẫn References.
+
+```{code-cell} python
+:tags: [remove-input]
+collection_rows = []
+collection_failures = []
+for r in ranges:
+    relative = r["m1"].get("collection_audit_file")
+    if not relative:
+        continue
+    audit = json.loads((cr.DATA / relative).read_text(encoding="utf-8"))
+    collection_rows.append({"Range": r["member"], "ID được giao": audit["assigned_ids"],
+        "ID có attempt trong state": audit["assigned_ids_with_positive_attempt_count"],
+        "Có corpus bàn giao": audit["corpus_publications"], "ID retry": audit["retried_ids"],
+        "Retry thành công": audit["successful_retry"], "Còn ngoài corpus": audit["remaining"]})
+    groups = audit["failure_groups"]
+    collection_failures.append({"Range": r["member"], "Chỉ download lỗi": groups.get("download_only", 0),
+        "Chỉ References lỗi": groups.get("references_only", 0),
+        "Cả download và References lỗi": groups.get("download_and_references", 0),
+        "NOT_FOUND cấp paper": audit["retry_error_counts"].get("paper:NOT_FOUND", 0),
+        "HTTP_429 cấp paper": audit["retry_error_counts"].get("paper:HTTP_429", 0)})
+if collection_rows:
+    display(cr.table(collection_rows))
+    display(cr.table(collection_failures))
+```
+
+Với `24120058`, 44 ID vắng trong 35 ZIP corpus trùng đúng tập ID còn lại sau
+retry. State gốc có 5.000 ID đã có lượt xử lý và 4.956 ID `promoted`; retry
+không bổ sung publication thành công. Trong 44 ID còn lại, 35 chỉ lỗi download,
+7 chỉ lỗi References và 2 lỗi cả hai. State retry ghi 41 `paper:NOT_FOUND` và
+3 `paper:HTTP_429`; mã cấp paper có thể bắt nguồn từ S2, không đồng nghĩa tất
+cả 41 trường hợp đều không có source arXiv. Chi tiết ID, công đoạn và checksum
+nguồn nằm trong `data/corpus_results/evidence/`.
+
+Evidence xác nhận đã thử xử lý, nhưng không thay thế source/manifest còn thiếu
+trong corpus bàn giao. Vì vậy không nâng số publication có corpus từ 4.956 lên
+5.000, không điền thêm byte/version chưa có artifact và không gọi cả 44 bài là
+không tải được source. Số lượt xử lý paper trong state cũng khác số request HTTP.
 
 Ở công đoạn download, `NOT_FOUND` ghi nhận nguồn không tìm thấy (HTTP 404).
 `UNSUPPORTED_FORMAT` ở extraction là định dạng không thuộc tập nhận diện/hỗ trợ;
@@ -119,9 +166,10 @@ nhưng không cung cấp source TeX cho extraction, nên các version này giữ
 thái `failed` với `UNSUPPORTED_FORMAT` theo policy của extractor.
 
 Extraction `pending` sau download `failed` nghĩa là chưa thể trích xuất do tải
-lỗi, **không phải** bằng chứng bài chưa từng được xử lý. Ngược lại, ID không có
-bản ghi chỉ chứng minh thiếu dữ liệu trong snapshot cung cấp; chưa thể kết luận
-chưa chạy hay đã chạy lỗi. Một bài có thể có nhiều version lỗi, nên số version
+lỗi, **không phải** bằng chứng bài chưa từng được xử lý. Nếu không có evidence
+state/log, ID vắng trong corpus chỉ chứng minh thiếu dữ liệu bàn giao; với nhóm
+44 ID của `24120058`, evidence ở trên xác nhận đã thử và retry nhưng không được
+bổ sung vào corpus. Một bài có thể có nhiều version lỗi, nên số version
 lỗi khác số bài bị ảnh hưởng; các dòng mã lỗi cũng có thể chồng lấp ở cấp bài.
 Chi tiết ID/version và mã lỗi được giữ trong CSV coverage của từng range.
 
@@ -209,7 +257,7 @@ display(cr.table(ref_rows, percent=["Tỷ lệ hoàn tất truy vấn"], decimal
 
 ## 5.5. Benchmark thực tế 5.000 bài
 
-Bảng này dùng report benchmark Colab riêng, không dùng để suy thời gian hay RAM của các snapshot corpus ở mục 5.1–5.4. Chỉ hiển thị benchmark đã có của các range đang được thống kê; số đo trong các report này được giữ nguyên.
+Bảng này dùng các trích đoạn report benchmark Colab được cung cấp, tách khỏi evidence corpus/state ở mục 5.1–5.4. Chỉ hiển thị benchmark của các range đang được thống kê và giữ nguyên số đo được cung cấp. Đường dẫn nguồn được lưu cùng số liệu; các trích đoạn này chưa có checksum file report gốc trong bộ evidence corpus, nên việc kiểm tra số đếm/QA corpus không đồng nghĩa đã xác minh lại phép đo Colab.
 Số liệu thời gian và RAM từ các report được lưu trong `data/m1_colab_time_ram.json`.
 
 ```{code-cell} python

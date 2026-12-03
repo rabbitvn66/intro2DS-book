@@ -1,0 +1,123 @@
+{
+  "member": "24120058",
+  "assigned_ids": 5000,
+  "assigned_ids_with_positive_attempt_count": 5000,
+  "original_status_counts": {
+    "promoted": 4956,
+    "not_found": 43,
+    "failed": 1
+  },
+  "original_unpromoted_error_counts": {
+    "paper:NOT_FOUND": 43,
+    "paper:HTTP_429": 1
+  },
+  "retried_ids": 44,
+  "successful_retry": 0,
+  "remaining": 44,
+  "retry_status_counts": {
+    "failed": 44
+  },
+  "retry_error_counts": {
+    "paper:HTTP_429": 3,
+    "paper:NOT_FOUND": 41
+  },
+  "failure_groups": {
+    "references_only": 7,
+    "download_only": 35,
+    "download_and_references": 2
+  },
+  "failed_download_publications": 37,
+  "failed_download_versions": 38,
+  "references_failed_publications": 9,
+  "paper_attempts_per_id": {
+    "4": 44
+  },
+  "logged_failed_paper_events": 176,
+  "matches_all_44_missing_ids_in_book": true,
+  "limits": "Paper attempt counts are orchestrator attempts, not HTTP request counts. Retry state/logs are failure evidence, not additional committed source/M2 outputs.",
+  "schema_version": 1,
+  "corpus_publications": 4956,
+  "m2_missing_outputs": 44,
+  "coverage_file": "24120058_missing_audit.csv",
+  "source_folder": "https://drive.google.com/drive/folders/1Zvt0BuAATu6X3o6ybWCoC1mvr4DnwCHV",
+  "sources": [
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44/retry44_summary.json",
+      "file_id": "1Ta72fBREAwgi4nrW2NOZsyMzgQJuIJQJ",
+      "bytes": 835,
+      "sha256": "d1c1262a2c2493d37533ce2cea743b385fde06682aa06a05ab5c755247af8f79"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44_state/failed_ids.jsonl",
+      "file_id": "1i0EYBmE3_AFiDZ1JjAWY8hRgGbwUr6SX",
+      "bytes": 10589,
+      "sha256": "b5f3cd7b4f2cf34d4d92f13eff00adba5f0abaea9628b45a2e1ccffce53a84c0"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44_state/failed_ids.txt",
+      "file_id": "1ZjLQ0a7V97D2Ik-UuRVBr-Rpm_IHTDt1",
+      "bytes": 484,
+      "sha256": "fe5f1ec5451ae4b626282ccdf6b28bc3e8fe1b663ceef0d8bc88e46539e786f9"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44_state/state.json",
+      "file_id": "1Q_h-D1-mB1fgdfN2v3JN0dtR8SFmJ0CN",
+      "bytes": 18100,
+      "sha256": "df2b5fd3da23f77c8c805354f7c42621c19d346b5799fc22e26f094f8b8e9fcf"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_state/failed_ids.jsonl",
+      "file_id": "1kIlDqI6fLv3ZAjXZvkBXeaTOy957nAg2",
+      "bytes": 207,
+      "sha256": "919d3b68a3f69ca72b15b86cf9ea5af2f23db30076edcdcfddd71bf0905e6f86"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_state/failed_ids.txt",
+      "file_id": "1YLf3qjqV2cYDWmRtMoJrG2amX1h5r1Pw",
+      "bytes": 11,
+      "sha256": "5ed128eae92f23f62649e117b022f3c1b3e19b14c1ac29acf8fc29485a0ec00a"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_state/not_found_ids.txt",
+      "file_id": "1GvF4IYSRtUr1DXDBlRH-tZb4-9EcUz5n",
+      "bytes": 473,
+      "sha256": "f7393b2f9e9a498c7c89d170738f9f20c7e2a3fc3609e1772c38de9f956019fc"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_state/state.json",
+      "file_id": "1xhic6rOtboUvhtdfnDzq2jU7OVc8ry0d",
+      "bytes": 783114,
+      "sha256": "6eaa7b2b558b0d54bece5148cc2a412110654835714732337ff5bc75a60a21cc"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_state/m1_summary/per_paper.csv",
+      "file_id": "1uS1vo0CTLyG-qgTsdwsJBY9RFYLANXaa",
+      "bytes": 294227,
+      "sha256": "1cbaa3e44d777d8f980885ac1711193b6531d4b962d8da9e16aa52da860ba7cd"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44/_recrawl_logs/20261201_145109/events.jsonl",
+      "file_id": "1AK8oz5fAKS1FvTuwlMYRY-VPYVt8uTkZ",
+      "bytes": 707849,
+      "sha256": "ba9f0c663be61a682d8893c0435d3620f548fb1f29bc2a77d1243b16e90d53c8"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44/_recrawl_logs/20261201_145109/metrics_events.jsonl",
+      "file_id": "1rY7DtULoAofumTPFJenGxwZ9PCOY1STj",
+      "bytes": 1046262,
+      "sha256": "6607d9dc4ac1fa962deccfed2f0c9542d31875a38553553113276b6c051a96a9"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44/_recrawl_logs/20261201_145109/run.json",
+      "file_id": "125RLoaBSCNuAShZ9mmE1pHsd1G5na6sU",
+      "bytes": 1834,
+      "sha256": "ed52d14c80b885476c1ac86a36f1ba4873d518a1b6ce42493eefcf7e56a2d57e"
+    },
+    {
+      "drive_path": "24120058/m1/failed_missing_24120058/m1_retry44/_recrawl_logs/20261201_145109/state.json",
+      "file_id": "1gv-eYp_H2dRNQW7_3X-SSf9zceTF-5Pp",
+      "bytes": 18100,
+      "sha256": "df2b5fd3da23f77c8c805354f7c42621c19d346b5799fc22e26f094f8b8e9fcf"
+    }
+  ]
+}

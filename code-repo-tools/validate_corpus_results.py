@@ -32,6 +32,21 @@ def validate(root):
         assert 0 <= m2["elements_after"] <= m2["elements_before"]
         assert 0 <= m2["bibtex_after"] <= m2["bibtex_before"]
         assert 0 <= m2["citation_found"] <= m2["citation_total"]
+        if m1.get("collection_audit_file"):
+            audit_path = root / m1["collection_audit_file"]
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))
+            with (audit_path.parent / audit["coverage_file"]).open(encoding="utf-8") as stream:
+                missing = list(csv.DictReader(stream))
+            assert audit["member"] == d["member"]
+            assert audit["assigned_ids"] == d["expected_publications"]
+            assert audit["corpus_publications"] == m1["observed"]
+            assert audit["assigned_ids_with_positive_attempt_count"] <= audit["assigned_ids"]
+            assert {r["arxiv_id"] for r in missing} == {p["arxiv_id"] for p in papers if p["observed"] == "False"}
+            assert len(missing) == len({r["arxiv_id"] for r in missing}) == audit["remaining"]
+            assert dict(Counter(r["failure_group"] for r in missing)) == audit["failure_groups"]
+            assert dict(Counter(r["retry_error_code"] for r in missing)) == audit["retry_error_counts"]
+            assert sum(audit["original_status_counts"].values()) == audit["assigned_ids"]
+            assert audit["retried_ids"] == audit["successful_retry"] + audit["remaining"]
         if m2.get("table_coverage_file"):
             with (root / m2["table_coverage_file"]).open(encoding="utf-8") as stream:
                 table_versions = list(csv.DictReader(stream))

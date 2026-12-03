@@ -46,6 +46,7 @@ if pending:
 | `no_tex` | Version không có nguồn TeX để parsing, được giữ trong coverage thay vì tạo element giả |
 | `failed` / `skipped` | Không được tính vào nhóm có đầu ra theo status |
 | `missing` | ID thuộc range nhưng không có kết quả trong snapshot report; không tự đổi thành `no_tex` |
+| Nhóm đếm `ok_or_partial` | Bản gộp có output, nhưng thiếu processing report để tách hai trạng thái; đây không phải một status mới của parser |
 
 **Usage success rate = `(ok + partial) / mẫu số`** đo tỷ lệ có đầu ra theo
 trạng thái parser, không phải tỷ lệ nội dung đã được xác nhận dùng được cho mọi tác vụ.
@@ -66,33 +67,50 @@ xác nhận đã xử lý ở upstream nhưng chưa có output trong snapshot M2
 ở nhóm thiếu kết quả, không tự gán parser `failed` hay `no_tex`. Chỉ đưa các
 range có số liệu vào tổng.
 
+Với bản gộp `24120085`, Parquet và merge report xác định được tập publication
+có output. QA từng lượt xác nhận root chỉ được xuất cho version `ok/partial`,
+nhưng không thay thế registry trạng thái từng ID/version sau hợp nhất. Vì vậy
+usage được đếm từ hợp `ok/partial` có root; strict `ok` và `partial` riêng được
+để chưa xác định. Số bài không có dòng bảng không tự trở thành parser `failed`.
+Danh sách version lỗi trong QA nguồn đầy đủ cho phép tách nhóm không có output
+thành 88 publication `failed` và 295 `no_tex`. Trong 88 bài có 85 bài toàn
+version failed/skipped và 3 bài có cả version lỗi lẫn `no_tex`
+(`2505.16057`, `2505.19638`, `2505.20327`). Benchmark chỉ đếm nhóm toàn lỗi,
+nên `publications_failed=85` không cùng định nghĩa với trạng thái publication
+trong bảng. Chi tiết 178 version lỗi được giữ trong
+`evidence/24120085_m2_version_failures.csv`.
+
 ```{code-cell} python
 :tags: [remove-input]
 paper_rows = []
 for r in ranges:
     m = r["m2"]; c = m["publication_status"]; n = r["expected_publications"]
+    ok = cr.strict_count(m, "publication")
     paper_rows.append({"Range": r["member"], "Được giao": n,
-        "ok": c.get("ok", 0), "partial": c.get("partial", 0), "no_tex": c.get("no_tex", 0),
-        "failed/skipped/blocked": sum(v for k,v in c.items() if k not in ("ok", "partial", "no_tex")),
+        "ok": ok, "partial": cr.strict_count(m, "publication", "partial"),
+        "ok/partial chưa tách": c.get("ok_or_partial", 0),
+        "no_tex": cr.strict_count(m, "publication", "no_tex"),
+        "failed/skipped/blocked": sum(v for k,v in c.items() if k not in ("ok", "partial", "no_tex", "ok_or_partial")),
         "Thiếu kết quả": m["publications_missing"],
-        "Ok rate": c.get("ok", 0)/n,
-        "Usage success rate": (c.get("ok", 0)+c.get("partial", 0))/n})
-count_cols = ["Được giao", "ok", "partial", "no_tex", "failed/skipped/blocked", "Thiếu kết quả"]
-total = {k: sum(x[k] for x in paper_rows) for k in count_cols}
-paper_rows.append({"Range": "Tổng có dữ liệu", **total, "Ok rate": total["ok"]/total["Được giao"],
-    "Usage success rate": (total["ok"]+total["partial"])/total["Được giao"]})
+        "Ok rate": ok/n if ok is not None else None,
+        "Usage success rate": cr.usage_count(m, "publication")/n})
+count_cols = ["Được giao", "ok", "partial", "ok/partial chưa tách", "no_tex", "failed/skipped/blocked", "Thiếu kết quả"]
+total = {k: cr.total_known(x[k] for x in paper_rows) for k in count_cols}
+paper_rows.append({"Range": "Tổng có dữ liệu", **total,
+    "Ok rate": total["ok"]/total["Được giao"] if total["ok"] is not None else None,
+    "Usage success rate": sum(cr.usage_count(r["m2"], "publication") for r in ranges)/total["Được giao"]})
 display(cr.table(paper_rows, percent=["Ok rate", "Usage success rate"]))
 fig = go.Figure()
 for column,color in [("Ok rate", "#168678"), ("Usage success rate", "#4C72B0")]:
     fig.add_bar(x=[r["Range"] for r in paper_rows[:-1]],
-                y=[100*r[column] for r in paper_rows[:-1]], name=column, marker_color=color,
+                y=[100*r[column] if r[column] is not None else None for r in paper_rows[:-1]], name=column, marker_color=color,
                 hovertemplate="Range %{x}<br>%{y:.2f}%<extra>%{fullData.name}</extra>")
 fig.update_layout(barmode="group", template="plotly_white", xaxis_type="category",
                   yaxis_range=[0,105], yaxis_title="% ID được giao", title="Tỷ lệ ok và có đầu ra theo status publication")
 fig.show()
 ```
 
-Chênh lệch giữa hai tỷ lệ là phần publication có output `partial`, không phải
+Khi đã tách được `ok/partial`, chênh lệch giữa hai tỷ lệ là phần publication có output `partial`, không phải
 số bài được xác nhận sai. Tỷ lệ usage cao hơn giúp phản ánh phần dữ liệu vẫn có
 thể khai thác, nhưng không loại bỏ nhu cầu QA của các output này.
 
@@ -108,12 +126,19 @@ không thay thế tỷ lệ theo toàn bộ publication được giao ở mục 
 version_rows = []
 for r in ranges:
     m = r["m2"]; c = m["version_status"]; n = m["versions"]
+    ok = cr.strict_count(m, "version")
     version_rows.append({"Range": r["member"], "Version M1 ghi nhận": r["m1"]["versions"],
-        "Version M2 ghi nhận": n, "ok": c.get("ok", 0), "partial": c.get("partial", 0),
+        "Version M2 ghi nhận": n, "ok": ok, "partial": cr.strict_count(m, "version", "partial"),
+        "ok/partial chưa tách": c.get("ok_or_partial", 0),
         "no_tex": c.get("no_tex", 0),
         "failed/skipped": c.get("failed", 0)+c.get("skipped", 0),
-        "Ok rate": c.get("ok", 0)/n if n else None,
-        "Usage success rate": (c.get("ok", 0)+c.get("partial", 0))/n if n else None})
+        "Ok rate": ok/n if n and ok is not None else None,
+        "Usage success rate": cr.usage_count(m, "version")/n if n else None})
+version_columns = ["Version M1 ghi nhận", "Version M2 ghi nhận", "ok", "partial", "ok/partial chưa tách", "no_tex", "failed/skipped"]
+total = {key: cr.total_known(row[key] for row in version_rows) for key in version_columns}
+version_rows.append({"Range": "Tổng có dữ liệu", **total,
+    "Ok rate": total["ok"] / total["Version M2 ghi nhận"] if total["ok"] is not None else None,
+    "Usage success rate": sum(cr.usage_count(r["m2"], "version") for r in ranges) / total["Version M2 ghi nhận"]})
 display(cr.table(version_rows, percent=["Ok rate", "Usage success rate"]))
 cr.stacked(ranges, "m2", "Trạng thái parsing M2 theo version").show()
 ```
@@ -126,7 +151,7 @@ output thuộc nhóm `ok/partial`; bộ CSV giữ mọi trạng thái để ki�
 ```{code-cell} python
 :tags: [remove-input]
 coverage = cr.coverage_frames(ranges)
-issues = coverage[~coverage["m2_status"].isin(["ok", "partial"])]
+issues = coverage[~coverage["m2_status"].isin(["ok", "partial", "ok_or_partial"])]
 display(issues[["member", "arxiv_id", "expected_versions", "observed_versions", "m2_status"]]
         .head(30).rename(columns={"member":"Range", "arxiv_id":"Publication", "expected_versions":"Version khai báo",
          "observed_versions":"Version M1 quan sát", "m2_status":"Trạng thái M2"}).style.hide(axis="index"))
@@ -160,6 +185,10 @@ và element không phải root phân biệt sau dedup. Không trộn số này v
 có root. BibTeX được đếm trước và sau hợp nhất trong từng publication qua version;
 không suy số công trình duy nhất toàn nhóm từ tổng entry các publication.
 
+Với `24120085`, số BibTeX sau hợp nhất được đếm trực tiếp từ bảng gộp. Thiếu
+số entry trước dedup theo từng publication đã chọn nên để trống số trước và
+tỷ lệ giảm; cộng các report từng lượt sẽ đếm trùng bảy publication.
+
 ```{code-cell} python
 :tags: [remove-input]
 dedup_rows = []
@@ -169,12 +198,17 @@ for r in ranges:
         "Giảm element": 1-m["elements_after"]/m["elements_before"] if m["elements_before"] else None,
         "BibTeX trước": m["bibtex_before"], "BibTeX sau": m["bibtex_after"],
         "Giảm BibTeX": 1-m["bibtex_after"]/m["bibtex_before"] if m["bibtex_before"] else None})
+pooled = {key: cr.total_known(row[key] for row in dedup_rows)
+          for key in ("Element trước", "Element sau", "BibTeX trước", "BibTeX sau")}
+dedup_rows.append({"Range": "Tổng có dữ liệu", **pooled,
+    "Giảm element": 1 - pooled["Element sau"] / pooled["Element trước"] if pooled["Element trước"] else None,
+    "Giảm BibTeX": 1 - pooled["BibTeX sau"] / pooled["BibTeX trước"] if pooled["BibTeX trước"] else None})
 display(cr.table(dedup_rows, percent=["Giảm element", "Giảm BibTeX"]))
 for kind in ["Element", "BibTeX"]:
     fig = go.Figure()
     for phase,color in [("trước", "#7D9EB5"), ("sau", "#168678")]:
         column = f"{kind} {phase}"
-        fig.add_bar(x=[x["Range"] for x in dedup_rows], y=[x[column] for x in dedup_rows], name=phase,
+        fig.add_bar(x=[x["Range"] for x in dedup_rows[:-1]], y=[x[column] for x in dedup_rows[:-1]], name=phase,
                     marker_color=color, hovertemplate="Range %{x}<br>%{y:,}<extra>%{fullData.name}</extra>")
     fig.update_layout(barmode="group", template="plotly_white", xaxis_type="category",
                       yaxis_title="Số occurrence/entry", title=f"{kind}: trước và sau dedup")
@@ -199,6 +233,10 @@ for r in ranges:
         "Citation coverage": m["citation_found"]/m["citation_total"] if m["citation_total"] else None,
         "Version cần export nhưng thiếu": m["missing_table_versions"],
         "Version export ngoài trạng thái cho phép": m["unexpected_table_versions"]})
+pooled = {key: cr.total_known(row[key] for row in qa_rows) for key in qa_rows[0]
+          if key not in ("Range", "Citation coverage")}
+qa_rows.append({"Range": "Tổng có dữ liệu", **pooled,
+    "Citation coverage": pooled["Khóa cite có entry"] / pooled["Khóa cite xét"] if pooled["Khóa cite xét"] else None})
 display(cr.table(qa_rows, percent=["Citation coverage"]))
 ```
 
@@ -237,7 +275,6 @@ for r in ranges:
         "Paper có vấn đề include": q["include_issue_partial_publications"]})
 if partial_rows:
     display(cr.table(partial_rows))
-    display(cr.table(root_rows))
     display(cr.table(diagnostic_rows))
     fig = go.Figure()
     for field in ["Paper partial", "Có hierarchy"]:
@@ -246,8 +283,18 @@ if partial_rows:
     fig.update_layout(barmode="group", template="plotly_white", xaxis_type="category",
                       title="Đầu ra partial và phần có hierarchy", yaxis_title="Số publication")
     fig.show()
+for r in ranges:
+    q = r["m2"].get("table_qa")
+    if q:
+        root_rows.append({"Range": r["member"], "Lỗi cấu trúc": q["structural_errors"],
+            "Version có root": q["usable_roots"], "Version có hierarchy": q["versions_with_hierarchy"],
+            "Version chỉ có root": q["root_only_versions"]})
+if root_rows:
+    root_rows.append({"Range": "Tổng range có QA", **{
+        key: cr.total_known(row[key] for row in root_rows) for key in root_rows[0] if key != "Range"}})
+    display(cr.table(root_rows))
 if qa_pending:
-    print("Range chưa có QA bảng độc lập: " + ", ".join(qa_pending))
+    print("Range chưa có đủ trạng thái/QA để tách riêng nhóm partial: " + ", ".join(qa_pending))
 ```
 
 Nhóm chưa có BibTeX entry và nhóm có cảnh báo citation có thể giao nhau, không

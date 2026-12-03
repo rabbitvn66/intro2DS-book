@@ -2,6 +2,8 @@
 title: 7. Kết luận và Hướng phát triển
 short_title: 07. Kết luận
 label: m1-07-conclusion
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -20,6 +22,28 @@ M1 tạo nguồn đầu vào cho parsing và matching: metadata xác định pub
 Nguồn được tổ chức thành ba nhóm có vai trò khác nhau: `m1_source/` là corpus M1, `original_assets/` giữ tài nguyên gốc được chọn, `source/` là đầu vào dẫn xuất cho M2. Inventory, checksum và conversion diagnostics cho phép truy ngược file dẫn xuất về tài nguyên gốc. Giữ riêng các nhóm này giúp đọc đúng số đo dung lượng và đối chiếu những ca không có `.tex` nguyên bản nhưng vẫn tạo được đầu vào parser.
 
 Các số liệu thu thập và thực nghiệm được trình bày ở [kết quả](05_results.md) và [đánh giá cấu hình](06_evaluation.md). Mô tả chức năng ở chương này không thay thế bằng chứng chạy thật: không suy chất lượng corpus hoặc hiệu quả của một cấu hình chỉ từ việc code có hỗ trợ chức năng đó.
+
+```{code-cell} python
+:tags: [remove-input]
+import sys
+from pathlib import Path
+from IPython.display import display
+for base in [Path.cwd(), *Path.cwd().parents]:
+    if (base / "corpus_results.py").is_file():
+        sys.path.insert(0, str(base)); break
+import corpus_results as cr
+ranges, _ = cr.load_ranges()
+summary = cr.group_summary(ranges)
+display(cr.table([{"Range có số liệu": summary["ranges"], "ID được giao": summary["assigned"],
+    "Có bản ghi corpus": summary["m1_observed"], "Hoàn tất nguồn": summary["m1_complete"],
+    "Tỷ lệ hoàn tất": summary["m1_complete_rate"], "Version ghi nhận": summary["m1_versions"]}],
+    percent=["Tỷ lệ hoàn tất"]))
+```
+
+Tổng được tính từ cùng các snapshot của trang kết quả, bao gồm ID thiếu bản ghi
+trong mẫu số. Hoàn tất nguồn được đối chiếu theo metadata và manifest/audit;
+nguồn chia sẻ của `24120085` chỉ có JSON/JSONL nên chưa kiểm tra lại tệp TeX
+hoặc archive gốc. Kết quả này không thay thế kiểm định parsing ở M2.
 
 ## 7.2. Các giới hạn tác động đến dữ liệu
 

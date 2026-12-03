@@ -83,6 +83,8 @@ for r in ranges:
         "Extraction lỗi": reasons.get("extract_failed", 0),
         "Extraction partial": reasons.get("extract_partial", 0),
         "Metadata/coverage/trạng thái khác": sum(v for k,v in reasons.items() if k not in shown)})
+incomplete_rows.append({"Range": "Tổng có dữ liệu", **{
+    key: sum(row[key] for row in incomplete_rows) for key in incomplete_rows[0] if key != "Range"}})
 display(cr.table(incomplete_rows))
 failure_rows = [{"Range": r["member"], "Công đoạn": f["stage"], "Mã lỗi trong manifest": f["error_code"],
                  "Version lỗi": f["versions"], "Bài bị ảnh hưởng": f["publications"]}
@@ -216,10 +218,18 @@ for r in ranges:
         "Trước lọc (byte/bài)": s["before_bytes"] / n if n else None,
         "Corpus M1 (byte/bài)": s["after_m1_bytes"] / n if n else None,
         "Giảm byte": 1 - s["after_m1_bytes"] / s["before_bytes"] if s["before_bytes"] else None})
+pooled = {key: sum(r["m1"]["sizes"][key] for r in ranges)
+          for key in ("papers_measured", "papers_unmeasured", "before_bytes", "after_m1_bytes")}
+n = pooled["papers_measured"]
+size_rows.append({"Range": "Tổng có dữ liệu", "Bài đủ số đo": n,
+    "Bài thiếu số đo": pooled["papers_unmeasured"],
+    "Trước lọc (byte/bài)": pooled["before_bytes"] / n if n else None,
+    "Corpus M1 (byte/bài)": pooled["after_m1_bytes"] / n if n else None,
+    "Giảm byte": 1 - pooled["after_m1_bytes"] / pooled["before_bytes"] if pooled["before_bytes"] else None})
 display(cr.table(size_rows, percent=["Giảm byte"], decimals=["Trước lọc (byte/bài)", "Corpus M1 (byte/bài)"]))
 fig = go.Figure()
 for c in ["Trước lọc (byte/bài)", "Corpus M1 (byte/bài)"]:
-    fig.add_bar(x=[x["Range"] for x in size_rows], y=[x[c] for x in size_rows], name=c,
+    fig.add_bar(x=[x["Range"] for x in size_rows[:-1]], y=[x[c] for x in size_rows[:-1]], name=c,
                 hovertemplate="Range %{x}<br>%{y:,.2f} byte/bài<extra>%{fullData.name}</extra>")
 fig.update_layout(barmode="group", template="plotly_white", xaxis_type="category",
                   yaxis_title="Byte/bài đủ số đo", title="Kích thước trung bình trên tập đo ghép cặp")
@@ -303,5 +313,17 @@ display(pd.DataFrame([{"Range": r["member"], "Nguồn": r["source"].get("url", r
 
 File `<MSSV>_papers.csv` lưu coverage từng publication; `<MSSV>_versions.csv`
 lưu từng version M1. JSON theo range giữ định nghĩa chỉ số và checksum của
-report/bản ghi được đọc. Tổng trong bảng là tổng các range có dữ liệu, không
-phải kết quả đủ bốn range. Các phép tính và biểu đồ chỉ đọc `data/` khi build.
+report/bản ghi được đọc. Tổng trong bảng cộng các range có dữ liệu xác minh.
+Các phép tính và biểu đồ chỉ đọc `data/` khi build.
+
+Nguồn chia sẻ của `24120085` gồm JSON/JSONL M1. Mỗi publication lấy nguyên
+snapshot mới nhất có validation `ok` theo thứ tự nguồn; nếu không có snapshot
+đạt, giữ bản ghi mới nhất để thống kê lỗi. Trạng thái version và dung lượng
+được tính từ manifest/audit, không phải đo lại các tệp TeX hoặc archive gốc
+vốn không có trong thư mục chia sẻ. Vì vậy validation `ok`, hoàn tất nguồn
+và trạng thái References vẫn là ba phép đếm riêng. Bản chọn từng ID nằm trong
+`evidence/24120085_snapshot_selection.csv`.
+
+Ca `24120085 / 2505.19078v1` ghi `UNSUPPORTED_FORMAT`; chưa có archive gốc để
+kiểm tra header nên chưa xác định nội dung thực là HTML hay định dạng khác.
+Các ca đã kiểm tra trực tiếp header được lưu riêng trong `unsupported_formats.csv`.

@@ -188,6 +188,21 @@ def pub_status(versions):
 
 
 def load_m2(plan):
+    if plan.get("m2_verified_summary"):
+        # Merged tables may lack per-version processing reports. Preserve the
+        # explicitly unknown classifications and unavailable pre-dedup counts.
+        payload = read(plan["m2_verified_summary"])
+        summary = payload["summary"]
+        publication_rows = {r["arxiv_id"]: r for r in payload["publications"]}
+        if len(publication_rows) != len(payload["publications"]):
+            raise ValueError("Duplicate publication in verified merged summary")
+        assert len(publication_rows) == summary["publications_reported"]
+        assert dict(Counter(r["status"] for r in publication_rows.values())) == summary["publication_status"]
+        assert sum(summary["version_status"].values()) == summary["versions"]
+        evidence = payload.get("evidence", []) + [{"file": plan["m2_verified_summary"],
+                     "sha256": digest(plan["m2_verified_summary"]),
+                     "definition": payload["definition"]}]
+        return summary, publication_rows, evidence
     qa_reports, publication_rows, evidence = [], {}, []
     if plan.get("m2_bundles"):
         for path in sorted(Path(plan["m2_bundles"]).glob("*.json")):

@@ -1,0 +1,700 @@
+{
+  "source_url": "https://drive.google.com/drive/folders/1iZz2TpGrALcVPCsjpc8daHgOM8hyzrf4",
+  "m1_selection": {
+    "policy": "Whole publication: latest validation.status=ok in README order; if no validated run exists, retain latest available failed snapshot for coverage, never silently omit it.",
+    "sources": [
+      {
+        "name": "README.txt",
+        "file_id": "1DA-huocQEvdUWbhENXNZgjS23fP75X8z",
+        "bytes": 947,
+        "sha256": "f7832b6bb9659c95fe21401b9fb941171fa1649b2f056239b452f036d35f83cc"
+      },
+      {
+        "name": "m2_reports.tar.gz",
+        "file_id": "1KTC72YJxSoeXL66xH7J2lc_au5GcvJDA",
+        "bytes": 81612,
+        "sha256": "424d4745ca6a5ad95ec8fd0284c3bf8e59cce9cfd725b873720ba2b1e728889d"
+      },
+      {
+        "name": "M1_autoreserve_24120085.json.tar.gz",
+        "file_id": "14MYCkcofboDOs0ykivR40gGWepKiY6HL",
+        "bytes": 851933,
+        "sha256": "766294e697491ac767be3d2247cc8a236f0200ad2b4b7b45d118a6aed1f417aa"
+      },
+      {
+        "name": "M1_manual15_24120085_v2.json.tar.gz",
+        "file_id": "1dT10TNpjHNHNobZWo5m3eJ3ppn9UybOc",
+        "bytes": 141055,
+        "sha256": "d7078c6fb6d6c8239636f6e78e27f16ca5a8b9f93c376c0bd8987240941e15d6"
+      },
+      {
+        "name": "M1_manual15_24120085.json.tar.gz",
+        "file_id": "1o5PZrAHFpYwsJaLcoJRRz0f79g9jis6F",
+        "bytes": 101920,
+        "sha256": "f54c5bca70e458b4b1dd5fb0a247aec07165a32172db0a4c83e20f164f437e8b"
+      },
+      {
+        "name": "M1_preserve_24120085_full.json.tar.gz",
+        "file_id": "1oP1IDwFBMAXTdvk0nSOHdmJKDoxTLKt7",
+        "bytes": 15753889,
+        "sha256": "882b9fdb6c6db7100ecad1b616b1314ed5ed8f2f912f554662cf31dde26c65e3"
+      },
+      {
+        "name": "M1_rest_24120085.json.tar.gz",
+        "file_id": "1dr4RPKpmPKRgeYZ3Pl4H0d1Y355cPXOI",
+        "bytes": 33295649,
+        "sha256": "993181d6328f2f74de0908cc3c88d98aeedf77798c4b26383dd1a9a60109baa6"
+      },
+      {
+        "name": "M1_rest_d1_24120085.json.tar.gz",
+        "file_id": "1KpwTvRE932wVZW1YcP41YrkdB8J5tcDb",
+        "bytes": 16096826,
+        "sha256": "1c0b14ff87684819356871c75fd60930fdefb3cb3ae7da94c12746566ae27f5e"
+      },
+      {
+        "name": "M1_selected_24120085_b.json.tar.gz",
+        "file_id": "1bQB3ioIcmwq5G5lMIWNr8_pS-x21iS_b",
+        "bytes": 4814971,
+        "sha256": "2c5ae70b4eba9a6a65fd93d2e650dd0e1db5dc3cbe97609456edf058252551f5"
+      },
+      {
+        "name": "M1_selected_24120085.json.tar.gz",
+        "file_id": "1wCYVDsmUc-iyGx78C9NKQ0V1lxCD_I1t",
+        "bytes": 25973,
+        "sha256": "597826ffd04abeb2f2b4fbee3ce6be7f8b1db039c6541b6132fa5ace53ae0bff"
+      }
+    ],
+    "assigned_ids": 5000,
+    "assigned_ids_sha256": "5d54ec1acb77cb52abf81fa4e36f63a089bd6145bb6c18e8de87a76c5aeb1404",
+    "run_counts": [
+      {
+        "run": "M1_preserve_24120085_full",
+        "papers": 2313,
+        "validation_status": {
+          "ok": 2284,
+          "failed": 26,
+          "missing": 3
+        }
+      },
+      {
+        "run": "M1_selected_24120085",
+        "papers": 2,
+        "validation_status": {
+          "ok": 2
+        }
+      },
+      {
+        "run": "M1_selected_24120085_b",
+        "papers": 507,
+        "validation_status": {
+          "ok": 507
+        }
+      },
+      {
+        "run": "M1_autoreserve_24120085",
+        "papers": 100,
+        "validation_status": {
+          "ok": 99,
+          "failed": 1
+        }
+      },
+      {
+        "run": "M1_manual15_24120085",
+        "papers": 15,
+        "validation_status": {
+          "ok": 15
+        }
+      },
+      {
+        "run": "M1_manual15_24120085_v2",
+        "papers": 15,
+        "validation_status": {
+          "ok": 15
+        }
+      },
+      {
+        "run": "M1_rest_24120085",
+        "papers": 3690,
+        "validation_status": {
+          "ok": 3001,
+          "missing": 672,
+          "failed": 17
+        }
+      },
+      {
+        "run": "M1_rest_d1_24120085",
+        "papers": 1384,
+        "validation_status": {
+          "ok": 1355,
+          "failed": 29
+        }
+      }
+    ],
+    "selected_runs": {
+      "M1_rest_24120085": 3001,
+      "M1_selected_24120085_b": 500,
+      "M1_rest_d1_24120085": 1384,
+      "M1_autoreserve_24120085": 100,
+      "M1_manual15_24120085_v2": 15
+    },
+    "selected_validation": {
+      "ok": 4970,
+      "failed": 30
+    },
+    "scope": "JSON/JSONL only; actual TeX and source archive bytes are not included in this shared folder. Source sizes and statuses are reported from manifest/audit, not remeasured from absent assets."
+  },
+  "m2_definition": "Merged Parquet coverage measured independently; no_tex/failure version counts from five source QA reports whose only overlap consists of seven usable selected/manual papers. The complete 178 failed-version examples and all publication registries are retained: without-output publications having any failed version are failed (88); all remaining without-output publications have only no_tex (295), since skipped=0. Strict ok/partial remain unknown. Benchmark counts 85 all-failed/skipped publications, excluding three mixed failed/no_tex publications. Bibliography after count is merged table rows, not unique scholarly works.",
+  "m2_source_evidence": [
+    {
+      "name": "bibtex.parquet",
+      "bytes": 444922392,
+      "sha256": "ae1ede4c0a7394867826cf83b3ec5e00069d9c202b67fdd58e91d1a953b3b5fc",
+      "source_checksum_verified": true,
+      "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+    },
+    {
+      "name": "hierarchy_internal.parquet",
+      "bytes": 52008276,
+      "sha256": "4f53908dc80ae2a3222c20e0ab6030eea67b4bef18984d5425d24dd735c833d2",
+      "source_checksum_verified": false,
+      "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+    },
+    {
+      "name": "hierarchy.parquet",
+      "bytes": 34790419,
+      "sha256": "ffa0e1748063d979eb0863e0cdc20adab398833f2fcfe81be0ee8905f88b2cbd",
+      "source_checksum_verified": true,
+      "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+    },
+    {
+      "name": "elements.parquet",
+      "bytes": 321426758,
+      "sha256": "f26e544416f4c86ebdf398d3658039a8e826788bf3b191303716de08b66b46bd",
+      "source_checksum_verified": true,
+      "tar_file_id": "1tJa3vI1Hh-YZY3YYxt1Z0cuE_0yzb-xG"
+    },
+    {
+      "file": "m2_reports.tar.gz",
+      "sha256": "424d4745ca6a5ad95ec8fd0284c3bf8e59cce9cfd725b873720ba2b1e728889d",
+      "records": [
+        {
+          "path": "m2_autoreserve/benchmark_autoreserve_r1.json",
+          "bytes": 4473,
+          "sha256": "594e29d68f4d0007fc8b4ed46002307b66cf4cfb19af517697e6af283626aa29"
+        },
+        {
+          "path": "m2_manual15/benchmark_manual15_r2.json",
+          "bytes": 4441,
+          "sha256": "878ab24721cf89e68c8e21f36d653392dd31dc356ecc2db11f37a88ae2ff31ac"
+        },
+        {
+          "path": "m2_rest/benchmark_rest_r1.json",
+          "bytes": 13682,
+          "sha256": "0729bc95a62198b70470e50c4b5ecb4de90e28cffe947c968faebecb30416fd4"
+        },
+        {
+          "path": "m2_rest_d1/benchmark_rest_d1_r1.json",
+          "bytes": 8177,
+          "sha256": "32f9ac23fb24e8f23b3097ea1b15871e7dd52b46b49c6aa77719083a6985be5b"
+        },
+        {
+          "path": "m2_selected/benchmark_selected_r1.json",
+          "bytes": 4473,
+          "sha256": "4e918d7d96baca7bf6bdbcd82caf608958154b9be52e339f6b9f854f84301efe"
+        },
+        {
+          "path": "m2_autoreserve/autoreserve_r1/tables/qa_report.json",
+          "bytes": 46829,
+          "sha256": "be51651dbe5bafcb775e80d9d35d3aa586577e23ed2d01ae1e4c7d12290e9b35"
+        },
+        {
+          "path": "m2_manual15/manual15_r2/tables/qa_report.json",
+          "bytes": 17357,
+          "sha256": "331fad9f1b0466a2e714b2ec25bf87a27687f5c9d30924c3aa63a51a7291372a"
+        },
+        {
+          "path": "m2_rest/rest_r1/tables/qa_report.json",
+          "bytes": 1396857,
+          "sha256": "986763fd7e6a5554f91b25e105092c02c627918aa959938e4a3b90cd0dcfea11"
+        },
+        {
+          "path": "m2_rest_d1/rest_d1_r1/tables/qa_report.json",
+          "bytes": 652946,
+          "sha256": "da619a1935d027577f3bb5cec5508c8a3719c098ff5efd7b6d01e00b407bd599"
+        },
+        {
+          "path": "m2_selected/selected_r1/tables/qa_report.json",
+          "bytes": 188785,
+          "sha256": "cdaa207bfbd6c807fb92f5d9d93c8d6e4beaebed4df4b7606d25621dd974ff12"
+        }
+      ]
+    },
+    {
+      "file": "merge_report.json",
+      "sha256": "06fce8704168c688d39b7676642bb1e05dcaf57651c1777d0f58f6f4f2cb95c0",
+      "removed_duplicate_publications": 7,
+      "removed_duplicate_usable_versions": 12
+    },
+    {
+      "file": "validation.json",
+      "sha256": "7be08bd3b9b07b93959fcaaa4122445e584b5cfe64cee067e33a166024df9614",
+      "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc"
+    }
+  ],
+  "m2_validation": {
+    "passed": true,
+    "errors": [],
+    "warnings": [
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1072",
+        "message": "\\cite key 'BaBK' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1150",
+        "message": "\\cite key 'Cortinas-Cuntz-Meyer-Tamme:Nonarchimedean' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1310",
+        "message": "\\cite key 'Cortinas-Meyer-Mukherjee:NAHA' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1790",
+        "message": "\\cite key 'MR0698074' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p832",
+        "message": "\\cite key 'MR1225983' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1824",
+        "message": "\\cite key 'MR1329448' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1521",
+        "message": "\\cite key 'MR3381473' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1424",
+        "message": "\\cite key 'MR3626003' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#i113",
+        "message": "\\cite key 'MR4466640' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p832",
+        "message": "\\cite key 'MR4735655' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1156",
+        "message": "\\cite key 'Meyer-Mukherjee:Bornological_tf' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1043",
+        "message": "\\cite key 'Meyer-Mukherjee:HL' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1949",
+        "message": "\\cite key 'Meyer:HLHA' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#i70",
+        "message": "\\cite key 'Schneiders:Quasi-Abelian' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1266",
+        "message": "\\cite key 'TangLSeminar' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p871",
+        "message": "\\cite key 'adicnotes' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1266",
+        "message": "\\cite key 'andreychev2023k' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p828",
+        "message": "\\cite key 'anschutz2024descent' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p2000",
+        "message": "\\cite key 'antonio2018derived' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p144",
+        "message": "\\cite key 'aoki2024cohomology' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1458",
+        "message": "\\cite key 'aoki2025very' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p591",
+        "message": "\\cite key 'aristov2020open' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1986",
+        "message": "\\cite key 'bambozzi2014generalization' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1424",
+        "message": "\\cite key 'bambozzi2016dagger' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1995",
+        "message": "\\cite key 'bambozzi2020sheafyness' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p111",
+        "message": "\\cite key 'ben2017non' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1458",
+        "message": "\\cite key 'ben2020fr' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p118",
+        "message": "\\cite key 'ben2022analytification' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#i105",
+        "message": "\\cite key 'ben2024perspective' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1220",
+        "message": "\\cite key 'blumberg2013universal' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p425",
+        "message": "\\cite key 'bode2021six' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1443",
+        "message": "\\cite key 'bosch1' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p738",
+        "message": "\\cite key 'bosch2014lectures' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p38",
+        "message": "\\cite key 'brantnermathew' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1785",
+        "message": "\\cite key 'clausenscholze2' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1079",
+        "message": "\\cite key 'clausenscholze3' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p888",
+        "message": "\\cite key 'conrad2003descent' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1266",
+        "message": "\\cite key 'de1996etale' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1321",
+        "message": "\\cite key 'dundas2012local' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1356",
+        "message": "\\cite key 'efimov2024k' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1682",
+        "message": "\\cite key 'efimov2025localizing' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1314",
+        "message": "\\cite key 'elmanto2022nilpotent' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1292",
+        "message": "\\cite key 'fedeli2023topological' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1979",
+        "message": "\\cite key 'grosse2000rigid' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1053",
+        "message": "\\cite key 'grothendieck1955produits' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1072",
+        "message": "\\cite key 'hogbe2011nuclear' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1373",
+        "message": "\\cite key 'hoyois2017higher' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1326",
+        "message": "\\cite key 'hoyois2021categorified' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1974",
+        "message": "\\cite key 'https://deepblue.lib.umich.edu/bitstream/handle/2027.42/176463/attilio_1.pdf?sequence=1' has no entry in bibtex"
+      },
+      {
+        "check": "cite_key_missing",
+        "severity": "warning",
+        "arxiv_id": "2505.15750",
+        "version": null,
+        "element_id": "2505-15750#p1321",
+        "message": "\\cite key 'joachim1997excision' has no entry in bibtex"
+      },
+      {
+        "check": "reference_heading",
+        "severity": "warning",
+        "arxiv_id": "2505.15777",
+        "version": null,
+        "element_id": "2505-15777#h16",
+        "message": "References/Bibliography heading is still in the hierarchy"
+      },
+      {
+        "check": "reference_heading",
+        "severity": "warning",
+        "arxiv_id": "2505.17946",
+        "version": null,
+        "element_id": "2505-17946#h15",
+        "message": "References/Bibliography heading is still in the hierarchy"
+      }
+    ],
+    "counts": {
+      "tables": {
+        "elements": 3159729,
+        "hierarchy": 4825571,
+        "bibtex": 4338872,
+        "hierarchy_internal": 4825571
+      },
+      "publications": 4617,
+      "versions_with_hierarchy": 8182,
+      "roots_without_children": 0,
+      "citation_coverage": {
+        "numerator": 244260,
+        "denominator": 245702,
+        "denominator_definition": "distinct (arxiv_id, key) pairs cited in elements.content that have a bibtex row; denominator is all distinct (arxiv_id, key) pairs cited in elements.content",
+        "value": 0.9941311019039324
+      },
+      "skipped_tables": [],
+      "issues": {
+        "cite_key_missing": {
+          "severity": "warning",
+          "total": 1442,
+          "examples": 50
+        },
+        "reference_heading": {
+          "severity": "warning",
+          "total": 2,
+          "examples": 2
+        }
+      },
+      "error_total": 0,
+      "warning_total": 1444
+    }
+  },
+  "shared_readme_sha256": "f7832b6bb9659c95fe21401b9fb941171fa1649b2f056239b452f036d35f83cc",
+  "counts_are_report_or_table_measurements": true
+}

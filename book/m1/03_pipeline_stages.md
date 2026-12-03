@@ -13,7 +13,7 @@ kernelspec:
 
 # 3. Các bước trong Pipeline
 
-Quy trình thu thập dữ liệu (crawling pipeline) được xây dựng theo kiến trúc phân tách rõ ràng thành 5 công đoạn liên hoàn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn đảm nhiệm một vai trò chuyên biệt và được đo kiểm nghiêm ngặt.
+Quy trình thu thập dữ liệu (crawling pipeline) được xây dựng theo kiến trúc phân tách rõ ràng thành 5 công đoạn liên hoàn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn có đầu vào, trạng thái và bản ghi riêng để theo dõi kết quả và thời gian xử lý.
 
 ---
 
@@ -55,7 +55,7 @@ https://export.arxiv.org/src/{arxiv_id}v{version}
 | Tải từng bài, không tải kho S3 | Kho nguồn đầy đủ cỡ nhiều TB và tính phí theo người yêu cầu (requester-pays); nhóm chỉ cần 5.000 bài trong dải được giao |
 | `requests` cùng tầng HTTP tự viết | Giãn cách, retry, ghi nguyên tử và đo lường nằm ở một chỗ (`utils/http.py`) và dùng chung cho các module gọi HTTP |
 
-### Quy trình cho mỗi bài (`src/downloader/http.py`)
+### Quy trình cho mỗi bài (`m1/src/downloader/http.py`)
 
 1. Đọc `metadata.json`. Nếu Discovery chưa `ok` hoặc không có danh sách phiên bản thì bỏ qua bài (ghi event `skipped`).
 2. Với mỗi phiên bản trong `versions`: nếu `manifest.json` đã có `download_status = ok` thì bỏ qua (resume).
@@ -63,19 +63,19 @@ https://export.arxiv.org/src/{arxiv_id}v{version}
 4. Nhận diện định dạng, rồi ghi `manifest.json` với `download_status = ok`.
 5. Nếu lỗi, `manifest.json` được ghi với `download_status = failed` kèm `error_code`; ngoại lệ ngoài dự kiến cũng để lại manifest (mã `INVALID_RESPONSE`). Một phiên bản lỗi **không** làm dừng các phiên bản còn lại của bài. Hàm trả về số phiên bản `ok / failed / skipped`.
 
-### Tầng HTTP chung (`src/utils/http.py`)
+### Tầng HTTP chung (`m1/src/utils/http.py`)
 
 - **Điều tốc tập trung (`Throttle`).** Giãn cách tối thiểu $\ge 3.0$ giây (tham số `arxiv_delay_seconds`) giữa hai request, đo bằng đồng hồ đơn điệu `time.monotonic()`. `Throttle.wait()` được gọi trước **mọi** lần thử, kể cả lần thử lại, nên retry không làm vượt giới hạn của arXiv.
 - **Streaming và ghi nguyên tử.** Request dùng `stream=True` và đọc theo khối 64 KB (`chunk_size=65536`). Dữ liệu được ghi vào tệp tạm `.part` trong cùng thư mục (`NamedTemporaryFile`); chỉ khi tải xong mới `os.replace()` sang tên chính thức. Lần thử lỗi sẽ xóa tệp tạm và không đụng tới tệp đích cũ.
-- **Thử lại và lùi cấp số nhân.** Các tình huống được thử lại: mã 408, 429, 500, 502, 503, 504, timeout (30 giây mỗi request), mất kết nối và luồng dữ liệu bị cắt. Với `max_retries = 3`, mỗi lần tải có tối đa 4 request, và mỗi lần thử lại tải lại từ đầu. Nếu có tiêu đề `Retry-After` thì chờ theo đó, nếu không thì chờ theo công thức dưới đây; cả hai đều bị chặn trên 30 giây:
+- **Thử lại và lùi cấp số nhân.** Các tình huống được thử lại: mã 408, 429, 500, 502, 503, 504, timeout (30 giây mỗi request), mất kết nối và luồng dữ liệu bị cắt. Với `max_retries = 3`, mỗi lần tải có tối đa 4 request, và mỗi lần thử lại tải lại từ đầu. Nếu có `Retry-After` hợp lệ thì dùng số giây hoặc HTTP-date trong header: trần 300 giây cho HTTP 429/503 và 30 giây cho các mã còn lại. Thiếu hoặc sai header thì dùng exponential backoff có trần 30 giây:
 
-$$\text{delay} = \min\left(\text{base\_delay} \times 2^{\text{attempt}},\ 30\right), \quad \text{base\_delay} = 2\ \text{giây (mặc định)}$$
+$$\text{delay} = \min\left(\text{base\_delay} \times 2^{\text{attempt}},\ 30\right), \quad \text{base\_delay} = 2\ \text{s}$$
 
-- **Không thử lại.** Lỗi TLS (`SSLError`, báo `NETWORK_ERROR`), HTTP 404 (`NOT_FOUND`) và các mã 4xx khác (`HTTP_4XX`), vì thử lại không thay đổi kết quả. Danh sách mã lỗi đầy đủ ở [](#m1-04-fault-tolerance).
+- **Không thử lại.** Lỗi TLS (`SSLError`, báo `NETWORK_ERROR`), HTTP 404 (`NOT_FOUND`) và các mã 4xx khác (`HTTP_4XX`), vì không thuộc chính sách retry tự động. Danh sách mã lỗi đầy đủ ở [](#m1-04-fault-tolerance).
 - **Nhận diện bằng header.** Mỗi request mang `User-Agent` mô tả rõ nhóm và email liên hệ, theo yêu cầu của arXiv.
 - **Hook đo lường.** Mỗi lần thử gọi hook `on_attempt` ghi mã trạng thái và thời lượng thuần của request (không tính thời gian chờ) phục vụ thống kê ở [](#m1-05-results).
 
-### Nhận diện định dạng và manifest (`src/downloader/http.py`)
+### Nhận diện định dạng và manifest (`m1/src/downloader/http.py`)
 
 Hàm `detect_format` chỉ đọc *magic bytes* (512 byte đầu của tệp):
 
@@ -100,87 +100,68 @@ Mỗi phiên bản có một `versions/vN/manifest.json`. Khâu Download điền
 
 ---
 
-## 3.3. Extract (Trích xuất nguồn)
+## 3.3. Extract (Trích xuất và chuẩn bị nguồn)
 
-### Chính sách preserve/convert
+### Ba nhóm tài nguyên và vai trò
 
-Các lượt chạy mới trên nhánh preserve/convert giữ nguyên các tệp văn bản được chọn trong `original_assets/`. Thư mục `m1_source/` chứa corpus M1, gồm bản sao nguyên byte của `.tex` và `.bib`, BibTeX chuyển đổi đầy đủ từ BBL và BBL gốc khi chuyển đổi còn thiếu. Thư mục `source/` chứa các tệp `.tex` và `.bib` dẫn xuất cho M2.
+Extraction đọc archive cục bộ của từng version. Với `preserve_source_assets: true` (mặc định trong cấu hình), module giữ tài nguyên văn bản được chọn và thực hiện các phép chuyển đổi được hỗ trợ; ảnh không được đưa vào corpus văn bản. Chính sách này độc lập với việc chạy baseline tuần tự hay Bounded Pipeline.
 
-Tệp `source_assets_audit.json` ghi nhận tệp được giữ hoặc lọc, dung lượng và kết quả chuyển đổi. Gói nguồn tải về được giữ để kiểm tra và chạy lại. Các số đo theo từng nhóm tệp nằm ở [mục 5.3](05_results.md).
+| Nhóm | Nội dung | Dùng cho |
+|:---|:---|:---|
+| `m1_source/` | `.tex`/`.bib` gốc giữ byte và đường dẫn; `.bib` từ BBL chuyển đổi đầy đủ; BBL gốc khi chuyển đổi không đầy đủ cùng phần `.bib` dùng được | Corpus M1 và đo kích thước corpus |
+| `original_assets/` | Tài nguyên văn bản gốc được chọn, gồm dependency có hậu tố khác hoặc không hậu tố và BBL nguyên bản | Audit và chuyển đổi lại |
+| `source/` | `.tex`/`.bib` dẫn xuất, có thể đổi đường dẫn dependency hoặc biểu diễn phần trích dẫn BBL thành đầu vào TeX | Adapter/gathering M2; được `source_files` trong manifest lập chỉ mục |
 
-### Luồng trích xuất của các lượt đo lịch sử
+Ví dụ tệp không hậu tố `paper` gọi `sections/body.inc` có thể được giữ nguyên trong `original_assets/` và tạo `paper.tex`, `sections/body.inc.tex` trong `source/`. Trường hợp này `m1_source/` có thể không chứa TeX gốc, dù M2 có đầu vào dẫn xuất. Vì vậy không dùng dung lượng hay sự tồn tại của một nhóm để suy ra nội dung của nhóm khác.
 
-Extract chuyển gói nguồn (archive) đã tải thành tập tệp `.tex` và `.bib` phục vụ Milestone 2 — Parsing. Đầu vào gồm danh sách phiên bản trong `metadata.json`, manifest của từng phiên bản và tệp `source.archive` do Download tạo. Đầu ra là thư mục `versions/v<N>/source/` cùng manifest được bổ sung danh sách tệp, định dạng, dung lượng và trạng thái trích xuất. Extract xử lý tệp cục bộ; việc gửi yêu cầu mạng và thử tải lại thuộc module Download.
+### Luồng xử lý từng version
 
-Luồng gọi hàm trong [module Extract][extract-pipeline-code] tách việc duyệt bài, quản lý trạng thái phiên bản và xử lý archive. `extract_paper()` đọc metadata hợp lệ rồi gọi `extract_version()` cho từng version; hàm này chỉ gọi `extract_source()` khi cần trích xuất và Download đã thành công. Sơ đồ thể hiện các nhánh xử lý chính:
-
-```text
-extract_paper(): đọc metadata hợp lệ, lặp từng version
-    │
-    ▼
-extract_version(): kiểm tra manifest và nguồn hiện có
-    ├─ Manifest sai / nguồn đã hoàn tất không khớp → Báo lỗi
-    ├─ Đã hoàn tất, nguồn khớp                    → Tái sử dụng
-    ├─ Download chưa ok                          → Chưa trích xuất
-    └─ Cần trích xuất, download ok
-         │ source.archive từ Download
-         ▼
-       extract_source(): nhận diện → giải nén khi cần → lọc .tex/.bib
-         ├─ Hoàn tất → công bố hoặc dùng lại source/
-         │              ├─ Có .tex    → ok
-         │              └─ Không .tex → empty + NO_TEX_SOURCE
-         └─ Lỗi → không công bố nguồn mới → failed
-         │ trả kết quả
-         ▼
-       extract_version(): cập nhật manifest.json
+```{mermaid}
+flowchart TD
+    A["Metadata và manifest version"] --> B{"Nguồn hoàn tất khớp cache?"}
+    B -->|Có| C["Dùng lại và kiểm tra audit"]
+    B -->|Chưa có| D{"Download ok?"}
+    D -->|Không| E["Giữ trạng thái chưa trích xuất / lỗi tải"]
+    D -->|Có| F["Nhận diện archive và trích xuất có giới hạn"]
+    F --> G["Chọn original assets, tạo corpus M1 và source M2"]
+    G --> H["Ghi inventory, checksum, conversion diagnostics"]
+    H --> I["Công bố kết quả và cập nhật manifest"]
 ```
 
-`extract_source()` trả kết quả nhưng không ghi manifest. Các lỗi kiểm tra trước lời gọi này được báo trực tiếp, không đi qua nhánh cập nhật kết quả trích xuất. `extract_paper()` tiếp tục các version còn lại trước khi báo lỗi tổng hợp; cơ chế cô lập lỗi được trình bày tại [mục 4.4](04_fault_tolerance.md).
+`extract_paper` duyệt tất cả version đã discovery; `extract_version` kiểm tra manifest/cache, chọn nhánh preserve/convert hoặc extraction whitelist theo cấu hình. Cache không khớp được báo lỗi để kiểm tra thay vì ghi đè. Tắt `preserve_source_assets` dùng nhánh `.tex/.bib/.bbl`; không tự chuyển một cache đã hoàn tất sang policy khác. `SOURCE_POLICY_NOT_APPLIED` trong log cho biết cache không mang policy được yêu cầu.
 
-### Nhận diện định dạng và trích xuất chọn lọc
+### Nhận diện, lựa chọn và chuyển đổi
 
-Bộ trích xuất kiểm tra nội dung thay vì chỉ tin phần mở rộng hoặc kết quả nhận diện sơ bộ của Download. Nếu gặp chữ ký gzip, chương trình giải nén có giới hạn ra tệp tạm rồi tiếp tục nhận diện dữ liệu bên trong. Các nhánh trong [`extract_source()`][extract-source-code] gồm:
+Tar/gzip được mở bằng bộ đọc có giới hạn; dữ liệu TeX đơn được nhận diện theo mẫu lệnh. PDF-only không được coi là TeX có thể parsing. Tài nguyên văn bản có hậu tố khác được xem xét bằng dấu hiệu nội dung và dependency có giới hạn, không chỉ lấy tất cả file trong archive. Tên file bị lọc vẫn được ghi inventory; heuristic xét prefix không đảm bảo nhận ra mọi định dạng nguồn.
 
-| Dạng nguồn | Cách xử lý | Giá trị `source_format` |
-|:---|:---|:---|
-| Tar, kể cả tar không có chữ ký `ustar` | Thử mở bằng `tarfile`, duyệt các mục | `tar` |
-| Gzip chứa tar | Giải lớp gzip rồi xử lý tar | `tar.gz` |
-| TeX đơn | Nhận diện lệnh TeX trong 64 KiB đầu, lưu thành `main.tex` | `tex` |
-| Gzip chứa TeX đơn | Giải gzip, nhận diện TeX, lưu thành `main.tex` | `gz` |
-| Dữ liệu nhận diện là PDF | Không chuyển đổi sang TeX; kết quả không có tệp nguồn TeX | `pdf`, hoặc `gz` nếu có lớp gzip |
-| Dữ liệu không nhận diện, như ZIP hoặc HTML | Trả lỗi định dạng không hỗ trợ | `unknown`, hoặc `gz` nếu đã nhận diện lớp gzip |
+Đường dẫn tuyệt đối, traversal hoặc thành phần không an toàn không được dùng làm đầu ra. Khi đường dẫn core TeX/BibTeX phải bị loại, kết quả được đánh dấu `partial` với `CORE_ASSETS_SKIPPED`, không báo hoàn tất đầy đủ. Lỗi archive và giới hạn tài nguyên được giữ riêng để tránh nhầm với nguồn thực sự không có TeX.
 
-Nhận diện TeX đơn sử dụng các mẫu lệnh như `\documentclass`, `\begin`, `\input`; loại phần chú thích khi dò mẫu và từ chối phần đầu chứa byte NUL hoặc dấu hiệu HTML. Đây là quy tắc nhận diện dựa trên mẫu lệnh, chưa phải phân tích cú pháp TeX. Với tar, việc chọn tệp dựa trên hậu tố `.tex`/`.bib`, không phân biệt hoa thường. Chương trình đọc từng tệp thường, nhưng chỉ ghi những tệp được chọn vào thư mục đầu ra; ảnh, tệp định dạng và các loại tệp khác vẫn được đọc để kiểm tra kích thước và phát hiện dữ liệu bị cắt. [`_is_tex()` và `_extract_tar()`][extract-tar-code].
+Chuyển đổi BBL cố gắng tạo BibTeX dùng được và giữ provenance. BBL không chuyển đổi đầy đủ được giữ để review; có tệp `.bib` dẫn xuất không chứng minh mọi mục bibliography đã khôi phục. Tương tự, đổi một tài nguyên sang đuôi `.tex` không phải bằng chứng nó đã compile hoặc parser đã giải được toàn bộ macro.
 
-Các tệp được sao chép ở chế độ nhị phân, giữ nguyên byte, bảng mã và ký tự xuống dòng. Đường dẫn con được bảo toàn sau chuẩn hóa tiền tố như `./`, chẳng hạn `sections/intro.tex` vẫn nằm trong `source/sections/intro.tex`. Điều này giữ quan hệ đường dẫn cho `\input`, `\include` và tệp tài liệu tham khảo ở bước Parsing. Tệp TeX đơn dùng tên ổn định `main.tex`; quy tắc này không đổi tên các tệp bên trong tar.
+### Audit, trạng thái và số đo
 
-### Giới hạn tài nguyên và nguồn không an toàn
+`source_assets_audit.json` lưu danh sách archive member, suffix, byte, quyết định giữ/lọc, checksum và kết quả chuyển đổi. Archive scan thất bại hoặc chưa hoàn tất được ghi rõ; không coi inventory một phần là kiểm kê đầy đủ. Archive tải về được giữ mặc định ở `tmp/`; nếu bật `delete_archive_after_extract`, khả năng xóa còn phụ thuộc kiểm tra hoàn tất trong code.
 
-[`ExtractionLimits`][extract-tar-code] quy định mặc định: archive tối đa **256 MiB**, tổng byte tệp giải nén **512 MiB**, mỗi tệp **64 MiB** và tối đa **10.000 mục**. Bộ đọc tar còn giới hạn ngân sách đọc header của một mục ở 1 MiB; luồng giải gzip có ngưỡng byte riêng với phần dự phòng cho header/padding. Các giới hạn chính có thể được truyền qua `extraction_limits`. Ngưỡng archive được kiểm tra sau khi tải, nên không phải giới hạn dung lượng nhận qua mạng.
-
-Bộ trích xuất tự sao chép tệp thay vì gọi `extractall`. Các [hàm kiểm tra đường dẫn][schema-code] từ chối đường dẫn tuyệt đối, `..`, đường dẫn Windows không phù hợp và symlink trong đường dẫn dữ liệu. Bộ xử lý tar từ chối liên kết mềm/cứng, tệp thiết bị, FIFO, mục lưu tệp thưa (sparse file) và đường dẫn trùng sau chuẩn hóa, kể cả ở mục không được giữ. Những kiểm tra này giới hạn phạm vi ghi tệp và mức mở rộng dữ liệu; bản triển khai hiện tại chưa đặt thời hạn xử lý hay giới hạn cứng CPU/RAM cho trích xuất. Cơ chế cô lập lỗi và ghi tệp được trình bày tại [](04_fault_tolerance.md).
-
-### Manifest, trạng thái và tái sử dụng kết quả
-
-Sau trích xuất, `extract_version()` cập nhật `extract_status`, `source_format`, `source_files`, ba trường dung lượng và `error_code`, đồng thời giữ các trường khác, bao gồm `parse_status`. Ba số đo có ý nghĩa khác nhau:
-
-| Trường | Phạm vi đo |
+| Trường/trạng thái | Cách đọc |
 |:---|:---|
-| `archive_bytes` | Kích thước tệp đầu vào trước giải nén |
-| `unpacked_total_bytes` | Tổng byte mọi tệp thường trong tar, kể cả tệp bị lọc, không tính header/padding; với nguồn đơn là kích thước dữ liệu sau giải gzip nếu có |
-| `kept_source_bytes` | Tổng byte các tệp `.tex`/`.bib` được giữ |
+| `archive_bytes` | Byte archive tải về, không phải dung lượng giải nén |
+| `kept_source_bytes`, `source_files` | Kích thước và file của đầu vào parser `source/` |
+| `m1_source_bytes`, `m1_source_files` | Corpus M1 được giữ theo policy, khi có |
+| `unpacked_total_bytes` | Có thể null với đầu vào dẫn xuất vì chuyển đổi có thể làm tăng byte; số đo giải nén gốc nằm trong audit |
+| `ok` | Extraction có TeX và thỏa hợp đồng; chưa phải parsing thành công |
+| `empty` + `NO_TEX_SOURCE` | Không có TeX theo kết quả extraction |
+| `partial` + `CORE_ASSETS_SKIPPED` | Có core path không an toàn bị loại; cần giữ chẩn đoán |
+| `failed` | Không có kết quả extraction hợp lệ được công bố |
 
-Hai tổng dung lượng sau giải nén và sau lọc chỉ được ghi khi xử lý hoàn tất; phép đo chưa xác định được biểu diễn bằng `null`. Khi không xác định lại được kích thước archive, giá trị đã biết trong manifest được giữ. Trạng thái được phân biệt như sau:
+Không lấy `kept_source_bytes / unpacked_total_bytes` làm tỷ lệ loại ảnh nếu hai vế mô tả hai nhóm dữ liệu khác nhau hoặc mẫu số null. Audit cung cấp byte gốc, byte giữ và các quyết định lọc để thống kê theo đúng phạm vi.
 
-- `ok`: có ít nhất một tệp `.tex`, `error_code = null`.
-- `empty`: dữ liệu nhận diện là PDF hoặc tar xử lý được nhưng không có `.tex`, kèm `NO_TEX_SOURCE`; nếu tar chỉ có `.bib`, các tệp này vẫn được giữ.
-- `failed`: nguồn hỏng, không hỗ trợ hoặc không thể xử lý theo các điều kiện kiểm tra; không được diễn giải thành kết quả rỗng hợp lệ.
+### Bàn giao và recovery
 
-Kết quả `ok`/`empty` chỉ được tái sử dụng sau khi [`_completed_source()`][extract-cache-code] kiểm tra nguồn theo manifest. Khi cần trích xuất, kết quả được chuẩn bị trong thư mục tạm và chỉ được công bố sau xử lý; nguồn cũ khác biệt không bị ghi đè. Điều kiện cache, phục hồi sau gián đoạn và giới hạn của việc kiểm tra kích thước được trình bày tại [mục 4.3 và 4.5](04_fault_tolerance.md).
+M2 nhận source cùng manifest/audit, giữ các cảnh báo chuyển đổi và các version không có TeX. Chọn root, theo include và dựng hierarchy thuộc M2; M1 không xác nhận khả năng biên dịch PDF.
 
-### Vai trò đối với Milestone 2
+Công cụ `recover_sources` tạo một run riêng cho các version được chọn, không ghi đè canonical input. Metadata recovery mang `version_scope=recovered_subset`; danh sách version của tập này không được hiểu là toàn bộ revision của publication. Overlay ghép các version đã xác minh vào snapshot bàn giao và giữ provenance/checksum. Không dùng số version trong recovery subset để kết luận mức bao phủ của lần crawl đầy đủ.
 
-Tập `.tex`/`.bib`, đường dẫn tương đối và danh sách tệp theo phiên bản tạo đầu vào có tổ chức cho Parsing. Giữ nguyên byte cho phép bước sau lựa chọn cách giải mã phù hợp, còn `empty` giúp phân biệt không có TeX với lỗi thu thập. Tuy nhiên, trạng thái `ok` chưa chứng minh TeX đúng cú pháp hoặc biên dịch được: Extract chưa chọn tệp chính, phân tích quan hệ phụ thuộc hay loại trùng giữa các version. Việc lọc ảnh, `.sty` và `.cls` phục vụ corpus văn bản/BibTeX; tập tệp giữ lại có thể thiếu tệp phụ thuộc để tái biên dịch tài liệu.
+Nguồn: [Extract][extract-pipeline-code], [schema][schema-code] và [SOURCE_RECOVERY.md](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/docs/SOURCE_RECOVERY.md).
 
 ---
 
@@ -254,7 +235,10 @@ experiments/<run_id>/
 │       └── versions/
 │           ├── v1/
 │           │   ├── manifest.json   # Định danh, trạng thái và danh sách tệp của version
-│           │   └── source/         # Các tệp .tex/.bib, giữ cấu trúc thư mục con
+│           │   ├── source_assets_audit.json
+│           │   ├── m1_source/      # Corpus M1
+│           │   ├── original_assets/ # Tài nguyên gốc được chọn
+│           │   └── source/         # Đầu vào .tex/.bib dẫn xuất cho M2
 │           │       ├── main.tex
 │           │       └── references.bib
 │           └── v2/
@@ -264,7 +248,7 @@ experiments/<run_id>/
     └── source.archive              # Archive trung gian do Download ghi
 ```
 
-`experiments` là `output_root` mặc định; tên tệp trong sơ đồ chỉ minh họa cách tổ chức, không yêu cầu mỗi version có `main.tex` hoặc `.bib`. Hàm [`paper_key()`][common-io-code] đổi `.` thành `-` và `/` thành `__`, chẳng hạn `hep-th/9901001` thành `hep-th__9901001`; ID gốc vẫn nằm trong JSON. `papers/` chứa corpus và bản ghi mô tả, `tmp/` chứa archive trung gian, còn JSONL phục vụ theo dõi thực thi. Extract không tự xóa archive sau xử lý.
+`experiments` là `output_root` mặc định; tên tệp trong sơ đồ chỉ minh họa cách tổ chức, không yêu cầu mỗi version có `main.tex` hoặc `.bib`. Hàm [`paper_key()`][common-io-code] đổi `.` thành `-` và `/` thành `__`, chẳng hạn `hep-th/9901001` thành `hep-th__9901001`; ID gốc vẫn nằm trong JSON. `papers/` chứa corpus và bản ghi mô tả, `tmp/` chứa archive trung gian, còn JSONL phục vụ theo dõi thực thi. Archive được giữ mặc định; tùy chọn xóa sau extraction phải tuân theo kiểm tra hoàn tất của module.
 
 ### Thiết kế schema và hợp đồng dữ liệu
 
@@ -307,7 +291,7 @@ Metadata `ok` phải có danh sách version không rỗng, không trùng hoặc 
 |:---|:---|
 | `arxiv_id`, `version`, `versioned_id` | ID bài, số nguyên dương của version và định danh có hậu tố tương ứng |
 | `download_status`, `extract_status`, `parse_status` | Trạng thái của từng công đoạn; M1 chưa thực hiện Parsing |
-| `source_format`, `source_files` | Định dạng nguồn hoặc `null`; danh sách đường dẫn `.tex`/`.bib` tương đối với `source/` |
+| `source_format`, `source_files` | Định dạng nguồn hoặc `null`; danh sách đường dẫn nguồn tương đối với `source/`; contract cho phép `.tex`/`.bib`/`.bbl`, policy preserve/convert tạo `.tex`/`.bib` dẫn xuất |
 | `archive_path` | Đường dẫn tương đối với thư mục run hoặc `null` |
 | `archive_bytes`, `unpacked_total_bytes`, `kept_source_bytes` | Số nguyên không âm hoặc `null`; định nghĩa tại mục 3.3 |
 | `error_code` | Mã lỗi hoặc `null` |
@@ -370,24 +354,24 @@ Theo [yêu cầu chung của đồ án][course-project], dữ liệu được b�
 
 [Yêu cầu M1][course-crawling] cho phép nhóm tự tổ chức corpus và yêu cầu giữ mọi reference đã thu thập cục bộ; bảng `references` bàn giao chỉ chứa bản ghi có `ref_arxiv_id` khác `null`. Vì vậy, nullable trong JSON nội bộ không mâu thuẫn với ràng buộc ID bắt buộc ở bảng cuối. Metadata/references M1 là nguồn để ánh xạ sang hai bảng tương ứng, không phải xuất nguyên bản ghi bao ngoài kèm trạng thái vận hành. Manifest và validation không phải hai bảng đầu ra cuối.
 
-[Yêu cầu M2][course-parsing] quy định đầu ra phân tích cấu trúc; [M3][course-matching] quy định đối sánh và bàn giao dữ liệu dưới dạng Parquet phân mảnh. Pipeline M1 đang khảo sát chưa tạo `elements`, `hierarchy`, `bibtex`, `predictions` hoặc xuất sáu bảng Parquet. Manifest và báo cáo validation hỗ trợ chuẩn bị đầu vào cho các bước đó; `parse_status = pending` không làm M1 chưa hoàn tất, nhưng `ok` ở M1 cũng chưa chứng minh TeX/BibTeX phân tích được hoặc references đầy đủ. Giới hạn kiểm định được trình bày tại [mục 4.6](04_fault_tolerance.md#m1-04-validation).
+[Yêu cầu M2][course-parsing] quy định đầu ra phân tích cấu trúc; [M3][course-matching] quy định đối sánh và bàn giao dữ liệu dưới dạng Parquet phân mảnh. Công đoạn M1 không tạo `elements`, `hierarchy`, `bibtex`, `predictions` hoặc xuất sáu bảng Parquet. Manifest và báo cáo validation hỗ trợ chuẩn bị đầu vào cho các bước đó; `parse_status = pending` không làm M1 chưa hoàn tất, nhưng `ok` ở M1 cũng chưa chứng minh TeX/BibTeX phân tích được hoặc references đầy đủ. Giới hạn kiểm định được trình bày tại [mục 4.6](04_fault_tolerance.md#m1-04-validation).
 
-[extract-pipeline-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/extract.py#L259-L333
-[extract-source-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/extract.py#L162-L236
-[extract-tar-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/extract.py#L21-L137
-[extract-cache-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/extract.py#L239-L256
-[schema-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/schema.py#L8-L71
-[storage-hook-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/storage.py#L178-L213
-[storage-api-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/storage.py#L14-L196
-[validation-records-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/validation.py#L42-L245
-[validation-paper-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/validation.py#L264-L357
-[common-io-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/utils/common.py#L33-L86
-[references-normalize-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/stages/references.py#L110-L201
-[download-manifest-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/downloader/http.py#L56-L108
-[references-hook-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/main.py#L66-L109
-[business-log-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/utils/common.py#L89-L127
-[metrics-log-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/metrics.py#L282-L319
-[run-record-code]: https://github.com/qaztyhn/intro2DS/blob/e5f8700919a00f2031a47e576ca27ea96757d961/src/main.py#L31-L58
+[extract-pipeline-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
+[extract-source-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
+[extract-tar-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
+[extract-cache-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
+[schema-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/schema.py
+[storage-hook-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/storage.py
+[storage-api-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/storage.py
+[validation-records-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/validation.py
+[validation-paper-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/validation.py
+[common-io-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/utils/common.py
+[references-normalize-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/references.py
+[download-manifest-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/downloader/http.py
+[references-hook-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py
+[business-log-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/utils/common.py
+[metrics-log-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py
+[run-record-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py
 [course-project]: https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/
 [course-crawling]: https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/crawling/
 [course-parsing]: https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/parsing/

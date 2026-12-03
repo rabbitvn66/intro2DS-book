@@ -11,17 +11,17 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 2. Pipeline
+# 2. Bounded Pipeline và chiến lược xử lý
 ## 2.1. Tổng quan
 Trong quá trình thu thập dữ liệu từ arXiv, hệ thống phải đi qua nhiều công đoạn liên tiếp bao gồm: khám phá metadata (discovery), tải mã nguồn bài báo (download), giải nén và trích xuất các tệp cần thiết (extract), thu thập thông tin tài liệu tham khảo (reference), và lưu trữ kết quả (storage). Nếu thực hiện tuần tự, công đoạn hiện tại phải hoàn thành trước khi di chuyển sang công đoạn tiếp theo. Để tiết kiệm thời gian xử lý và tận dụng tài nguyên, pipeline được thiết kế cho phép các công đoạn khác nhau hoạt động chồng lấp.
 
-## 2.2 Kiến trúc
-Pipeline gồm các công đoạn sau: 
+## 2.2. Kiến trúc
+Pipeline gồm các công đoạn sau:
 - Discovery: Tiếp nhận danh sách arXiv ID, truy xuất metadata và xác định các phiên bản của từng bài báo.
 
 - Download: Tải gói mã nguồn tương ứng với các phiên bản cần thu thập.
 
-- Extract: Giải nén gói mã nguồn và giữ lại các tệp .tex, .bib theo yêu cầu.
+- Extract: Trích xuất chọn lọc tài nguyên văn bản, lưu các nhóm nguồn/corpus và tạo đầu vào `.tex`/`.bib` cho M2 theo chính sách nguồn.
 
 - References: Truy vấn Semantic Scholar API để thu thập danh sách tài liệu được bài báo tham chiếu.
 
@@ -29,7 +29,7 @@ Pipeline gồm các công đoạn sau:
 
 Mô tả kiến trúc xử lý như sau:
 
-```mermaid
+```{mermaid}
 sequenceDiagram
     autonumber
     participant M as Main Thread (arXiv Lane)
@@ -57,7 +57,7 @@ sequenceDiagram
     par Main Thread - bài n+1
         M->>M: Download source bài n+1
     and Extract Worker - bài n
-        E->>E: Extract(n) - lọc file .tex và .bib
+        E->>E: Extract(n) - chọn nguồn và chuyển đổi cho M2
         E->>E: Đánh dấu extract_done(n)
         Note over E,R: Nếu refs_done(n) đã hoàn tất
         E->>E: Storage / Validation(n)
@@ -112,3 +112,5 @@ Bảng dưới đây trình bày các tham số trong cấu hình mẫu của Bo
 | `pipeline_extract_queue` | 2 | Kích thước tối đa của hàng đợi Extract |
 | `pipeline_references_queue` | 4 | Kích thước tối đa của hàng đợi References |
 | `pipeline_prefetch_remaining` | 5 | Ngưỡng số ID còn lại để chuẩn bị metadata cho batch kế tiếp |
+
+`A_PIPELINE` thay đổi cách điều phối, không thay hợp đồng của các module. Chính sách `preserve_source_assets` ở Extract được áp dụng độc lập với số worker; hoàn tất hai nhánh chỉ cho phép gọi Storage/Validation, không tự chứng minh mọi version đều hợp lệ. Nguồn: [pipeline.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/pipeline.py).

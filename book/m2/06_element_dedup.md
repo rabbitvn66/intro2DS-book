@@ -412,12 +412,15 @@ nay được đánh dấu là tài liệu lịch sử. Các điểm khác nhau:
 
 *Bảng 6.7. Khác biệt giữa D1–D12 và code.*
 
-Về mức nghiêm trọng của `multi_parent` và `duplicate_edge`: ở `222d1a4` hai kiểm
-tra này là lỗi (commit `e9a1f08` nâng chúng từ cảnh báo lên lỗi); ở `7b378f4`, commit
-cũ hơn 71 commit, nơi các lượt chạy M2 của range `24120085` ở [](#m2-09-performance)
-được thực hiện, chúng còn là cảnh báo. Trong thư mục `m2/`, hai commit chỉ khác
-nhau ở đúng thay đổi này, test tương ứng và một đoạn trong tài liệu tích hợp; mã
-dedup và export không đổi. Vì dedup theo pool không tạo cha trùng hay cạnh lặp,
+Về mức nghiêm trọng của `multi_parent` và `duplicate_edge`: ở
+[`222d1a4`](https://github.com/qaztyhn/intro2DS/commit/222d1a4bc07043feae1df593b61f409445d55fcc),
+commit mà chương này mô tả, hai kiểm tra này là lỗi (commit `e9a1f08` nâng chúng từ
+cảnh báo lên lỗi). Ở
+[`7b378f4`](https://github.com/qaztyhn/intro2DS/commit/7b378f4528135b8518c3b525e68956ff2e6d88cb),
+commit cũ hơn 71 commit và là nơi các lượt chạy M2 của range `24120085` ở
+[](#m2-09-performance) được thực hiện, chúng chỉ là cảnh báo. Trong thư mục `m2/`,
+hai commit chỉ khác nhau ở đúng thay đổi này, test tương ứng và một đoạn trong tài
+liệu tích hợp; mã dedup và export không đổi. Vì dedup theo pool không tạo cha trùng hay cạnh lặp,
 sự khác biệt này không ảnh hưởng tới cách dedup được mô tả ở trên. Bảng gộp của
 `24120085` được kiểm lại bằng validator của `222d1a4` và không có lỗi, như trình
 bày ở [](#m2-08-results-qa).

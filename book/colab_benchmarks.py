@@ -72,3 +72,91 @@ def figures(runs):
         if all(value is None for value in values):
             fig.update_yaxes(range=[0, 1], showticklabels=False)
         yield fig
+
+# The reference and planning views are intentionally separate from schema-2
+# measured runs. Never feed an estimated/reference value into figures(runs).
+def load_group_reference():
+    data = json.loads((DATA / "benchmarks" / "group_reference.json").read_text(encoding="utf-8"))
+    if data["schema_version"] != 1 or data["planning"]["status"] != "ESTIMATED_NOT_MEASURED":
+        raise ValueError("Sai schema/trạng thái dữ liệu tham chiếu")
+    records = {row["member"]: row for row in data["members"]}
+    if len(data["members"]) != len(MEMBERS) or set(records) != set(MEMBERS):
+        raise ValueError("Dữ liệu tham chiếu phải có đủ bốn thành viên")
+    return data, records
+
+
+def reference_table(milestone):
+    _, records = load_group_reference()
+    rows = []
+    for member in MEMBERS:
+        r = records[member][milestone]
+        wall, rss = r["wall_seconds"], r["rss_peak_bytes"]
+        row = {"Range": member, "Môi trường": r["environment"], "Phạm vi": r["scope"],
+               "Giờ tham chiếu": wall / 3600 if wall is not None else None,
+               "RSS tham chiếu (MiB)": rss / 2**20 if rss is not None else None}
+        if milestone == "m2":
+            row["Đầu ra tham chiếu (MB)"] = r.get("output_mb")
+        row["Trạng thái"] = r["status"]
+        rows.append(row)
+    df = pd.DataFrame(rows)
+    formats = {col: "{:,.2f}" for col in df.columns if col.startswith(("Giờ", "RSS", "Đầu ra"))}
+    return df.style.hide(axis="index").format(formats, na_rep="Chưa xác minh")
+
+
+def planning_rows(milestone):
+    data, _ = load_group_reference()
+    scenario = data["planning"][milestone]
+    rows = []
+    for member in MEMBERS:
+        corpus = json.loads((DATA / "corpus_results" / f"{member}.json").read_text(encoding="utf-8"))
+        if corpus["member"] != member or corpus["m1"]["assigned"] != 5000:
+            raise ValueError(f"Sai phạm vi corpus: {member}")
+        row = {"Range": member, "ID được giao": corpus["m1"]["assigned"],
+               "Version": corpus["m1"]["versions"]}
+        if milestone == "m1":
+            workload = corpus["m1"]["versions"]
+            denominator = scenario["reference_versions"]
+        else:
+            workload = corpus["m2"]["versions_with_tex"]
+            denominator = scenario["reference_tex_versions"]
+            row["Version có TeX"] = workload
+        wall = scenario["reference_wall_seconds"] * workload / denominator
+        row["Giờ ước tính"] = wall / 3600
+        row["Giây/ID ước tính"] = wall / row["ID được giao"]
+        row["RAM dự trù (MiB)"] = scenario["rss_budget_mib"]
+        if milestone == "m2":
+            table_rows = corpus["m2"].get("partial_qa", {}).get("table_rows")
+            if not table_rows:
+                table_rows = {"elements": corpus["m2"]["elements_after"] + corpus["m2"]["output_root_versions"],
+                              "hierarchy": corpus["m2"]["elements_before"], "bibtex": corpus["m2"]["bibtex_after"]}
+            row["Đầu ra ước tính (MB)"] = sum(
+                item["historical_reported_mb"] * table_rows[item["table"]] / item["historical_rows"]
+                for item in scenario["output_rows"])
+        rows.append(row)
+    return rows
+
+
+def planning_table(milestone):
+    df = pd.DataFrame(planning_rows(milestone))
+    formats = {col: "{:,.2f}" for col in df.columns if col != "Range"}
+    for col in ("ID được giao", "Version", "Version có TeX", "RAM dự trù (MiB)"):
+        if col in df.columns:
+            formats[col] = "{:,.0f}"
+    return df.style.hide(axis="index").format(formats)
+
+
+def planning_figures(milestone):
+    rows = planning_rows(milestone)
+    axes = [("Giờ ước tính", "Wall time dự toán (giờ)")]
+    if milestone == "m2":
+        axes.append(("Đầu ra ước tính (MB)", "Dung lượng dự toán (MB)"))
+    for key, label in axes:
+        fig = go.Figure(go.Bar(x=[r["Range"] for r in rows], y=[r[key] for r in rows],
+                              marker=dict(color=["#168678", "#4C72B0", "#D69A2D", "#8C77AB"],
+                                          pattern=dict(shape="/")),
+                              hovertemplate="Range %{x}<br>Ước tính: %{y:,.2f}<extra></extra>"))
+        fig.update_layout(template="plotly_white", title=f"{label} — KỊCH BẢN GIẢ ĐỊNH",
+                          yaxis_title=label, xaxis=dict(title="Range", type="category",
+                          categoryorder="array", categoryarray=list(MEMBERS)),
+                          showlegend=False, height=390)
+        yield fig

@@ -3,9 +3,7 @@
 Các số đo chính thức dùng schema 2 tại `book/data/m1_colab_time_ram.json`
 và `book/data/benchmarks/m2_results.json`. Giữ bốn range, mỗi range
 5.000 ID. Giá trị chưa đo là null; **không điền dự toán vào bảng số đo**.
-File `24120058_evidence.json` lưu evidence lịch sử và planning_scenario
-có trạng thái ESTIMATED_NOT_MEASURED; các chương M1/05 và M2/09 hiển thị
-kịch bản riêng với bảng đo chính thức.
+File `group_reference.json` lưu bảng tham chiếu đủ bốn range và một phương pháp dự toán chung, trạng thái ESTIMATED_NOT_MEASURED. Các nguồn chi tiết (trong đó có `24120058_evidence.json`) được giữ tách biệt. M1/05 và M2/09 dùng cùng bố cục: phương pháp, số đo chuẩn hóa, nguồn tham chiếu, dự toán và giới hạn.
 
 ## Đo bằng CLI chuẩn
 
@@ -28,12 +26,14 @@ git checkout 222d1a4bc07043feae1df593b61f409445d55fcc
 python -m pip install -r requirements.txt
 ```
 
+Thay MEMBER bằng một trong 24120027, 24120046, 24120058, 24120085.
+
 M1: chuẩn bị YAML theo cấu hình thành viên, đủ 5.000 ID, output root mới,
 run_id duy nhất và ghi rõ cold/warm, config_name, policy preserve, pacing
 và retry. Không công bố API key.
 
 ```bash
-python -m m1.src.main /content/benchmark_24120058.yaml
+python -m m1.src.main /content/benchmark_MEMBER.yaml
 ```
 
 Lưu run.json, metrics_events.jsonl, log stdout và trạng thái từng ID.
@@ -47,10 +47,10 @@ M2: staging đầy đủ M1 snapshot và chạy CLI:
 
 ```bash
 python -m m2.src.parsing.cli \
-  --run-dir /content/m1_snapshot_24120058 \
-  --ids-file m1/configs/team/ids_24120058.txt \
-  --output-dir /content/m2_benchmark_24120058 \
-  --label colab_full_24120058_r1
+  --run-dir /content/m1_snapshot_MEMBER \
+  --ids-file m1/configs/team/ids_MEMBER.txt \
+  --output-dir /content/m2_benchmark_MEMBER \
+  --label colab_full_MEMBER_r1
 ```
 
 Lưu benchmark_<label>.json, kết quả validation/QA và log. Dùng trường
@@ -67,18 +67,22 @@ cho cả bốn range, không trộn hai định nghĩa.
 ## Cập nhật khi đã đo thực tế
 
 Điền wall_seconds (giây), rss_peak_bytes (byte) và output_bytes (byte,
-M2) trong record member 24120058 của hai JSON chính thức. Không điền 0
+M2) trong record member tương ứng của hai JSON chính thức. Không điền 0
 cho thiếu dữ liệu, không nội suy từ máy khác. Giữ provenance về commit,
 environment, input ID hash, cache mode và phạm vi đo. Helper
 colab_benchmarks.py đổi đơn vị khi hiển thị.
 
 ## Phân biệt dữ liệu và giả định
 
-- M1: mẫu log lịch sử và resource summary của retry44 là số đọc trực tiếp;
-  dự toán tổng wall time dùng ngoại suy theo nhóm file log; RAM 128 MiB là
-  giả định dự trù. Không có số đo full-range Colab được xác minh.
-- M2: sáu phiên Colab cũ là số thực đo lịch sử, không cùng phạm vi native
-  hiện tại; wall time toàn range, RAM và dung lượng dự toán ghi riêng.
-  Pilot 20 ID trên macOS không phải số đo Colab.
-- Các kết quả dự toán không được đưa vào biểu đồ số đo chính thức, hoặc
-  dùng làm kết luận thực nghiệm khi chưa chạy và xác minh.
+- `group_reference.json`: đủ bốn range, mỗi milestone cùng các trường
+  môi trường, phạm vi, status và số tham chiếu. 027 M2 là bản tổng hợp có
+  estimated timing; 058 M2 là Colab lịch sử nhiều phiên; 085 M2 là WSL2
+  nhiều lượt; 046 chưa có benchmark xác minh. Không so sánh như các phép
+  đo cùng điều kiện. Nguồn dữ liệu được ghi theo MSSV.
+- Dự toán chung dùng cùng reference lịch sử, tỷ lệ version M1/TeX version
+  M2, MB/dòng cho dung lượng, và RAM budget chung (128 MiB / 4 GiB).
+  `colab_benchmarks.py` đọc trực tiếp workload từ corpus_results và
+  tính bảng/biểu đồ dự toán khi build. Không đưa dự toán vào schema 2.
+- Khi có số liệu trực tiếp, bổ sung artifact, xác minh phạm vi/môi trường
+  và điền record tương ứng. Cùng một cách trình bày cho mọi thành viên,
+  không thêm tiểu chương riêng theo MSSV.

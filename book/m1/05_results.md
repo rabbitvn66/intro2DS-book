@@ -187,33 +187,29 @@ ref_rows.append({"Range": "Tổng có dữ liệu", "Tổng references": ref_tot
 display(cr.table(ref_rows, percent=["Tỷ lệ hoàn tất truy vấn"], decimals=["References/bài"]))
 ```
 
-## 5.5. Thời gian và RAM trên Colab
+## 5.5. Benchmark thời gian và RAM
 
-### 5.5.1. Cơ chế đo tích hợp trong crawler
+### 5.5.1. Phạm vi và phương pháp đo
 
-M1 không cần chạy thêm một chương trình benchmark riêng. Khi gọi CLI chuẩn
-`python -m m1.src.main <config.yaml>`, hàm `main()` tạo Stopwatch và
-`ResourceMonitor` trước khi thực hiện discovery, download, extraction,
-references, storage và validation theo cấu hình crawler. Monitor lấy mẫu
-RSS của tiến trình cùng các tiến trình con (mặc định mỗi giây), ghi các
-event tài nguyên vào `metrics_events.jsonl`; `run.json` ghi
-`wall_seconds`, danh sách ID, trạng thái kết thúc và cache mode của lượt chạy.
-Log stdout cũng in `pipeline wall time: ...s`. Wall time bao gồm một phần
-khởi tạo/kết thúc ngoài cửa sổ lấy mẫu RSS; RAM chỉ phản ánh cửa sổ monitor.
+Nhóm phân tích hiệu năng trên bốn range, mỗi range 5.000 ID (tổng cộng
+20.000 ID). Khi chạy CLI chuẩn, `python -m m1.src.main <config.yaml>` tự
+khởi tạo Stopwatch và ResourceMonitor. Wall time ghi trong `run.json`;
+RSS cây tiến trình được lấy mẫu mặc định mỗi giây và lưu trong
+`metrics_events.jsonl` (event resources/summary). Log stdout cũng ghi
+pipeline wall time. Cửa sổ wall time rộng hơn cửa sổ monitor một phần
+khởi tạo/kết thúc. Chỉ so sánh các phép đo cùng cấu hình, pacing, cache
+mode, policy preserve và phạm vi công đoạn; nếu chia nhiều batch thì
+ghi rõ tổng thời gian hoạt động và max RSS qua các lượt, không coi đó là
+một cold run liên tục. Không cộng đỉnh RAM của các batch.
 
-Nếu chạy trực tiếp các hàm xử lý cấp thấp hoặc tự xây vòng lặp notebook,
-không mặc nhiên có những artifact này. Khi chạy resume nhiều batch, phải
-giữ từng bản ghi theo lượt; không lấy run.json cuối cùng đại diện cho toàn
-range.
+Nguồn: [main.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py), [metrics.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py).
+Các thí nghiệm đối chứng chọn crawler/cấu hình xem [Chương 06](06_evaluation.md).
 
-Nguồn: [main.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py),
-[metrics.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py),
-và [Chương 06 — lựa chọn cấu hình](06_evaluation.md).
+### 5.5.2. Kết quả đo chuẩn hóa trên Colab CPU
 
-### 5.5.2. Bảng số đo toàn range
-
-Bảng này chỉ nhận số đo Google Colab CPU của toàn bộ 5.000 ID theo cùng quy
-ước. Không dùng dự báo thay cho số đo. Các ô chưa xác minh được giữ trống.
+Bảng chung dưới đây giữ đủ bốn range và chỉ nhận số đo toàn range đã
+xác minh trên Colab CPU. Giữ ô trống khi thiếu dữ liệu; không dùng dự toán
+hoặc số đo máy khác để lấp vào.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -226,60 +222,57 @@ for figure in cb.figures(runs):
     figure.show()
 ```
 
-### 5.5.3. Dự toán toàn range 24120058 từ log thu thập
+### 5.5.3. Đối chiếu nguồn số liệu của các range
 
-**Kịch bản giả định, chưa phải benchmark Colab cuối cùng.** Phạm vi là 5.000
-ID từ 2507.01659 đến 2507.06658; kết quả corpus đã ghi nhận 4.956 publication
-và 8.056 version. Các log lịch sử của thành viên có dòng thời gian do CLI
-tự động ghi. Cấu hình batch lịch sử là `B`, khác với `A_PIPELINE` được
-đánh giá trong các pilot ở Chương 06.
-
-Thư mục log có 100 file crawl không rỗng (42, 34 và 24 batch, mỗi batch
-50 ID) và 36 file retry. Để dự toán chi phí xử lý, lấy ba log đầu/giữa/cuối
-của từng nhóm crawl và ba log của nhóm retry1 có 23 file. Các nhóm retry
-còn lại được đọc đầy đủ. Với mỗi file, cộng các dòng wall time hoàn tất;
-mỗi nhóm được ước tính bằng số file nhân với trung bình mẫu. Đây là phép
-ngoại suy phân tầng theo đợt, không phải tổng thời gian đã đo đủ 136 file.
-Hai log crawl rỗng không được coi là lượt hoàn tất.
+Bảng tham chiếu sử dụng cùng cột cho mọi thành viên; dữ liệu khác phạm vi
+được ghi chú ngay trong hàng tương ứng. Số đo RSS của retry44 chỉ đại diện
+đợt retry đó. File trạng thái batch hoặc số publication hoàn tất không tự
+chứng minh thời gian/RAM. Không xếp hạng hiệu năng từ bảng này.
 
 ```{code-cell} python
 :tags: [remove-input]
-import json
-import pandas as pd
-evidence_058 = json.loads((cb.DATA / "benchmarks" / "24120058_evidence.json").read_text(encoding="utf-8"))
-scenario = evidence_058["planning_scenario"]["m1"]
-groups = pd.DataFrame([
-    {"Đợt": g["group"], "Số file log": g["file_count"], "File đã đọc": len(g["samples"]),
-     "Giây/file (TB mẫu)": sum(r["wall_seconds"] for r in g["samples"])/len(g["samples"]),
-     "Giờ (ước tính)": g["estimated_wall_seconds"]/3600}
-    for g in scenario["log_groups"]
-])
-display(groups.style.hide(axis="index").format({"Giây/file (TB mẫu)":"{:,.1f}","Giờ (ước tính)":"{:.2f}"}))
-estimate = pd.DataFrame([
-    {"Chỉ số": "Crawl lượt đầu", "Giá trị": f"{scenario['first_pass_estimated_seconds']/3600:.1f} giờ", "Trạng thái": "Ước tính"},
-    {"Chỉ số": "Retry", "Giá trị": f"{scenario['retry_estimated_seconds']/3600:.1f} giờ", "Trạng thái": "Ước tính"},
-    {"Chỉ số": "Tổng thời gian hoạt động", "Giá trị": f"{scenario['active_wall_seconds_estimate']/3600:.1f} giờ", "Trạng thái": "Ước tính"},
-    {"Chỉ số": "Peak RSS cây tiến trình", "Giá trị": f"{scenario['rss_planning_mib']} MiB", "Trạng thái": "Giả định dự trù RAM"}
-])
-display(estimate.style.hide(axis="index"))
+display(cb.reference_table("m1"))
 ```
 
-Dự toán khoảng **35,4 giờ** hoạt động (30,7 giờ crawl, 4,7 giờ retry),
-tương đương khoảng 25,5 giây cho mỗi ID được giao khi phân bổ cả retry.
-Đây không phải thời gian lịch từ lúc mở Colab đến lúc kết thúc: không tính
-thời gian gián đoạn, staging, sao chép/upload corpus, hay chiến dịch retry44
-riêng sau đó. Độ trễ mạng, pacing, số version và lỗi HTTP khiến phép ngoại
-suy từ một mẫu nhỏ có sai số đáng kể.
+Nguồn chi tiết từng range, log và provenance được giữ tại
+`data/benchmarks/group_reference.json` và các artifact evidence liên kết
+trong file; không trình bày thành báo cáo riêng của từng thành viên.
 
-Về RAM, 36 resource summary thực tế của đợt retry44 ngày 01/12 ghi nhận
-RSS cây tiến trình lớn nhất 54.177.792 byte (51,7 MiB). Phạm vi retry không
-đại diện cho peak của toàn bộ corpus. Trong kịch bản dự trù, chọn **128 MiB**
-(giả định xấp xỉ 2,5 lần mốc tham chiếu), không phải số RAM đã đo trên cả
-5.000 bài và không phải giới hạn bảo đảm. M1 chủ yếu bị chi phối bởi I/O
-mạng; RAM còn phụ thuộc kích thước archive và số tác vụ đồng thời.
+### 5.5.4. Dự toán cùng phương pháp cho toàn nhóm
 
-Artifact `M1_benchmark_24120058_main_222d1a4.zip` dành cho cohort benchmark
-chung 1.000 ID vẫn mang trạng thái NOT_MEASURED; không phải nguồn của các
-số ước tính trên. Khi có artifact đo đầy đủ, thay kịch bản dự toán bằng
-số đo trực tiếp và cập nhật hàng 24120058 trong bảng chính thức. Xem
-[hướng dẫn thu số đo từ CLI](../data/benchmarks/README.md).
+**Kịch bản giả định, không phải kết quả benchmark Colab đã đo.** Để có
+ước lượng ban đầu cho cả bốn range, dùng cùng một mốc lịch sử: ngoại suy
+theo nhóm log crawl/retry từ 24120058 cho 8.056 version, được khoảng
+35,4 giờ hoạt động. Mốc này được suy từ mẫu log của cấu hình B, không phải
+cấu hình bounded pipeline mới. Chi tiết công thức và mẫu log lưu trong
+`24120058_evidence.json`.
+
+Giả định các range có cùng chi phí trung bình trên một version, tính
+
+$$
+\widehat T_i = T_{ref}\frac{V_i}{V_{ref}},
+\qquad \widehat t_i=\frac{\widehat T_i}{5000}.
+$$
+
+Trong đó V_i là số version quan sát trong corpus của range i. RAM 128 MiB
+là **mức dự trù RSS chung** trong kịch bản, không phải peak đã đo hoặc dự
+đoán có kiểm chứng cho từng range. Không tính thời gian staging, upload,
+gián đoạn hoặc thời gian lịch giữa các phiên. Retry và độ trễ mạng thực
+tế có thể khiến kết quả khác xa giả định.
+
+```{code-cell} python
+:tags: [remove-input]
+display(cb.planning_table("m1"))
+for figure in cb.planning_figures("m1"):
+    figure.show()
+```
+
+### 5.5.5. Nhận xét và giới hạn
+
+Bốn range có cùng số ID được giao nhưng khác số version, kích thước nguồn
+và kết quả crawl. Mô hình đơn giản trên chỉ thể hiện ảnh hưởng giả định
+của số version; chưa tách được kích thước archive, số request, rate limit
+và retry. Không kết luận thành viên/range nào chạy nhanh hơn dựa trên
+dự toán. Các số đo thật sẽ cập nhật chung trong bảng 5.5.2 theo cùng
+định nghĩa, không cần sửa bố cục chương. Hướng dẫn chạy và lưu metric:
+[Benchmark Colab](../data/benchmarks/README.md).

@@ -124,6 +124,7 @@ có điểm thấp hơn; `unspecified` là manual chưa gán mức độ khó, k
 là easy. Khoảng tin cậy chạm 1 không bảo đảm mọi publication ngoài split đều
 được đối sánh đúng.
 
+(m3-06-ablation)=
 ## 6.4. Ablation theo nhóm feature
 
 Thí nghiệm ablation đo ảnh hưởng của từng nhóm đặc trưng trên **LightGBM Ranker**, mô hình được nhóm chọn. Logistic Regression được giữ làm đối chiếu. Mỗi lần bỏ một nhóm, mô hình được huấn luyện lại trên cùng train split; seed, nhãn, candidate pool và cấu hình còn lại giữ cố định. LightGBM dùng `n_estimators=100`, `num_leaves=8`, `min_child_samples=5`, seed 2026; LR giữ `C` chọn từ CV. Mỗi cấu hình được đánh giá bằng CV năm fold theo paper train, sau đó fit train và chấm valid/test.
@@ -212,6 +213,7 @@ là tín hiệu dự phòng cho title, điều phù hợp với việc bỏ riê
 đổi MRR; đó là phép che sau huấn luyện chứ không phải ablation huấn luyện lại, nên chỉ
 là một cách đọc, chưa được kiểm chứng trực tiếp.
 
+(m3-06-masking)=
 ## 6.5. Che tín hiệu đầu vào
 
 Mục này có hai thí nghiệm che, trả lời hai câu hỏi khác nhau. Mục 6.5.1 che

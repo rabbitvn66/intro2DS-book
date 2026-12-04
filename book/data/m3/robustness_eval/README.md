@@ -32,5 +32,5 @@ inference. It does not measure what a model would learn if it were trained on ma
 two scripts. The published file differs from the source only in that
 `source.experiments_json` and `source.model_input` (local absolute paths) are set to null.
 The run read `experiments.json` of package `model_r1`; the Book publishes `model_r2`, whose
-`experiments.json` is identical after removing `metadata.run_at` (see `reproducibility.json`).
+`experiments.json` is identical after removing `metadata.run_at`.
 Files are kept with LF line endings (`.gitattributes`) so the checksums are stable.

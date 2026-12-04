@@ -17,7 +17,7 @@
   "seed": 2026,
   "mask_seed": 2026,
   "source_experiments_sha256": "e935411df20f25c2adf5ad19a1b262d736f46f3654e315884b9ff94f30efc438",
-  "source_experiments_note": "the run read experiments.json of package model_r1; the Book publishes model_r2, identical after removing metadata.run_at (see model_results/reproducibility.json)",
+  "source_experiments_note": "the run read experiments.json of package model_r1; the Book publishes model_r2, identical after removing metadata.run_at",
   "checks_before_export": {
     "status": "ok",
     "level0_equals_book_experiments_json": [

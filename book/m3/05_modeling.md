@@ -138,13 +138,13 @@ assert lr["test"]["mrr_at_5"] > lg["test"]["mrr_at_5"], "LR no longer beats Ligh
 assert lg["selection"]["cv_mrr_at_5"] > lr["selection"]["cv_mrr_at_5"], "LightGBM no longer wins CV: rewrite the example"
 vn = lambda x, digits=4: f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
 display(HTML(
-    "<p>CV dùng để chọn <strong>họ mô hình</strong> (Logistic Regression hay LightGBM) và "
+    '<div class="book-prose"><p>CV dùng để chọn <strong>họ mô hình</strong> (Logistic Regression hay LightGBM) và '
     "<strong>siêu tham số</strong> (<code>C</code>; <code>n_estimators</code>, <code>num_leaves</code>). "
     "Test không tham gia việc chọn, vì nếu chọn theo test thì điểm test không còn là ước lượng khách quan; "
     "valid cũng chỉ dùng để báo cáo. Ví dụ từ dữ liệu: Logistic Regression có test MRR@5 "
     f"{html.escape(vn(lr['test']['mrr_at_5']))}, nhỉnh hơn LightGBM ({html.escape(vn(lg['test']['mrr_at_5']))}), "
     "nhưng LightGBM vẫn được chọn vì CV manual macro cao hơn "
-    f"({html.escape(vn(lg['selection']['cv_mrr_at_5']))} so với {html.escape(vn(lr['selection']['cv_mrr_at_5']))}).</p>"))
+    f"({html.escape(vn(lg['selection']['cv_mrr_at_5']))} so với {html.escape(vn(lr['selection']['cv_mrr_at_5']))}).</p></div>"))
 ```
 
 Ablation theo nhóm đặc trưng được chạy với **cả LightGBM ranker (mô hình được chọn) và
@@ -152,17 +152,14 @@ Logistic Regression**, kết quả ở [mục 6.4](#m3-06-ablation). Độ bền
 được đánh giá bằng hai kiểu che ở [mục 6.5](#m3-06-masking): che ID rồi huấn luyện lại, và
 che sáu nhóm đặc trưng sau huấn luyện.
 
-## 5.5. Top-5 và phạm vi tái lập
+## 5.5. Top-5
 
 Điểm được sắp giảm dần; đồng điểm phá hòa bằng `ref_arxiv_id` tăng dần. Candidate
 trùng bị loại, NaN xếp cuối, thiếu năm candidate thì các ô còn lại giữ null.
 Với `all_entries`, mọi query thuộc split nhận một dòng predictions; GT chưa
 biết vẫn giữ null. Đây là xếp hạng trong candidate pool được cung cấp.
 
-Checksum của outputs, số dòng predictions, MRR và membership của CV đã được
-đối chiếu từ gói chia sẻ. Các file input gốc như pairs, labels và masked pairs
-chỉ có checksum ghi trong manifest, chưa có byte nguồn trong gói này để kiểm
-tra lại toàn bộ hoặc tái huấn luyện. Phạm vi dữ liệu nhãn giữa model và replay
+Phạm vi dữ liệu nhãn giữa model và replay
 rule được trình bày ở chương 6; manifest model không thay thế kiểm định dataset
 sáu bảng cuối.
 

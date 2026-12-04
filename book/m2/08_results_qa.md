@@ -175,49 +175,6 @@ Các chỉ số trước/sau dedup sử dụng cùng phạm vi publication. Ô k
 
 ```{code-cell} python
 :tags: [remove-input]
-import html
-import json
-from IPython.display import HTML
-dots = lambda x: f"{x:,}".replace(",", ".")
-notes = []
-for r in ranges:
-    derived_file = r["m2"].get("bibtex_before_file")
-    if not derived_file:
-        continue
-    derived = json.loads((cr.DATA / derived_file).read_text(encoding="utf-8"))
-    result, overlap = derived["result"], derived["overlap"]
-    assert result["bibtex_before"] == r["m2"]["bibtex_before"] and result["bibtex_after_merged"] == r["m2"]["bibtex_after"]
-    commits = {x["git_sha"] for x in overlap["reruns"]}
-    assert len(commits) == 1 and commits == {x["git_sha"] for x in derived["passes"]}, "re-run commit differs from the original passes"
-    notes.append(f"Với range {html.escape(r['member'])}, BibTeX trước dedup là tổng {len(derived['passes'])} lượt M2 "
-                 f"({dots(result['sum_pass_before'])}) trừ {len(overlap['publications'])} bài trùng giữa các lượt "
-                 f"({dots(result['dropped_before'])}); số của {len(overlap['publications'])} bài này lấy từ lần chạy lại "
-                 f"ở cùng commit <code>{html.escape(next(iter(commits))[:7])}</code>.")
-for r in ranges:
-    volume_file = r["m2"].get("bibtex_volume_file")
-    if not volume_file:
-        continue
-    volume = json.loads((cr.DATA / volume_file).read_text(encoding="utf-8"))
-    above, top = volume["above_threshold"], volume["top_publications"]
-    others = [x["m2"]["bibtex_after"] for x in ranges if x is not r]
-    ratios = [r["m2"]["bibtex_after"] / n for n in others]
-    comma = lambda x, d=1: f"{x:.{d}f}".replace(".", ",")
-    assert volume["rows"] == r["m2"]["bibtex_after"] and volume["duplicate_key_rows"] == 0
-    assert all((t["largest_source_bib_bytes"] or 0) > 10e6 for t in top), "top publications no longer ship a very large .bib"
-    sizes = [t["largest_source_bib_bytes"] / 1e6 for t in top]
-    notes.append(f"Số BibTeX sau dedup của range {html.escape(r['member'])} ({dots(volume['rows'])}) gấp khoảng "
-                 f"{comma(min(ratios))}–{comma(max(ratios))} lần các range khác vì phần lớn dòng đến từ một nhóm nhỏ bài: "
-                 f"{above['publications']} bài ({comma(100*above['share_of_publications_with_rows'])}% số bài có dòng BibTeX) "
-                 f"có hơn {dots(volume['threshold'])} entry và chiếm {comma(100*above['share_of_rows'])}% số dòng, trong khi "
-                 f"trung vị là {comma(volume['entries_per_publication']['median'], 0)} entry mỗi bài. {len(top)} bài lớn nhất "
-                 f"có {dots(top[-1]['entries'])}–{dots(top[0]['entries'])} entry và đều đi kèm file <code>.bib</code> khoảng "
-                 f"{comma(min(sizes), 0)} MB trong nguồn. Đây là dữ liệu theo đúng code M2, không phải lỗi gộp: "
-                 f"có {volume['duplicate_key_rows']} dòng trùng khóa (arxiv_id, citation_key).")
-display(HTML("".join(f"<p>{note}</p>" for note in notes)))
-```
-
-```{code-cell} python
-:tags: [remove-input]
 dedup_rows = []
 for r in ranges:
     m = r["m2"]

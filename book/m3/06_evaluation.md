@@ -62,7 +62,7 @@ def show_html(*paragraphs):
     """Display paragraphs as HTML; the output is not Markdown, so none may be left in the text."""
     out = "".join(f"<p>{p}</p>" for p in paragraphs)
     assert not any(token in out for token in ("**", "](", "`")), "raw Markdown left in an HTML output"
-    display(HTML(out))
+    display(HTML(f'<div class="book-prose">{out}</div>'))
 display(mr.table([{"Model chọn qua CV": mr.MODELS[summary["selected_model"]],
     "Paper test": summary["test_papers"], "Entry test có GT": summary["test_entries"],
     "MRR@5 test": summary["mrr_at_5"], "CI95 thấp": summary["test_ci95"]["low"],
@@ -363,8 +363,7 @@ kết quả không phụ thuộc nhánh. Vì vậy, với seed 2026, mọi nhán
 `fraction`). JSON chỉ lưu số entry bị che, không lưu danh sách; kết luận về tập entry
 đến từ lập luận trên code, không phải từ một phép so sánh danh sách. Đặt cột null trên
 bảng pairs tương đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`:
-test đi kèm script (`test_robustness_eval.py`) kiểm chứng điều này, và 27 ca test đều
-qua khi chạy lại trên code ở commit 222d1a4. GT, split, query, ứng viên và nhãn không
+test đi kèm script (`test_robustness_eval.py`) kiểm chứng điều này. GT, split, query, ứng viên và nhãn không
 đổi, và entry bị che vẫn nằm trong mẫu số MRR.
 
 ```{code-cell} python
@@ -645,11 +644,6 @@ của snapshot, chưa xác minh lại mọi metadata của các candidate về h
 ```{code-cell} python
 :tags: [remove-input]
 timing = data["timing"]
-environment = timing["environment"]
-display(mr.table([{"Hệ điều hành": environment["platform"],
-    "CPU": environment["cpu_model"], "CPU logic": environment["cpu_count"],
-    "RAM môi trường (GiB)": environment["total_ram_bytes"]/2**30}],
-    decimals=["RAM môi trường (GiB)"]))
 display(mr.table([{"Thư viện": name, "Phiên bản": version}
                   for name, version in metrics["versions"].items()]))
 display(mr.table([{"Wall toàn gói (s)": timing["wall_seconds"],
@@ -696,8 +690,3 @@ show_html("Wall toàn gói là wall của lần huấn luyện chính, gồm CV 
      f"{h(vn(rb_fit['logistic_regression'], 1))} s và LightGBM {h(vn(rb_fit['lightgbm_ranker'], 1))} s). "
      "Thời gian này không cộng vào wall toàn gói.")
 ```
-
-Report ghi môi trường Linux trên WSL2; RAM trong
-bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có
-phạm vi riêng với benchmark thu thập M1 và benchmark parser M2. Chưa có đối
-chứng tốc độ giữa các model trong cùng điều kiện đo.

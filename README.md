@@ -14,7 +14,7 @@ Nhập môn Khoa học Dữ liệu, Milestones 1–3. Đồ án xây dựng chu�
 
 ## Thành viên và phân công
 
-| MSSV | Họ tên | Chương M2 | Chương M3 |
+| MSSV | Họ tên | Chương M1 & M2 | Chương M3 |
 |---|---|---|---|
 | 24120027 | Lý Ngọc Châu | 03, 04 | 02, 04 |
 | 24120046 | Nguyễn Hà Minh Hiền | 01, 02, 10 | 03 |

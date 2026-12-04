@@ -44,89 +44,178 @@ if pending:
     print("Dải ID chưa có nguồn thống kê, không đưa vào tổng: " + ", ".join(pending))
 ```
 
-## 5.1. Số bài và tỷ lệ hoàn tất thu thập nguồn
+## 5.1. Kết quả thu thập và tỷ lệ thành công
 
-Một bài hoàn tất nguồn khi metadata `ok`, danh sách version khai báo và quan sát
-khớp nhau, không hở version, và mọi version đều tải `ok`, extraction `ok` hoặc
-`empty`. `partial`, `pending`, `failed` và nguồn thiếu không được tính hoàn tất
-đầy đủ. `empty` vẫn là bản ghi hợp lệ khi không có TeX. References được đo riêng.
-Mẫu số là toàn bộ ID được giao của range, bao gồm ID chưa có dữ liệu.
+Một bài được tính là thu thập nguồn thành công khi siêu dữ liệu có trạng thái
+`ok`, danh sách phiên bản khai báo khớp với dữ liệu quan sát, không thiếu phiên
+bản và mọi phiên bản đều tải thành công (`ok)), đồng thời trích xuất thành công
+(`ok`) hoặc có kết quả rỗng hợp lệ (`empty`). Các trạng thái `partial`,
+`pending`, `failed` và dữ liệu nguồn thiếu không đạt tiêu chí này.
+Kết quả thu thập tài liệu tham khảo được đánh giá riêng. Mẫu số luôn là toàn bộ
+ID được giao, kể cả những ID có kết quả thất bại.
+
+Toàn bộ 20.000 ID thuộc phạm vi thống kê cuối cùng. Các trường hợp không đạt
+tiêu chí thu thập được ghi nhận với nguyên nhân cụ thể, không đồng nghĩa với
+việc nhóm còn bỏ ngỏ công việc thu thập dữ liệu.
 
 ```{code-cell} python
 :tags: [remove-input]
-rows = [{"Range": r["member"], "ID được giao": r["m1"]["assigned"],
-         "Có bản ghi corpus": r["m1"]["observed"], "Hoàn tất nguồn": r["m1"]["complete"],
-         "Tỷ lệ hoàn tất": r["m1"]["complete"] / r["m1"]["assigned"]} for r in ranges]
-total = {k: sum(x[k] for x in rows) for k in ("ID được giao", "Có bản ghi corpus", "Hoàn tất nguồn")}
-rows.append({"Range": "Tổng có dữ liệu", **total,
-             "Tỷ lệ hoàn tất": total["Hoàn tất nguồn"] / total["ID được giao"]})
-display(cr.table(rows, percent=["Tỷ lệ hoàn tất"]))
-cr.stacked(ranges, "m1", "Trạng thái extraction M1 theo version").show()
+rows = [{"MSSV": r["member"], "ID được giao": r["m1"]["assigned"],
+         "Có bản ghi dữ liệu": r["m1"]["observed"], "Thu thập nguồn thành công": r["m1"]["complete"],
+         "Tỷ lệ thành công": r["m1"]["complete"] / r["m1"]["assigned"]} for r in ranges]
+total = {k: sum(x[k] for x in rows) for k in ("ID được giao", "Có bản ghi dữ liệu", "Thu thập nguồn thành công")}
+rows.append({"MSSV": "Tổng cộng", **total,
+             "Tỷ lệ thành công": total["Thu thập nguồn thành công"] / total["ID được giao"]})
+display(cr.table(rows, percent=["Tỷ lệ thành công"]))
+cr.stacked(ranges, "m1", "Trạng thái trích xuất M1 theo phiên bản").show()
 ```
 
-### Nguyên nhân chưa hoàn tất
+### Phân tích các trường hợp thu thập thất bại
 
-Toàn bộ 20.000 ID được giao đều nằm trong mẫu số thống kê. Các bài thu thập
-thất bại đã được xác nhận được tính vào nhóm chưa hoàn tất, cùng các bài lỗi
-download hoặc extraction. Mỗi bài chỉ thuộc một nhóm nguyên nhân chính;
-các version và dung lượng chỉ được đếm khi có dữ liệu thực tế.
+Bảng dưới đây thống kê kết quả sau quá trình thu thập và các lần thử lại.
+Những bài gặp lỗi từ dịch vụ cung cấp hoặc có định dạng nguồn không được
+hỗ trợ vẫn được tính trong mẫu số 20.000 ID. Mỗi bài được xếp vào một
+nhóm nguyên nhân chính, tránh đếm trùng khi có lỗi ở nhiều công đoạn.
+Đây là kết quả thất bại đã ghi nhận trong bộ dữ liệu bàn giao, không phải
+danh sách công việc chưa thực hiện.
 
 ```{code-cell} python
 :tags: [remove-input]
 incomplete_rows = []
 for r in ranges:
-    m = r["m1"]; reasons = m["incomplete_by_reason"]
+    m = r["m1"]
+    reasons = m["incomplete_by_reason"]
     shown = ["download_failed", "extract_failed", "extract_partial", "collection_failed"]
-    incomplete_rows.append({"Range": r["member"], "ID đã xét": m["assigned"],
-        "Chưa hoàn tất đã xác nhận": m["assigned"] - m["complete"],
-        "Download lỗi": reasons.get("download_failed", 0),
-        "Extraction lỗi": reasons.get("extract_failed", 0),
-        "Extraction partial": reasons.get("extract_partial", 0),
-        "Thu thập lỗi khác": reasons.get("collection_failed", 0),
-        "Metadata/coverage/trạng thái khác": sum(v for k,v in reasons.items() if k not in shown)})
-incomplete_rows.append({"Range": "Tổng", **{
-    key: sum(row[key] for row in incomplete_rows) for key in incomplete_rows[0] if key != "Range"}})
+    incomplete_rows.append({"MSSV": r["member"], "ID đã xét": m["assigned"],
+        "Không đạt tiêu chí": m["assigned"] - m["complete"],
+        "Lỗi tải nguồn": reasons.get("download_failed", 0),
+        "Lỗi trích xuất": reasons.get("extract_failed", 0),
+        "Trích xuất một phần": reasons.get("extract_partial", 0),
+        "Lỗi thu thập khác": reasons.get("collection_failed", 0),
+        "Nguyên nhân khác": sum(v for k,v in reasons.items() if k not in shown)})
+incomplete_rows.append({"MSSV": "Tổng", **{
+    key: sum(row[key] for row in incomplete_rows) for key in incomplete_rows[0] if key != "MSSV"}})
 display(cr.table(incomplete_rows))
-failure_rows = [{"Range": r["member"], "Công đoạn": f["stage"], "Mã lỗi": f["error_code"],
-                 "Version lỗi": f["versions"], "Bài bị ảnh hưởng": f["publications"]}
-                for r in ranges for f in r["m1"]["failure_counts"] + r["m1"].get("collection_failure_counts", [])]
-display(cr.table(failure_rows))
 ```
 
-`NOT_FOUND` ở download ghi nhận nguồn không tìm thấy. `UNSUPPORTED_FORMAT`
-ở extraction biểu thị nội dung không được hỗ trợ. Các ca trong bảng định dạng
-dưới đây có lớp nén gzip nhưng payload là **HTML**, không cung cấp source TeX.
+Đối với dải 24120058, hồ sơ kiểm tra 44 ID không có bản ghi bàn giao xác
+nhận cả 5.000 ID đã được thử thu thập. Trong lần thu thập ban đầu, 43 ID
+có mã `NOT_FOUND` và một ID có mã `HTTP_429`. Đợt thử lại 44 ID ghi
+nhận bốn lượt xử lý cấp bài cho mỗi ID, nhưng không bổ sung được bản ghi
+thành công nào. Mã lỗi cuối ở cấp bài là 41 `NOT_FOUND` và ba `HTTP_429`.
+
+Để thống nhất bảng phân loại giữa bốn thành viên, các lỗi của dải
+24120058 được phân nhóm theo công đoạn chính dựa trên hồ sơ kiểm tra
+từng ID. Nếu một bài lỗi cả tải nguồn và thu thập tài liệu tham khảo,
+bài đó được xếp vào nhóm tải nguồn. Mã lỗi của dải này là mã lỗi cuối
+cấp bài; số phiên bản tải lỗi được lấy từ danh sách phiên bản ghi trong
+hồ sơ thử lại, không suy ra từ số bài lỗi.
+
+```{code-cell} python
+:tags: [remove-input]
+stage_names = {"download": "Tải nguồn", "extract": "Trích xuất",
+               "collection": "Thu thập", "references": "Tài liệu tham khảo"}
+failure_rows = []
+for r in ranges:
+    m = r["m1"]
+    for f in m["failure_counts"]:
+        failure_rows.append({"MSSV": r["member"],
+            "Công đoạn": stage_names.get(f["stage"], f["stage"]),
+            "Mã lỗi": f["error_code"], "Số phiên bản lỗi": f["versions"],
+            "Số bài bị ảnh hưởng": f["publications"]})
+    if m.get("collection_audit_file"):
+        audit_path = cr.DATA / m["collection_audit_file"]
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        details = pd.read_csv(audit_path.parent / audit["coverage_file"],
+                              dtype=str, keep_default_na=False)
+        assert details["arxiv_id"].is_unique
+        assert len(details) == audit["remaining"]
+        assert details["retry_error_code"].value_counts().to_dict() == audit["retry_error_counts"]
+        details["n_failed_versions"] = details["failed_download_versions"].map(
+            lambda value: len(value.split(";")) if value else 0)
+        details["Công đoạn"] = details["failure_group"].map({
+            "download_only": "Tải nguồn",
+            "download_and_references": "Tải nguồn",
+            "references_only": "Tài liệu tham khảo"})
+        assert details["Công đoạn"].notna().all()
+        assert int(details["n_failed_versions"].sum()) == audit["failed_download_versions"]
+        for (stage, code), group in details.groupby(["Công đoạn", "retry_error_code"], sort=False):
+            failure_rows.append({"MSSV": r["member"], "Công đoạn": stage,
+                "Mã lỗi": code.removeprefix("paper:"),
+                "Số phiên bản lỗi": int(group["n_failed_versions"].sum()) if stage == "Tải nguồn" else None,
+                "Số bài bị ảnh hưởng": len(group)})
+    else:
+        for f in m.get("collection_failure_counts", []):
+            failure_rows.append({"MSSV": r["member"],
+                "Công đoạn": stage_names.get(f["stage"], f["stage"]),
+                "Mã lỗi": f["error_code"], "Số phiên bản lỗi": f["versions"],
+                "Số bài bị ảnh hưởng": f["publications"]})
+failure_rows.sort(key=lambda r: (r["MSSV"], {"Tải nguồn": 0, "Trích xuất": 1,
+    "Tài liệu tham khảo": 2}.get(r["Công đoạn"], 3), r["Mã lỗi"] != "NOT_FOUND", r["Mã lỗi"]))
+failure_table = cr.table(failure_rows)
+display(failure_table.format(na_rep="Không áp dụng", subset=["Số phiên bản lỗi"], precision=0))
+```
+
+Có 37 bài lỗi tải nguồn (38 phiên bản) và bảy bài chỉ lỗi thu thập tài
+liệu tham khảo trong dải 24120058. Trong 37 bài lỗi tải có hai bài đồng
+thời lỗi thu thập tài liệu tham khảo, nên tổng số bài lỗi ở công đoạn
+tài liệu tham khảo là chín nếu xét riêng từng công đoạn. Trong bảng phân
+loại theo nguyên nhân chính, hai bài này không được đếm lần thứ hai.
+Lỗi tài liệu tham khảo ở cấp bài không có đơn vị phiên bản tương ứng.
+Mã `NOT_FOUND` không nhất thiết có nghĩa là toàn bộ bài báo không tồn
+tại trên arXiv; lỗi có thể xảy ra khi tải một phiên bản hoặc truy vấn
+tài liệu tham khảo. `HTTP_429` là phản hồi giới hạn tần suất truy cập.
+
+`UNSUPPORTED_FORMAT` biểu thị định dạng nguồn không được hỗ trợ. Các
+trường hợp trong bảng sau có lớp nén gzip nhưng nội dung sau giải nén
+là HTML, không cung cấp mã nguồn TeX.
 
 ```{code-cell} python
 :tags: [remove-input]
 formats = pd.read_csv(cr.DATA / "unsupported_formats.csv", dtype={"member": str, "arxiv_id": str})
 display(formats[["member", "arxiv_id", "versions", "outer_format", "inner_format"]]
-    .rename(columns={"member": "Range", "arxiv_id": "Publication", "versions": "Version",
+    .rename(columns={"member": "MSSV", "arxiv_id": "ID bài báo", "versions": "Phiên bản",
                      "outer_format": "Lớp nén", "inner_format": "Nội dung sau giải nén"})
     .style.hide(axis="index"))
 ```
 
-Extraction `pending` sau download `failed` là bước trích xuất bị chặn bởi tải
-lỗi. Một bài có thể có nhiều version lỗi, nên số version và số bài bị ảnh hưởng
-được thống kê riêng. Validation publication với extraction `partial` ghi lỗi
-nguồn chưa hoàn chỉnh; số bài hoàn tất không được suy từ riêng trạng thái validator.
+Khi tải nguồn thất bại, bước trích xuất tương ứng có thể giữ trạng thái
+`pending` vì không có đầu vào, chứ không phải một lỗi trích xuất độc lập.
+Một bài có thể có nhiều phiên bản lỗi; vì vậy số phiên bản và số bài bị
+ảnh hưởng được thống kê riêng.
 
 ## 5.2. Phân bố số phiên bản
 
-Mỗi publication được tính một lần theo danh sách version trong metadata.
-Nhóm 0 biểu diễn chưa có danh sách version, không phải bài không có revision.
-Biểu đồ cho phép bật/tắt từng range và xem số lượng qua hover.
+Mỗi bài báo được tính đúng một lần theo số phiên bản khai báo trong siêu
+dữ liệu. Nhóm 0 biểu thị ID không có danh sách phiên bản trong bộ dữ liệu
+bàn giao, không có nghĩa bài báo có 0 phiên bản. Các nhóm từ 1 đến 16
+biểu thị số phiên bản khai báo; mỗi nhóm có bốn cột theo thứ tự MSSV.
+Các nhóm không có bài được biểu diễn bằng số 0. Có thể bật hoặc tắt từng
+thành viên trong chú giải và xem số lượng khi đưa con trỏ lên cột.
 
 ```{code-cell} python
 :tags: [remove-input]
+# A common categorical axis keeps every member's bars aligned at integer counts.
+histograms = [{int(k): int(v) for k,v in r["m1"]["version_histogram"].items()} for r in ranges]
+for r, histogram in zip(ranges, histograms):
+    assert sum(histogram.values()) == r["m1"]["assigned"]
+    assert sum(k*v for k,v in histogram.items()) == r["m1"]["versions"]
+max_version = max(max(h) for h in histograms)
+counts = list(range(max_version + 1))
+categories = [str(k) for k in counts]
 fig = go.Figure()
-for r in ranges:
-    histogram = r["m1"]["version_histogram"]
-    keys = sorted(histogram, key=int)
-    fig.add_bar(x=[int(k) for k in keys], y=[histogram[k] for k in keys], name=r["member"],
-                hovertemplate="%{x} version: %{y:,} bài<extra>%{fullData.name}</extra>")
-fig.update_layout(barmode="group", template="plotly_white", xaxis_title="Số version khai báo",
-                  yaxis_title="Số publication", title="Phân bố version theo range")
+for r, histogram in zip(ranges, histograms):
+    member = str(r["member"])
+    fig.add_bar(x=categories, y=[histogram.get(k, 0) for k in counts],
+                name=member, offsetgroup=member,
+                hovertemplate="Số phiên bản: %{x}<br>Số bài báo: %{y:,}<extra>%{fullData.name}</extra>")
+fig.update_layout(barmode="group", bargap=0.18, bargroupgap=0.06,
+                  template="plotly_white", title="Phân bố số phiên bản theo thành viên",
+                  xaxis=dict(title="Số phiên bản khai báo (0: chưa có dữ liệu)",
+                             type="category", categoryorder="array", categoryarray=categories,
+                             tickmode="array", tickvals=categories, ticktext=categories),
+                  yaxis=dict(title="Số bài báo", rangemode="tozero"),
+                  legend_title_text="MSSV", height=460)
 fig.show()
 ```
 
@@ -143,7 +232,7 @@ Bài thiếu số đo bị loại khỏi cả hai vế và được đếm riên
 size_rows = []
 for r in ranges:
     s = r["m1"]["sizes"]; n = s["papers_measured"]
-    size_rows.append({"Range": r["member"], "Bài đủ số đo": n,
+    size_rows.append({"MSSV": r["member"], "Bài đủ số đo": n,
         "Bài thiếu số đo": s["papers_unmeasured"],
         "Trước lọc (byte/bài)": s["before_bytes"] / n if n else None,
         "Corpus M1 (byte/bài)": s["after_m1_bytes"] / n if n else None,
@@ -151,7 +240,7 @@ for r in ranges:
 pooled = {key: sum(r["m1"]["sizes"][key] for r in ranges)
           for key in ("papers_measured", "papers_unmeasured", "before_bytes", "after_m1_bytes")}
 n = pooled["papers_measured"]
-size_rows.append({"Range": "Tổng có dữ liệu", "Bài đủ số đo": n,
+size_rows.append({"MSSV": "Tổng cộng", "Bài đủ số đo": n,
     "Bài thiếu số đo": pooled["papers_unmeasured"],
     "Trước lọc (byte/bài)": pooled["before_bytes"] / n if n else None,
     "Corpus M1 (byte/bài)": pooled["after_m1_bytes"] / n if n else None,
@@ -159,14 +248,14 @@ size_rows.append({"Range": "Tổng có dữ liệu", "Bài đủ số đo": n,
 display(cr.table(size_rows, percent=["Giảm byte"], decimals=["Trước lọc (byte/bài)", "Corpus M1 (byte/bài)"]))
 fig = go.Figure()
 for c in ["Trước lọc (byte/bài)", "Corpus M1 (byte/bài)"]:
-    fig.add_bar(x=[x["Range"] for x in size_rows[:-1]], y=[x[c] for x in size_rows[:-1]], name=c,
+    fig.add_bar(x=[x["MSSV"] for x in size_rows[:-1]], y=[x[c] for x in size_rows[:-1]], name=c,
                 hovertemplate="Range %{x}<br>%{y:,.2f} byte/bài<extra>%{fullData.name}</extra>")
 fig.update_layout(barmode="group", template="plotly_white", xaxis_type="category",
                   yaxis_title="Byte/bài đủ số đo", title="Kích thước trung bình trên tập đo ghép cặp")
 fig.show()
 ```
 
-## 5.4. Metadata references
+## 5.4. Siêu dữ liệu tài liệu tham khảo
 
 References trung bình là tổng reference lưu cục bộ chia số ID được giao, gồm cả
 bài thu thập lỗi hoặc không có reference. Tỷ lệ hoàn tất truy vấn là
@@ -179,14 +268,14 @@ references cuối, khác tổng reference lưu nội bộ.
 ref_rows = []
 for r in ranges:
     m = r["m1"]; status = m["references_status"]
-    ref_rows.append({"Range": r["member"], "Tổng references": m["references_total"],
+    ref_rows.append({"MSSV": r["member"], "Tổng references": m["references_total"],
         "References/bài": m["references_total"] / m["assigned"],
         "Có arXiv ID": m["references_with_arxiv"],
         "Truy vấn ok": status.get("ok", 0), "Truy vấn empty": status.get("empty", 0),
         "Tỷ lệ hoàn tất truy vấn": (status.get("ok", 0) + status.get("empty", 0)) / m["assigned"]})
 ref_total = sum(r["m1"]["references_total"] for r in ranges)
 assigned_total = sum(r["m1"]["assigned"] for r in ranges)
-ref_rows.append({"Range": "Tổng có dữ liệu", "Tổng references": ref_total,
+ref_rows.append({"MSSV": "Tổng cộng", "Tổng references": ref_total,
     "References/bài": ref_total / assigned_total,
     "Có arXiv ID": sum(x["Có arXiv ID"] for x in ref_rows),
     "Truy vấn ok": sum(x["Truy vấn ok"] for x in ref_rows),

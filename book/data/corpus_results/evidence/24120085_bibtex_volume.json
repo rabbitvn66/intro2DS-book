@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "member": "24120085",
+  "source": {
+    "file": "bibtex.parquet (merged M2 snapshot)",
+    "sha256": "ae1ede4c0a7394867826cf83b3ec5e00069d9c202b67fdd58e91d1a953b3b5fc"
+  },
+  "definition": "Rows of the merged bibtex table (after cross-version dedup) counted per arxiv_id; duplicate_key_rows = rows - distinct (arxiv_id, citation_key) pairs.",
+  "rows": 4338872,
+  "publications_with_rows": 4576,
+  "publications_without_rows": 424,
+  "entries_per_publication": {
+    "median": 62.0,
+    "mean": 948.18006993007,
+    "min": 1,
+    "max": 108709
+  },
+  "threshold": 1000,
+  "above_threshold": {
+    "publications": 91,
+    "rows": 3931858,
+    "share_of_rows": 0.9061935913297281,
+    "share_of_publications_with_rows": 0.019886363636363636
+  },
+  "top_publications": [
+    {
+      "arxiv_id": "2505.16637",
+      "entries": 108709,
+      "largest_source_bib_bytes": 50253249
+    },
+    {
+      "arxiv_id": "2505.18562",
+      "entries": 108103,
+      "largest_source_bib_bytes": 50228319
+    },
+    {
+      "arxiv_id": "2505.16227",
+      "entries": 108047,
+      "largest_source_bib_bytes": 50253249
+    },
+    {
+      "arxiv_id": "2505.20087",
+      "entries": 107741,
+      "largest_source_bib_bytes": 50271241
+    },
+    {
+      "arxiv_id": "2505.18916",
+      "entries": 107704,
+      "largest_source_bib_bytes": 50253249
+    }
+  ],
+  "duplicate_key_rows": 0,
+  "rows_with_null_citation_key": 0,
+  "top_publications_note": "largest_source_bib_bytes: largest *.bib file among the extracted source files of any version (M1 source assets); null if none"
+}

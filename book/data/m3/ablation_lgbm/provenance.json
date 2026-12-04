@@ -16,6 +16,7 @@
   "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
   "seed": 2026,
   "source_experiments_sha256": "e935411df20f25c2adf5ad19a1b262d736f46f3654e315884b9ff94f30efc438",
+  "source_experiments_note": "the SHA-256 above is that of the experiments.json the run read; it need not equal the SHA-256 of the Book's experiments.json. What the export verified is that the reference numbers match the Book's file (see reference_check_against_book)",
   "reference_check_against_book": {
     "status": "ok",
     "compared": [

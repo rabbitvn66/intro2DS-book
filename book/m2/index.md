@@ -76,5 +76,3 @@ Lỗi thu thập M1 khiến parser không có đầu vào được tính là l�
 - [8. Kết quả phân tích và chất lượng dữ liệu](08_results_qa.md).
 - [9. Đánh giá hiệu năng](09_performance.md).
 - [10. Kết luận và giới hạn](10_conclusion.md).
-
-Phần triển khai được đối chiếu với code main tại `222d1a4`; các con số trong sách giữ phạm vi snapshot riêng, không mặc định là kết quả chạy lại commit này.

@@ -44,3 +44,5 @@ project:
 site:
   template: book-theme
   title: arXiv Project — Nhóm 5
+  options:
+    style: book-prose.css

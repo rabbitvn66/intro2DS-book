@@ -1,6 +1,9 @@
 """Export offline M1/M2 evidence into per-range JSON consumed by the book.
 
 Run with a JSON plan: python export_corpus_results.py PLAN.json --out book/data/corpus_results
+An optional plan key ``m2_bibtex_before`` points to the output of derive_bibtex_before_085.py;
+an already exported range is updated with
+``--patch-bibtex-before book/data/corpus_results/24120085.json book/data/corpus_results/evidence/24120085_bibtex_before.json``.
 The plan selects local M1 directories or cached JSON bundles read from shared ZIPs.
 No crawl, source mutation, or networking occurs here. Only summaries and coverage CSVs
 are published; cached source records stay outside book/data.
@@ -187,6 +190,30 @@ def pub_status(versions):
     return "no_tex" if states == {"no_tex"} else "failed"
 
 
+def apply_bibtex_before(summary, evidence, source, relative):
+    """Set m2.bibtex_before from a derivation file (see derive_bibtex_before_085.py).
+
+    Only accepted when the file's merged after-dedup total equals the exported
+    ``bibtex_after``: the same subtraction was done on both sides.
+    """
+    derived = read(source)
+    result = derived["result"]
+    if result["bibtex_after_merged"] != summary["bibtex_after"]:
+        raise ValueError("BibTeX derivation describes another merged scope than the exported bibtex_after")
+    if not result["bibtex_before"] >= summary["bibtex_after"]:
+        raise ValueError("BibTeX before dedup is smaller than after dedup")
+    summary["bibtex_before"] = result["bibtex_before"]
+    summary["bibtex_before_file"] = relative
+    unavailable = summary.get("unavailable_measurements", {})
+    unavailable.pop("bibtex_before", None)
+    if not unavailable:
+        summary.pop("unavailable_measurements", None)
+    evidence.append({"file": relative, "sha256": digest(source), "definition": derived["method"],
+                     "inputs_sha256": derived["inputs_sha256"],
+                     "pass_qa_report_sha256": {p["directory"]: p["qa_report_sha256"] for p in derived["passes"]},
+                     "rerun_qa_report_sha256": {r["dropped_run"]: r["qa_report_sha256"] for r in derived["overlap"]["reruns"]}})
+
+
 def load_m2(plan):
     if plan.get("m2_verified_summary"):
         # Merged tables may lack per-version processing reports. Preserve the
@@ -304,6 +331,13 @@ def export(plan, out):
     member = str(plan["member"])
     m1, papers, versions, evidence1 = load_m1(plan)
     m2, p2, evidence2 = load_m2(plan)
+    if plan.get("m2_bibtex_before"):
+        folder = out / "evidence"
+        folder.mkdir(exist_ok=True)
+        relative = f"evidence/{member}_bibtex_before.json"
+        if (out / relative).resolve() != Path(plan["m2_bibtex_before"]).resolve():
+            shutil.copyfile(plan["m2_bibtex_before"], out / relative)
+        apply_bibtex_before(m2, evidence2, out / relative, relative)
     if set(p2) - {p["arxiv_id"] for p in papers}:
         raise ValueError("M2 report contains publications outside the assigned ID list")
     m2["publications_missing"] = m1["assigned"] - len(p2)
@@ -366,9 +400,30 @@ def export(plan, out):
     print(member, "M1", m1["complete"], "M2", m2["publication_status"], "versions", m2["version_status"], flush=True)
 
 
+def patch_bibtex_before(range_json, derivation):
+    """Add the derived BibTeX count to an already exported range JSON (its source inputs are not needed)."""
+    range_path, derivation = Path(range_json), Path(derivation)
+    data = read(range_path)
+    relative = f"evidence/{data['member']}_bibtex_before.json"
+    if (range_path.parent / relative).resolve() != derivation.resolve():
+        raise ValueError(f"the derivation must be stored at {range_path.parent / relative}")
+    evidence = [e for e in data["evidence"]["m2"] if e.get("file") != relative]
+    apply_bibtex_before(data["m2"], evidence, derivation, relative)
+    data["evidence"]["m2"] = evidence
+    range_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(data["member"], "bibtex_before", data["m2"]["bibtex_before"], "bibtex_after", data["m2"]["bibtex_after"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("plan"); parser.add_argument("--out", default="book/data/corpus_results")
+    parser.add_argument("plan", nargs="?"); parser.add_argument("--out", default="book/data/corpus_results")
+    parser.add_argument("--patch-bibtex-before", nargs=2, metavar=("RANGE_JSON", "DERIVATION_JSON"),
+                        help="only add the derived m2.bibtex_before (derive_bibtex_before_085.py output) to an exported range")
     args = parser.parse_args()
-    output = Path(args.out); output.mkdir(parents=True, exist_ok=True)
-    for entry in read(args.plan): export(entry, output)
+    if args.patch_bibtex_before:
+        patch_bibtex_before(*args.patch_bibtex_before)
+    else:
+        if not args.plan:
+            parser.error("a plan file or --patch-bibtex-before is required")
+        output = Path(args.out); output.mkdir(parents=True, exist_ok=True)
+        for entry in read(args.plan): export(entry, output)

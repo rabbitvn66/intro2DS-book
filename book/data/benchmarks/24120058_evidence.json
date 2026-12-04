@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "member": "24120058",
+  "assigned_count": 5000,
+  "official_full_range_colab": {
+    "m1": {
+      "status": "NOT_MEASURED",
+      "wall_seconds": null,
+      "rss_peak_bytes": null
+    },
+    "m2": {
+      "status": "NOT_VERIFIED_FOR_CURRENT_CODE_AND_SCOPE",
+      "wall_seconds": null,
+      "rss_peak_bytes": null,
+      "output_bytes": null
+    }
+  },
+  "m1_new_code_handoff": {
+    "status": "NOT_MEASURED",
+    "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+    "archive": "M1_benchmark_24120058_main_222d1a4.zip",
+    "archive_sha256": "506255c488f1bf3e5d2dae49f88305b05e34a2553fa26f0fb4636e543f564ec7",
+    "manifest_files_verified": 14,
+    "source": "https://drive.google.com/file/d/14ksrMd_cL0z6etf7PzWmhCio-f8duXEN/view",
+    "official_shared_cohort": {
+      "benchmark_count": 1000,
+      "benchmark_available_local": 247,
+      "pilot_count": 40,
+      "pilot_available_local": 10,
+      "seed": 42
+    },
+    "historical_final_run": {
+      "input_count": 1,
+      "cache_mode": "warm",
+      "code_commit": null
+    },
+    "note": "The archive is a preparation/blocker handoff; it is not a full-range Colab performance run."
+  },
+  "m2_historical_colab": {
+    "status": "HISTORICAL_MULTI_SESSION",
+    "environment": "Google Colab CPU (as documented in m2_report.md)",
+    "source_book_commit": "d797c3fb9f8b9d3be438f35da8a2dad32476e03b",
+    "source_report": "m2_report.md",
+    "source_metrics": "m2_report_data/run_metrics.json",
+    "source_metrics_blob_sha": "1c5efb791aa3928dd8d31b2ea9d08a2d9e599c81",
+    "source_table_sizes": "m2_report_data/table_sizes.json",
+    "source_table_sizes_blob_sha": "c538da2996d857bea108100c873265acbf84e9d8",
+    "code_commit": null,
+    "measurement_scope": "Sum of separate notebook sessions including repeated IDs and reruns after parser changes; excludes M1 data copy. Peak is sampled RSS of notebook process (not verified process tree), sample interval 0.2s. Not a single cold run on the current code.",
+    "sessions": [
+      {
+        "started": "2026-11-22 10:20:35",
+        "wall_seconds": 7034.7,
+        "peak_rss_bytes": 2039627776,
+        "ids_attempted": 3700,
+        "batches": 74
+      },
+      {
+        "started": "2026-11-22 13:00:35",
+        "wall_seconds": 2564,
+        "peak_rss_bytes": 1508655104,
+        "ids_attempted": 1451,
+        "batches": 30
+      },
+      {
+        "started": "2026-11-22 16:08:59",
+        "wall_seconds": 180.2,
+        "peak_rss_bytes": 650993664,
+        "ids_attempted": 206,
+        "batches": 5
+      },
+      {
+        "started": "2026-11-22 16:27:37",
+        "wall_seconds": 211.1,
+        "peak_rss_bytes": 396759040,
+        "ids_attempted": 206,
+        "batches": 5
+      },
+      {
+        "started": "2026-11-22 16:45:53",
+        "wall_seconds": 26,
+        "peak_rss_bytes": 425586688,
+        "ids_attempted": 11,
+        "batches": 1
+      },
+      {
+        "started": "2026-11-23 08:28:59",
+        "wall_seconds": 143.5,
+        "peak_rss_bytes": 387641344,
+        "ids_attempted": 41,
+        "batches": 1
+      }
+    ],
+    "reported_table_sizes_mb": {
+      "bibtex.parquet": 153.1,
+      "elements.parquet": 295.8,
+      "hierarchy.parquet": 31.4
+    },
+    "size_note": "Rounded MB values reported by historical source; not exact byte counts."
+  },
+  "m2_new_code_local_trial": {
+    "status": "LOCAL_TRIAL_NOT_OFFICIAL_COLAB_BENCHMARK",
+    "archive": "M2_benchmark_24120058_main_222d1a4.zip",
+    "archive_sha256": "0cc2dde72efc46d4e5f95f73fc00603297a5d93f7266da6100101499e075d423",
+    "manifest_files_verified": 1366,
+    "source": "https://drive.google.com/file/d/1uP23mJo2lMWkS0DPt-iNcoOK0Ti0jzBT/view",
+    "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc",
+    "platform": "Darwin arm64",
+    "python_version": "3.14.8",
+    "cpu_count": 10,
+    "input_count": 20,
+    "versions_exported": 31,
+    "publications_ok": 20,
+    "publications_failed": 0,
+    "end_to_end_wall_seconds": 5.14354908399946,
+    "peak_rss_bytes": 205619200,
+    "peak_rss_source": "getrusage_process_lifetime",
+    "public_output_bytes": 1867565,
+    "validation_passed": true,
+    "validation_errors": 0,
+    "validation_warnings": 4,
+    "measurement_scope": "Processing + export + merge; validation/checksum excluded. RSS fallback lifetime peak, not sampled process-tree RSS. Not a Colab run; not comparable with historical sessions."
+  }
+}

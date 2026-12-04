@@ -205,3 +205,60 @@ display(cb.table(runs, "m1"))
 for figure in cb.figures(runs):
     figure.show()
 ```
+
+### 5.5.1. Trạng thái phép đo của 24120058
+
+Phạm vi riêng của thành viên là 5.000 ID, từ 2507.01659 đến 2507.06658.
+Kết quả thu thập và các ID chưa có đầu ra đã được trình bày ở các mục trên;
+độ bao phủ corpus không phải phép đo thời gian hay RAM.
+
+Tại thời điểm đối chiếu artifact, gói [M1 benchmark 24120058](https://drive.google.com/file/d/14ksrMd_cL0z6etf7PzWmhCio-f8duXEN/view)
+của commit `222d1a4` ghi trạng thái **NOT_MEASURED**.
+Đây là gói chuẩn bị cho phép so sánh cấu hình chung 1.000 ID của bốn thành viên
+(250 ID/range, seed 42; pilot 40 ID), không phải lượt đo riêng toàn 5.000 ID.
+
+```{code-cell} python
+:tags: [remove-input]
+import json
+import pandas as pd
+evidence_058 = json.loads((cb.DATA / "benchmarks" / "24120058_evidence.json").read_text(encoding="utf-8"))
+cohort = evidence_058["m1_new_code_handoff"]["official_shared_cohort"]
+availability = pd.DataFrame([
+    {"Tập": "Benchmark chung", "ID có đầu vào local": cohort["benchmark_available_local"], "ID yêu cầu": cohort["benchmark_count"]},
+    {"Tập": "Pilot chung", "ID có đầu vào local": cohort["pilot_available_local"], "ID yêu cầu": cohort["pilot_count"]},
+])
+availability["Độ bao phủ (%)"] = 100 * availability["ID có đầu vào local"] / availability["ID yêu cầu"]
+display(availability.style.hide(axis="index").format({"Độ bao phủ (%)":"{:.2f}"}))
+```
+
+Chỉ có 247/1.000 ID và 10/40 ID tương ứng trong đầu vào local được ghi nhận.
+Gói không có phép chạy crawler mới, không có raw metrics và thiếu manifest
+chuẩn bị đầy đủ cho benchmark chung. Handoff cũng nêu run.json lịch sử chỉ
+chứa một ID, warm/resumed, không có commit; không thể ghép thời gian từ đó
+với số publication của các lần thu thập khác để tính throughput 5.000 bài.
+
+Vì vậy, hàng 24120058 trong bảng Colab phía trên vẫn giữ null cho wall time và
+RSS. Đây là thiếu bằng chứng đo đúng phạm vi, không phải thời gian bằng 0.
+Số liệu thí nghiệm chọn cấu hình trên pilot được dẫn tại
+[Chương 06 — Kiểm nghiệm và lựa chọn cấu hình crawler](06_evaluation.md).
+
+### 5.5.2. Quy trình bổ sung phép đo toàn range trên Colab CPU
+
+Dùng danh sách ID thành viên từ repo code và cấu hình thống nhất với các
+range còn lại. Nếu dùng cấu hình đã chọn ở Chương 06, lấy thông số
+A_PIPELINE từ cấu hình đã kiểm nghiệm, kết hợp policy preserve nguồn đã chốt
+và giữ pacing/retry như repo. Ghi commit, hash danh sách ID, cấu hình và
+cache mode vào artifact; không trộn một lượt cold với các lần resume.
+
+- Chuẩn bị Colab CPU, cài dependencies và staging đầu vào trước khoảng đo.
+- Chạy crawler với run ID/output mới và toàn bộ 5.000 ID, giữ các ID lỗi trong mẫu số.
+- Lưu run.json, metrics_events.jsonl, bản tóm tắt resource, status các ID và
+  log kết thúc. Ghi nhận Colab runtime/CPU/RAM, cấu hình và mốc bắt đầu/kết thúc.
+- Dùng wall time và peak process-tree RSS thuộc cùng khoảng đo. Nếu runtime
+  bị ngắt, giữ từng phiên với trạng thái incomplete/resumed; không trình bày
+  tổng cộng các phiên như một cold run liên tục.
+
+Hướng dẫn lệnh và cách cập nhật JSON: [Benchmark Colab](../data/benchmarks/README.md).
+Tham chiếu implementation: [M1 main](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py),
+[ResourceMonitor](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py),
+[benchmark chung](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/docs/benchmark.md).

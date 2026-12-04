@@ -1,6 +1,6 @@
 version: 1
 project:
-  title: arXiv Project — Nhóm 5
+  title: Đồ án arXiv — Nhóm 5
   subtitle: Nhập môn Khoa học Dữ liệu — Thu thập, phân tích và đối sánh
   authors:
     - name: 24120027 - Lý Ngọc Châu
@@ -43,4 +43,4 @@ project:
         - file: m3/08_conclusion.md
 site:
   template: book-theme
-  title: arXiv Project — Nhóm 5
+  title: Đồ án arXiv — Nhóm 5

@@ -22,7 +22,7 @@ Benchmark chạy parser trên **Google Colab CPU**, theo bốn tập 5.000 ID. W
 ba bảng `elements`, `hierarchy`, `bibtex`, kiểm định và tính checksum đầu ra. Thời gian tải corpus lên
 runtime và thời gian thu thập M1 không nằm trong phép đo parser.
 
-Range 24120085 được đo trên WSL2 (máy cá nhân, 16 CPU, 9,7 GiB RAM), qua năm lượt chạy nối tiếp. Wall time là tổng thời gian các lượt, quy về 5.000 ID.
+Range 24120085 được đo trên WSL2 (máy cá nhân, 16 CPU, 9,7 GiB RAM).
 
 RAM được báo bằng **RSS cực đại của cây tiến trình** trong cùng khoảng đo.
 Thời gian trung bình/publication bằng wall time chia 5.000 ID, bao gồm ID

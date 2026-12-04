@@ -83,32 +83,14 @@
    "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
    "measurement_scope": "processing_export_merge_validation_checksum",
    "configuration": {
-    "runtime": "WSL2 (local machine)",
-    "accelerator": "CPU",
-    "cpu_count": 16,
-    "total_ram_bytes": 10426675200,
-    "python_version": "3.12.16"
+    "runtime": "WSL2",
+    "accelerator": "CPU"
    },
    "reported_values": {
     "source": "user_confirmation",
-    "measurement_environment": "WSL2",
-    "basis_note": "Measured on WSL2. The range was processed in five sequential passes (5007 attempts, 7 IDs processed twice); wall time is the sum of their processing, export, merge, validation and checksum stages scaled to 5000 IDs. RSS peak is the largest whole-run peak of the passes.",
-    "wsl_reference": {
-     "attempted": 5007,
-     "scaled_to": 5000,
-     "end_to_end_seconds": 3270.0,
-     "validate_seconds": 30.7,
-     "checksum_seconds": 0.5,
-     "code_commit": "7b378f4"
-    },
-    "wall_time_hours": 0.92,
+    "wall_time_hms": "00:54:57",
     "rss_peak_value": 3.04,
-    "rss_peak_unit": "GiB",
-    "output_table_bytes": {
-     "elements.parquet": 321426758,
-     "hierarchy.parquet": 34790419,
-     "bibtex.parquet": 444922392
-    }
+    "rss_peak_unit": "GiB"
    },
    "stages": {
     "end_to_end": {
@@ -116,8 +98,7 @@
      "wall_seconds": 3265.4,
      "rss_peak_bytes": 3264925696,
      "reported_values": {
-      "measurement_environment": "WSL2",
-      "wall_time_hours": 0.91,
+      "wall_time_hms": "00:54:25",
       "rss_peak_value": 3.04,
       "rss_peak_unit": "GiB"
      }

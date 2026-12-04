@@ -116,26 +116,22 @@
    "discovery_scope": "sum_of_completed_discovery_operations_including_retries",
    "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
    "configuration": {
-    "runtime": "WSL2 (local machine)",
+    "runtime": "WSL2",
     "accelerator": "CPU"
    },
    "reported_values": {
     "source": "user_confirmation",
-    "measurement_environment": "WSL2",
-    "basis_note": "Measured on WSL2. Each of the 5000 IDs is counted once, from the pass whose data is in the final corpus (newest validated pass; 30 IDs never validated use the newest attempt). Wall and discovery are sums of the completed stage durations of those passes (the A_PIPELINE config logs no pipeline/paper stage); waits outside stages are not included. RSS peak and time-weighted RSS mean come only from passes that wrote a resource summary (preserve and rest did not). Disk peak is a lower bound: size of the chosen papers/ trees at the end of the runs, temporary files not included. paper_* and output_bytes are measured.",
-    "wall_time_hours": 28.29,
-    "discovery_hours": 5.32,
+    "wall_time_value": 28.29,
+    "wall_time_unit": "hours",
     "rss_peak_value": 299.36,
     "rss_peak_unit": "MiB",
+    "discovery_hours": 5.32,
     "rss_mean_value": 53.24,
     "rss_mean_unit": "MiB",
     "disk_peak_value": 15.97,
     "disk_peak_unit": "GiB",
-    "output_value": 5.37,
-    "output_unit": "GiB",
     "paper_arxiv_id": "2505.18097",
-    "paper_wall_seconds": 12.952,
-    "paper_measurement": "WSL2, pass kept in the final corpus; sum of the paper's stage durations; paper closest to the median of the 5000 IDs"
+    "paper_wall_seconds": 12.952
    }
   }
  ]

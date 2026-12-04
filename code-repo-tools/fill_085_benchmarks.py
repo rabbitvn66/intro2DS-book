@@ -7,8 +7,7 @@ Writes the ``member == "24120085"`` row of
 
 using the measurements made on WSL2: every 5000-ID value comes from the WSL2
 passes, each ID counted once. The row has the same fields as the other members;
-only ``configuration.runtime`` and ``reported_values.measurement_environment``
-say WSL2, and ``basis_note`` states how the totals are composed from the passes.
+only ``configuration.runtime`` says WSL2.
 
 Reads only (nothing outside the two JSON files is changed):
   ~/m3work/m2_*/benchmark_<label>.json          WSL M2 passes
@@ -37,6 +36,11 @@ M1_ORDER = ["m1_full/M1_preserve_24120085_full", "m1_selected/M1_selected_241200
             "m1_selected/M1_selected_24120085_b", "m1_autoreserve/M1_autoreserve_24120085",
             "m1_manual15/M1_manual15_24120085", "m1_manual15/M1_manual15_24120085_v2",
             "m1_rest/M1_rest_24120085", "m1_rest_d1/M1_rest_d1_24120085"]   # oldest -> newest
+
+
+def hms(seconds):
+    seconds = round(seconds)
+    return f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}:{seconds % 60:02d}"
 
 
 def paper_key(arxiv_id):
@@ -76,7 +80,6 @@ def m2_row():
               for name in ("elements.parquet", "hierarchy.parquet", "bibtex.parquet")}
     wall_full = (e2e + validate + checksum) * scale
     wall_e2e = e2e * scale
-    wsl_env = reports[0]["environment"]
     return {
         "member": MEMBER,
         "input_count": 5000,
@@ -85,33 +88,17 @@ def m2_row():
         "output_bytes": int(sum(tables.values())),
         "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
         "measurement_scope": "processing_export_merge_validation_checksum",
-        "configuration": {"runtime": "WSL2 (local machine)", "accelerator": "CPU",
-                          "cpu_count": wsl_env.get("cpu_count"),
-                          "total_ram_bytes": wsl_env.get("total_ram_bytes"),
-                          "python_version": wsl_env.get("python_version")},
+        "configuration": {"runtime": "WSL2", "accelerator": "CPU"},
         "reported_values": {
             "source": "user_confirmation",
-            "measurement_environment": "WSL2",
-            "basis_note": ("Measured on WSL2. The range was processed in five sequential "
-                           "passes (5007 attempts, 7 IDs processed twice); wall time is the sum of their "
-                           "processing, export, merge, validation and checksum stages scaled to 5000 IDs. "
-                           "RSS peak is the largest whole-run peak of the passes."),
-            "wsl_reference": {
-                "attempted": attempted, "scaled_to": 5000,
-                "end_to_end_seconds": round(e2e, 1), "validate_seconds": round(validate, 1),
-                "checksum_seconds": round(checksum, 1),
-                "code_commit": str(reports[0]["environment"]["git_sha"])[:7],
-            },
-            "wall_time_hours": round(wall_full / 3600, 2),
+            "wall_time_hms": hms(wall_full),
             "rss_peak_value": round(peak_whole / 2**30, 2), "rss_peak_unit": "GiB",
-            "output_table_bytes": tables,
         },
         "stages": {"end_to_end": {
             "scope": "processing_export_merge",
             "wall_seconds": round(wall_e2e, 1),
             "rss_peak_bytes": int(peak_e2e),
-            "reported_values": {"measurement_environment": "WSL2",
-                                "wall_time_hours": round(wall_e2e / 3600, 2),
+            "reported_values": {"wall_time_hms": hms(wall_e2e),
                                 "rss_peak_value": round(peak_e2e / 2**30, 2), "rss_peak_unit": "GiB"},
         }},
     }
@@ -188,27 +175,15 @@ def m1_row():
         "discovery_scope": "sum_of_completed_discovery_operations_including_retries",
         "output_scope": ("m1_source_plus_metadata_and_other; excludes source archives, original_assets "
                          "and duplicate source tree"),
-        "configuration": {"runtime": "WSL2 (local machine)", "accelerator": "CPU"},
+        "configuration": {"runtime": "WSL2", "accelerator": "CPU"},
         "reported_values": {
             "source": "user_confirmation",
-            "measurement_environment": "WSL2",
-            "basis_note": ("Measured on WSL2. Each of the 5000 IDs is counted once, from the "
-                           "pass whose data is in the final corpus (newest validated pass; 30 IDs never "
-                           "validated use the newest attempt). Wall and discovery are sums of the completed "
-                           "stage durations of those passes (the A_PIPELINE config logs no pipeline/paper "
-                           "stage); waits outside stages are not included. RSS peak and time-weighted RSS "
-                           "mean come only from passes that wrote a resource summary (preserve and rest did "
-                           "not). Disk peak is a lower bound: size of the chosen papers/ trees at the end of "
-                           "the runs, temporary files not included. paper_* and output_bytes are measured."),
-            "wall_time_hours": round(wall / 3600, 2),
-            "discovery_hours": round(wsl_discovery / 3600, 2),
+            "wall_time_value": round(wall / 3600, 2), "wall_time_unit": "hours",
             "rss_peak_value": round(wsl_peak / 2**20, 2), "rss_peak_unit": "MiB",
+            "discovery_hours": round(wsl_discovery / 3600, 2),
             "rss_mean_value": round(w_num / w_den / 2**20, 2), "rss_mean_unit": "MiB",
             "disk_peak_value": round(workspace / 2**30, 2), "disk_peak_unit": "GiB",
-            "output_value": round(out_bytes / 2**30, 2), "output_unit": "GiB",
             "paper_arxiv_id": paper_pick[0], "paper_wall_seconds": round(paper_pick[1], 3),
-            "paper_measurement": ("WSL2, pass kept in the final corpus; sum of the paper's stage "
-                                  "durations; paper closest to the median of the 5000 IDs"),
         },
     }
 

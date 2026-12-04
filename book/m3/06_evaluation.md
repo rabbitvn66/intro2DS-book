@@ -246,13 +246,11 @@ luyện trên dữ liệu đủ và che nhiều nhóm đặc trưng lúc đánh 
 
 ### 6.5.1. Che `arxiv_id_match` có huấn luyện lại
 
-Ở mỗi mức che, model được **train và chọn siêu tham số lại** trên dữ liệu đã che;
-nguồn là `experiments.json` của gói model. Thí nghiệm che `arxiv_id_match` theo
-entry ở các mức 0%, 25%, 50% và 100%,
-dùng cùng seed 2026. Mỗi mức được train và chọn siêu tham số lại bằng CV;
-split, GT và tập candidate giữ theo contract đầu vào. Như vậy số đo bao gồm
-cả thay đổi feature lẫn lựa chọn cấu hình ở mức che tương ứng. Các cột
-`auto_*` vẫn bị loại khỏi model.
+Ở mỗi mức che, model được **train và chọn siêu tham số lại bằng CV** trên dữ liệu
+đã che; nguồn là `experiments.json` của gói model. Thí nghiệm che `arxiv_id_match`
+theo entry ở các mức 0%, 25%, 50% và 100%, dùng cùng seed 2026; split, GT và tập
+candidate giữ theo contract đầu vào. Như vậy số đo bao gồm cả thay đổi feature lẫn
+lựa chọn cấu hình ở mức che tương ứng. Các cột `auto_*` vẫn bị loại khỏi model.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -669,8 +667,6 @@ def timing_row(name, seconds):
 display(mr.table([timing_row(r["Công đoạn"], r["Wall (s)"]) for r in stages]
                  + [timing_row("Phần wall chưa gán cho công đoạn nào ở trên", unassigned)]))
 mask_seconds = groups["mask (thí nghiệm che)"]
-print(f"Bỏ thí nghiệm che: {timing['wall_seconds']:,.1f} - {mask_seconds:,.1f} = "
-      f"{timing['wall_seconds']-mask_seconds:,.1f} s, khoảng {(timing['wall_seconds']-mask_seconds)/60:.1f} phút.")
 fig = go.Figure(go.Bar(x=[r["Wall (s)"] for r in stages], y=[r["Công đoạn"] for r in stages],
                       orientation="h", hovertemplate="%{y}<br>%{x:.3f} s<extra></extra>"))
 fig.update_layout(template="plotly_white", height=480, title="Thời gian theo công đoạn của gói thí nghiệm", xaxis_title="Giây")

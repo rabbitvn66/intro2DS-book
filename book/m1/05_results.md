@@ -189,37 +189,95 @@ Một bài có thể có nhiều phiên bản lỗi; vì vậy số phiên bản
 
 ## 5.2. Phân bố số phiên bản
 
-Mỗi bài báo được tính đúng một lần theo số phiên bản khai báo trong siêu
-dữ liệu. Nhóm 0 biểu thị ID không có danh sách phiên bản trong bộ dữ liệu
-bàn giao, không có nghĩa bài báo có 0 phiên bản. Các nhóm từ 1 đến 16
-biểu thị số phiên bản khai báo; mỗi nhóm có bốn cột theo thứ tự MSSV.
-Các nhóm không có bài được biểu diễn bằng số 0. Có thể bật hoặc tắt từng
-thành viên trong chú giải và xem số lượng khi đưa con trỏ lên cột.
+Mỗi bài báo được tính đúng một lần theo số phiên bản khai báo trong siêu dữ liệu.
+Nhóm 0 biểu thị ID chưa có danh sách phiên bản trong bộ dữ liệu bàn giao,
+không có nghĩa bài báo có 0 phiên bản. Các nhóm từ 1 đến 16 biểu thị số
+phiên bản khai báo; mỗi nhóm có bốn cột theo thứ tự MSSV.
+
+Biểu đồ tổng quan sử dụng trục tung tuyến tính với đơn vị rút gọn 1k = 1.000 bài báo.
+Do số bài tập trung chủ yếu ở nhóm một và hai phiên bản, hai biểu đồ chi tiết
+bên dưới sử dụng thang đo riêng cho nhóm từ 5 đến 8 và từ 9 phiên bản trở lên.
+Cách trình bày này giúp quan sát các nhóm có ít bài mà không làm sai lệch
+chiều cao cột trong từng biểu đồ. Số bài thực tế được hiển thị khi đưa con trỏ
+lên cột; ở biểu đồ chi tiết, các giá trị khác 0 còn được ghi ngay trên cột.
 
 ```{code-cell} python
 :tags: [remove-input]
-# A common categorical axis keeps every member's bars aligned at integer counts.
-histograms = [{int(k): int(v) for k,v in r["m1"]["version_histogram"].items()} for r in ranges]
+from plotly.subplots import make_subplots
+from plotly.colors import qualitative
+
+histograms = [{int(k): int(v) for k, v in r["m1"]["version_histogram"].items()} for r in ranges]
 for r, histogram in zip(ranges, histograms):
     assert sum(histogram.values()) == r["m1"]["assigned"]
-    assert sum(k*v for k,v in histogram.items()) == r["m1"]["versions"]
+    assert sum(k * v for k, v in histogram.items()) == r["m1"]["versions"]
 max_version = max(max(h) for h in histograms)
 counts = list(range(max_version + 1))
 categories = [str(k) for k in counts]
+members = [str(r["member"]) for r in ranges]
+colors = {member: qualitative.Plotly[i % len(qualitative.Plotly)]
+          for i, member in enumerate(members)}
+
+def version_bar(member, histogram, version_counts, *, show_values=False, show_legend=True):
+    values = [histogram.get(k, 0) for k in version_counts]
+    return go.Bar(
+        x=[str(k) for k in version_counts], y=values,
+        name=member, marker_color=colors[member],
+        offsetgroup=member, legendgroup=member, showlegend=show_legend,
+        text=[str(v) if v else "" for v in values] if show_values else None,
+        textposition="outside" if show_values else "none",
+        cliponaxis=False,
+        hovertemplate="Số phiên bản: %{x}<br>Số bài báo: %{y:,}<extra>%{fullData.name}</extra>")
+
+def version_axis(version_counts, title):
+    labels = [str(k) for k in version_counts]
+    return dict(title=title, type="category", categoryorder="array",
+                categoryarray=labels, tickmode="array", tickvals=labels, ticktext=labels)
+
 fig = go.Figure()
-for r, histogram in zip(ranges, histograms):
-    member = str(r["member"])
-    fig.add_bar(x=categories, y=[histogram.get(k, 0) for k in counts],
-                name=member, offsetgroup=member,
-                hovertemplate="Số phiên bản: %{x}<br>Số bài báo: %{y:,}<extra>%{fullData.name}</extra>")
-fig.update_layout(barmode="group", bargap=0.18, bargroupgap=0.06,
-                  template="plotly_white", title="Phân bố số phiên bản theo thành viên",
-                  xaxis=dict(title="Số phiên bản khai báo (0: chưa có dữ liệu)",
-                             type="category", categoryorder="array", categoryarray=categories,
-                             tickmode="array", tickvals=categories, ticktext=categories),
-                  yaxis=dict(title="Số bài báo", rangemode="tozero"),
-                  legend_title_text="MSSV", height=460)
+for member, histogram in zip(members, histograms):
+    fig.add_trace(version_bar(member, histogram, counts))
+max_count = max(max(h.values()) for h in histograms)
+upper = max(1000, ((max_count + 999) // 1000) * 1000)
+ticks = list(range(0, upper + 1, 1000))
+fig.update_layout(
+    barmode="group", bargap=0.18, bargroupgap=0.06,
+    template="plotly_white", title="Phân bố số phiên bản theo thành viên",
+    xaxis=version_axis(counts, "Số phiên bản khai báo (0: chưa có dữ liệu)"),
+    yaxis=dict(title="Số bài báo", range=[0, upper], tickmode="array",
+               tickvals=ticks, ticktext=["0" if t == 0 else f"{t // 1000}k" for t in ticks]),
+    legend_title_text="MSSV", height=460)
 fig.show()
+```
+
+```{code-cell} python
+:tags: [remove-input]
+# Two independent linear scales make the small nonzero counts visible.
+detail_ranges = [list(range(5, min(8, max_version) + 1)),
+                 list(range(9, max_version + 1))]
+detail_ranges = [ks for ks in detail_ranges if ks]
+if detail_ranges:
+    detail = make_subplots(
+        rows=len(detail_ranges), cols=1,
+        subplot_titles=[f"Từ {ks[0]} đến {ks[-1]} phiên bản" for ks in detail_ranges],
+        vertical_spacing=0.20)
+    for row, ks in enumerate(detail_ranges, start=1):
+        for member, histogram in zip(members, histograms):
+            detail.add_trace(version_bar(member, histogram, ks, show_values=True,
+                                         show_legend=(row == 1)), row=row, col=1)
+        max_detail = max(h.get(k, 0) for h in histograms for k in ks)
+        # Integer tick intervals; include headroom for the labels above bars.
+        step = max(1, ((max_detail + 19) // 20) * 5) if max_detail > 5 else 1
+        upper_detail = max(step, (max_detail // step + 1) * step)
+        detail.update_xaxes(**version_axis(ks, "Số phiên bản khai báo"), row=row, col=1)
+        detail.update_yaxes(title_text="Số bài báo", range=[0, upper_detail],
+                            tickmode="linear", tick0=0, dtick=step, row=row, col=1)
+    detail.update_layout(
+        title="Chi tiết các nhóm có từ 5 phiên bản trở lên",
+        barmode="group", bargap=0.22, bargroupgap=0.10,
+        template="plotly_white", legend_title_text="MSSV",
+        legend=dict(groupclick="togglegroup"),
+        height=350 * len(detail_ranges), margin=dict(t=100, b=55))
+    detail.show()
 ```
 
 ## 5.3. Kích thước trung bình trước và sau lọc

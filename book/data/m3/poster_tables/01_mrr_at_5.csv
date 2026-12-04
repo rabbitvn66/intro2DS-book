@@ -1,5 +1,0 @@
-﻿model,model_label,cv_train_manual_macro,valid_mrr_at_5,test_mrr_at_5,test_manual_mrr_at_5,test_auto_mrr_at_5,test_ci95_low,test_ci95_high,valid_entries,test_entries,selected_model
-title_baseline,Title similarity,,1.0,0.9938178780284043,0.9918050941306754,1.0,0.9881395933977456,1.0,357,399,False
-logistic_regression,Logistic Regression,0.9986605766265804,1.0,0.9958228905597327,0.9944629014396458,1.0,0.9904209963156618,1.0,357,399,False
-lightgbm_ranker,LightGBM Ranker,0.9995567375886525,1.0,0.995405179615706,0.9939091915836102,1.0,0.9894630959472279,1.0,357,399,True
-random_baseline,Random (analytical expectation),,0.05005509231521094,0.04082665032512477,0.03036162335960111,0.07296923314780457,,,357,399,False

@@ -12,7 +12,6 @@ Code cell không gọi crawler, API hoặc đọc corpus ngoài repo.
 | `m2_profiling.json` | Profiling byte nguồn trên bốn snapshot local, giữ mẫu số và nguồn riêng với QA corpus |
 | `m3/ablation_lgbm/` | Phân nhóm 23 đặc trưng và ablation LightGBM trên tập matching toàn nhóm, dùng tại chương đặc trưng và thí nghiệm M3 |
 | `m3/robustness_eval/` | Che title, author, ID và các tổ hợp trên title baseline, LR, LightGBM; cùng split và candidate pool |
-| `m3/poster_tables/` | Ba bảng CSV đầy đủ độ chính xác để vẽ poster: MRR@5, ablation theo nhóm đặc trưng và độ bền khi che tín hiệu |
 | `benchmarks/` | Benchmark M2 Colab CPU, schema 2; mẫu bốn tập ID và hướng dẫn điền số liệu trong `benchmarks/README.md` |
 | `m1_preserve_summary.json`, `m2_qa_report.json` | Pilot offline 60 publication/94 version, không cộng vào kết quả toàn range |
 

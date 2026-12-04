@@ -100,3 +100,59 @@ def coverage_frames(ranges):
         frame.insert(0, "member", row["member"])
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)
+
+
+def coverage_examples(ranges, coverage):
+    """Select distinct coverage patterns per range from recorded results."""
+    samples = []
+    failed = coverage[coverage["m2_status"].isin(["failed", "skipped"])].copy()
+    failed["case"] = failed["expected_versions"].gt(1).map({
+        False: "M2 lỗi, publication một version",
+        True: "M2 lỗi, publication nhiều version"})
+    samples.append(failed)
+
+    partial = coverage[coverage["m2_status"].eq("partial")]
+    gap = partial[partial["m2_hierarchy_versions"].gt(0)
+                  & partial["m2_hierarchy_versions"].lt(partial["expected_versions"])].copy()
+    gap["case"] = "Partial: chỉ một phần version có hierarchy"
+    samples.append(gap)
+    root_only = partial[partial["m2_usable_versions"].gt(0)
+                        & partial["m2_hierarchy_versions"].eq(0)].copy()
+    root_only["case"] = "Partial: có document root nhưng không có cạnh hierarchy"
+    samples.append(root_only)
+
+    upstream = coverage[coverage["m2_status"].eq("upstream_failed")].copy()
+    upstream["case"] = "Lỗi thu thập M1"
+    failure_groups = {"download_only": "download", "references_only": "references",
+                      "download_and_references": "download + references"}
+    for row in ranges:
+        audit_file = row["m1"].get("collection_audit_file")
+        if not audit_file:
+            continue
+        audit_path = DATA / audit_file
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        details = pd.read_csv(audit_path.parent / audit["coverage_file"], dtype={"arxiv_id": str})
+        labels = details["failure_group"].map(failure_groups).fillna(details["failure_group"])
+        codes = details["retry_error_code"].fillna("").str.rsplit(":", n=1).str[-1]
+        descriptions = dict(zip(details["arxiv_id"], "M1 " + labels + ": " + codes))
+        selected = upstream["member"].eq(row["member"])
+        upstream.loc[selected, "case"] = upstream.loc[selected, "arxiv_id"].map(descriptions).fillna("Lỗi thu thập M1")
+    samples.append(upstream)
+
+    missing = coverage[coverage["m2_status"].eq("missing")].copy()
+    missing["case"] = "Chưa ghi nhận kết quả M2"
+    samples.append(missing)
+
+    candidates = pd.concat(samples, ignore_index=True)
+    candidates["coverage_gap"] = candidates["expected_versions"] - candidates["m2_hierarchy_versions"]
+    examples = (candidates.sort_values(
+        ["member", "case", "coverage_gap", "expected_versions", "arxiv_id"],
+        ascending=[True, True, False, False, True], na_position="last")
+        .drop_duplicates(["member", "case"]))
+    examples = examples[["member", "arxiv_id", "case", "m2_status", "expected_versions",
+                         "m2_usable_versions", "m2_hierarchy_versions"]].copy()
+    examples["expected_versions"] = examples["expected_versions"].where(examples["expected_versions"].gt(0))
+    return examples.rename(columns={"member": "Range", "arxiv_id": "Publication",
+        "case": "Ca minh họa", "m2_status": "Trạng thái M2",
+        "expected_versions": "Version M1 khai báo", "m2_usable_versions": "Version có output M2",
+        "m2_hierarchy_versions": "Version có hierarchy"}).reset_index(drop=True)

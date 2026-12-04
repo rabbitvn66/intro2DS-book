@@ -128,9 +128,9 @@ Mỗi lần chạy ghi kết quả vào thư mục được xác định bởi `
 
 Đây là cấu trúc minh họa khi bảo toàn tài nguyên nguồn; các tệp phục hồi và thông tin biên dịch chỉ xuất hiện khi công đoạn tương ứng tạo ra chúng. Tên tệp nguồn bên trong mỗi thư mục phụ thuộc bài báo.
 
-`original_assets/` giữ tài nguyên văn bản được chọn với nội dung gốc; `m1_source/` là corpus để lưu trữ/thống kê M1; `source/` là đầu vào parser. Các tệp provenance/compilation chỉ hiện diện khi bước xử lý tương ứng tạo chúng.
+`original_assets/` giữ tài nguyên văn bản được chọn với nội dung gốc; `m1_source/` là kho dữ liệu để lưu trữ/thống kê M1; `source/` là đầu vào parser. Các tệp provenance/compilation chỉ hiện diện khi bước xử lý tương ứng tạo chúng.
 
-Các trạng thái chung là `pending`, `running`, `ok`, `empty`, `failed`, `skipped`. Extraction còn có `partial` khi phải loại đường dẫn core không an toàn (`CORE_ASSETS_SKIPPED`); giữ diagnostics để M2 đánh giá phần nguồn còn dùng được. `empty` với `NO_TEX_SOURCE` biểu thị kết quả không có TeX, khác với tải lỗi hoặc chưa xử lý. `source_files` và `kept_source_bytes` trong manifest mô tả đầu vào parser ở `source/`, không phải tổng dung lượng của cả ba nhóm tài nguyên.
+Các trạng thái chung là `pending`, `running`, `ok`, `empty`, `failed`, `skipped`. Trích xuất còn có `partial` khi phải loại đường dẫn core không an toàn (`CORE_ASSETS_SKIPPED`); giữ thông tin chẩn đoán để M2 đánh giá phần nguồn còn dùng được. `empty` với `NO_TEX_SOURCE` biểu thị kết quả không có TeX, khác với tải lỗi hoặc chưa xử lý. `source_files` và `kept_source_bytes` trong bản ghi trạng thái mô tả đầu vào parser ở `source/`, không phải tổng dung lượng của cả ba nhóm tài nguyên.
 
 ## 1.5. Bố cục báo cáo
 

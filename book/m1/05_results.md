@@ -221,9 +221,9 @@ fig.show()
 
 ## 5.3. Kích thước trung bình trước và sau lọc
 
-So sánh theo **cùng tập publication đủ số đo ở mọi version**: trước lọc là byte
-nguồn giải nén gốc được audit quét đủ; sau lọc là corpus `m1_source/`.
-Không dùng `source/` dẫn xuất của M2 hoặc `original_assets/` thay cho corpus M1.
+So sánh theo **cùng tập bài báo đủ số đo ở mọi phiên bản**: trước lọc là byte
+nguồn giải nén gốc được kiểm tra quét đủ; sau lọc là kho dữ liệu `m1_source/`.
+Không dùng `source/` dẫn xuất của M2 hoặc `original_assets/` thay cho kho dữ liệu M1.
 Chênh lệch gồm ảnh và các tài nguyên khác, không được diễn giải toàn bộ là byte ảnh.
 Bài thiếu số đo bị loại khỏi cả hai vế và được đếm riêng.
 
@@ -257,11 +257,11 @@ fig.show()
 
 ## 5.4. Siêu dữ liệu tài liệu tham khảo
 
-References trung bình là tổng reference lưu cục bộ chia số ID được giao, gồm cả
+Tài liệu tham khảo trung bình là tổng tài liệu tham khảo lưu cục bộ chia số ID được giao, gồm cả
 bài thu thập lỗi hoặc không có reference. Tỷ lệ hoàn tất truy vấn là
 `(ok + empty) / ID được giao`; không diễn giải là độ chính xác hoặc độ đầy đủ
-của metadata. Số reference có arXiv ID là phần đủ điều kiện định danh cho bảng
-references cuối, khác tổng reference lưu nội bộ.
+của metadata. Số tài liệu tham khảo có arXiv ID là phần đủ điều kiện định danh cho bảng
+tài liệu tham khảo cuối, khác tổng tài liệu tham khảo lưu nội bộ.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -286,18 +286,18 @@ display(cr.table(ref_rows, percent=["Tỷ lệ hoàn tất truy vấn"], decimal
 
 ## 5.5. Hiệu năng thu thập trên Colab
 
-Benchmark dùng Google Colab CPU trên bốn tập 5.000 ID. Wall time tính từ lúc
-bắt đầu discovery đến khi các ID kết thúc download, extraction, references,
-storage và validation. Các range được đối chiếu với cùng phạm vi công đoạn và
+Đo hiệu năng dùng Google Colab CPU trên bốn tập 5.000 ID. Thời gian thực chạy tính từ lúc
+bắt đầu xác định phiên bản đến khi các ID kết thúc tải nguồn, trích xuất, tài liệu tham khảo,
+lưu trữ và validation. Các dải ID được đối chiếu với cùng phạm vi công đoạn và
 chính sách cache. Ô chưa có phép đo được giữ trống trong bảng và biểu đồ.
 Dấu **≈** nhận diện giá trị ước lượng theo tỷ lệ, được phân biệt với số đo độc lập.
 
-### 5.5.1. Thời gian toàn range, discovery và theo bài
+### 5.5.1. Thời gian toàn dải ID, xác định phiên bản và theo bài
 
-Trung bình giây/bài bằng wall time chia 5.000 ID được giao, gồm cả các ID kết
+Trung bình giây/bài bằng thời gian thực chạy chia 5.000 ID được giao, gồm cả các ID kết
 thúc với lỗi hoặc không có TeX. Đây là chi phí bình quân của toàn lượt chạy,
-không phải độ trễ của một bài đang xử lý khi pipeline chạy song song. Thời
-gian bài đo riêng đi kèm arXiv ID; discovery được ghi bằng phép đo riêng trong
+không phải độ trễ của một bài đang xử lý khi quy trình chạy song song. Thời
+gian bài đo riêng đi kèm arXiv ID; xác định phiên bản được ghi bằng phép đo riêng trong
 cùng lượt chạy. Các khoảng này được so sánh cạnh nhau, không cộng thành wall time.
 
 ```{code-cell} python
@@ -315,8 +315,8 @@ for figure in cb.figures(runs, "m1", section="time"):
 
 RAM là RSS của toàn cây tiến trình: báo cả cực đại và trung bình trong cùng
 cửa sổ đo. Trung bình được tính từ các mẫu RSS; khi tổng hợp nhiều phiên cần
-cân theo thời gian lấy mẫu. Đĩa cực đại phản ánh workspace dữ liệu của pipeline
-trong lúc chạy, gồm cả file tạm. Đầu ra là tổng kích thước corpus M1 cuối cùng.
+cân theo thời gian lấy mẫu. Đĩa cực đại phản ánh workspace dữ liệu của quy trình
+trong lúc chạy, gồm cả tệp tạm. Đầu ra là tổng kích thước kho dữ liệu M1 cuối cùng.
 RAM và dung lượng đĩa được vẽ trong hai khung riêng, với các cột ghép cạnh nhau.
 
 ```{code-cell} python

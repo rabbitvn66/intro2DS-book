@@ -42,14 +42,27 @@ phủ sai số gán nhãn hoặc mọi thay đổi của candidate pool.
 import sys
 from pathlib import Path
 from IPython.display import display
+import html
+import os
 import pandas as pd
 import plotly.graph_objects as go
+from IPython.display import HTML
 for base in [Path.cwd(), *Path.cwd().parents]:
     if (base / "model_results.py").is_file():
         sys.path.insert(0, str(base)); break
 import model_results as mr
 data = mr.load()
 metrics, experiments, summary = data["metrics"], data["experiments"], data["summary"]
+h = lambda x: html.escape(str(x))
+vn = lambda x, digits=4: f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
+code = lambda x: f"<code>{h(x)}</code>"
+# Internal page links in HTML output are not resolved by MyST: use the page slug plus the build's BASE_URL.
+page_url = lambda slug: f"{os.environ.get('BASE_URL', '').rstrip('/')}/{slug}"
+def show_html(*paragraphs):
+    """Display paragraphs as HTML; the output is not Markdown, so none may be left in the text."""
+    out = "".join(f"<p>{p}</p>" for p in paragraphs)
+    assert not any(token in out for token in ("**", "](", "`")), "raw Markdown left in an HTML output"
+    display(HTML(f'<div class="book-prose">{out}</div>'))
 display(mr.table([{"Model chọn qua CV": mr.MODELS[summary["selected_model"]],
     "Paper test": summary["test_papers"], "Entry test có GT": summary["test_entries"],
     "MRR@5 test": summary["mrr_at_5"], "CI95 thấp": summary["test_ci95"]["low"],
@@ -124,9 +137,10 @@ có điểm thấp hơn; `unspecified` là manual chưa gán mức độ khó, k
 là easy. Khoảng tin cậy chạm 1 không bảo đảm mọi publication ngoài split đều
 được đối sánh đúng.
 
+(m3-06-ablation)=
 ## 6.4. Ablation theo nhóm feature
 
-Thí nghiệm ablation đo ảnh hưởng của từng nhóm đặc trưng trên **LightGBM Ranker**, mô hình được nhóm chọn. Logistic Regression được giữ làm đối chiếu. Mỗi lần bỏ một nhóm, mô hình được huấn luyện lại trên cùng train split; seed, nhãn, candidate pool và cấu hình còn lại giữ cố định. LightGBM dùng `n_estimators=100`, `num_leaves=8`, `min_child_samples=5`, seed 2026; LR giữ `C` chọn từ CV. Mỗi cấu hình được đánh giá bằng CV năm fold theo paper train, sau đó fit train và chấm valid/test.
+Thí nghiệm ablation đo ảnh hưởng của từng nhóm đặc trưng trên **LightGBM Ranker**, mô hình được nhóm chọn. Ablation tự động của pipeline chạy bằng Logistic Regression; ablation LightGBM được chạy cùng quy trình, và Logistic Regression được giữ làm đối chiếu. Mỗi lần bỏ một nhóm, mô hình được huấn luyện lại trên cùng train split; seed, nhãn, candidate pool và cấu hình còn lại giữ cố định. LightGBM dùng `n_estimators=100`, `num_leaves=8`, `min_child_samples=5`, seed 2026; LR giữ `C` chọn từ CV. Mỗi cấu hình được đánh giá bằng CV năm fold theo paper train, sau đó fit train và chấm valid/test.
 
 Các nhóm gồm title base, title fuzzy, title relative, author, year, ID và other. Đây
 là phép thử theo nhóm trong cùng pipeline, không phải điểm đóng góp độc lập của
@@ -199,10 +213,21 @@ print(f"Δtest lớn nhất theo giá trị tuyệt đối: LightGBM {max_delta[
       f"LR {max_delta['Logistic Regression']:.4f}; một entry hạng 1→2 = 0,5/{metrics['test']['entries']} = {one_entry:.4f}.")
 ```
 
-Bỏ riêng từng nhóm làm MRR@5 test thay đổi tối đa 0,0002 với LightGBM và 0,0013
-với LR. Với 399 entry test, 0,0013 tương ứng 0,5/399, tức chỉ một entry tụt từ hạng
-1 xuống hạng 2. Mức này nhỏ hơn nhiều so với độ rộng CI95 của điểm test
-(0,9895–1,0000), và điểm valid đã bão hòa ở 1,0. Các thay đổi nhỏ trên split này chưa đủ để xếp hạng độ quan trọng hoặc kết luận một nhóm là không cần thiết. Thông tin giữa các nhóm có thể trùng lặp, đặc biệt giữa các nhóm title; điểm holdout cao cũng giới hạn khả năng phân biệt cấu hình bằng MRR.
+```{code-cell} python
+:tags: [remove-input]
+n_test = metrics["test"]["entries"]
+ci_low, ci_high = summary["test_ci95"]["low"], summary["test_ci95"]["high"]
+assert max(max_delta.values()) < ci_high - ci_low
+assert abs(max_delta["Logistic Regression"] - one_entry) < 1e-9, "the LR maximum is no longer exactly one entry: rewrite the sentence"
+assert all(run["valid"]["mrr_at_5"] == 1.0 for run in lgbm["runs"].values())
+assert all(run["valid"]["mrr_at_5"] == 1.0 for run in experiments["ablation"]["runs"].values())
+show_html(f"Bỏ riêng từng nhóm làm MRR@5 test thay đổi tối đa {h(vn(max_delta['LightGBM Ranker']))} với LightGBM và "
+     f"{h(vn(max_delta['Logistic Regression']))} với LR. Với {n_test} entry test, {h(vn(max_delta['Logistic Regression']))} tương ứng "
+     f"0,5/{n_test}, tức chỉ một entry tụt từ hạng 1 xuống hạng 2. Mức này nhỏ hơn nhiều so với độ rộng CI95 của điểm "
+     f"test ({h(vn(ci_low))}–{h(vn(ci_high))}), và điểm valid đã bão hòa ở 1,0. Các thay đổi nhỏ trên split này chưa đủ "
+     "để xếp hạng độ quan trọng hoặc kết luận một nhóm là không cần thiết. Thông tin giữa các nhóm có thể trùng lặp, "
+     "đặc biệt giữa các nhóm title; điểm holdout cao cũng giới hạn khả năng phân biệt cấu hình bằng MRR.")
+```
 
 Ablation bỏ từng nhóm vì thế không đủ để xếp hạng tầm quan trọng của các nhóm; dấu
 của Δ trong bảng, kể cả dấu dương ở LR, không nên đọc như thứ tự đóng góp. Hai hướng
@@ -212,6 +237,7 @@ là tín hiệu dự phòng cho title, điều phù hợp với việc bỏ riê
 đổi MRR; đó là phép che sau huấn luyện chứ không phải ablation huấn luyện lại, nên chỉ
 là một cách đọc, chưa được kiểm chứng trực tiếp.
 
+(m3-06-masking)=
 ## 6.5. Che tín hiệu đầu vào
 
 Mục này có hai thí nghiệm che, trả lời hai câu hỏi khác nhau. Mục 6.5.1 che
@@ -220,13 +246,11 @@ luyện trên dữ liệu đủ và che nhiều nhóm đặc trưng lúc đánh 
 
 ### 6.5.1. Che `arxiv_id_match` có huấn luyện lại
 
-Ở mỗi mức che, model được **train và chọn siêu tham số lại** trên dữ liệu đã che;
-nguồn là `experiments.json` của gói model. Thí nghiệm che `arxiv_id_match` theo
-entry ở các mức 0%, 25%, 50% và 100%,
-dùng cùng seed 2026. Mỗi mức được train và chọn siêu tham số lại bằng CV;
-split, GT và tập candidate giữ theo contract đầu vào. Như vậy số đo bao gồm
-cả thay đổi feature lẫn lựa chọn cấu hình ở mức che tương ứng. Các cột
-`auto_*` vẫn bị loại khỏi model.
+Ở mỗi mức che, model được **train và chọn siêu tham số lại bằng CV** trên dữ liệu
+đã che; nguồn là `experiments.json` của gói model. Thí nghiệm che `arxiv_id_match`
+theo entry ở các mức 0%, 25%, 50% và 100%, dùng cùng seed 2026; split, GT và tập
+candidate giữ theo contract đầu vào. Như vậy số đo bao gồm cả thay đổi feature lẫn
+lựa chọn cấu hình ở mức che tương ứng. Các cột `auto_*` vẫn bị loại khỏi model.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -255,6 +279,68 @@ MRR không giảm khi che ID; điều đó chưa chứng minh ID không hữu í
 tập dữ liệu. Tỷ lệ pair còn ID khác null dùng mẫu số là toàn bộ pair của các
 paper test, khác tỷ lệ entry được chọn che và khác Q có GT.
 
+**Huấn luyện trên dữ liệu thiếu ID so với dữ liệu đủ.** Câu hỏi của mục này là: nếu dữ
+liệu luôn thiếu ID, huấn luyện được mô hình tốt cỡ nào so với khi có ID? Mức 0% là dữ
+liệu đủ; mức 100% là thiếu ID hoàn toàn, feature bị loại và model được train lại không
+có ID. Bảng dưới lấy hai mức này từ `experiments["mask"]`, kèm tham số được CV chọn ở
+mỗi mức.
+
+```{code-cell} python
+:tags: [remove-input]
+levels = experiments["mask"]["levels"]
+full_key, free_key = min(levels, key=float), max(levels, key=float)
+assert float(full_key) == 0.0 and float(free_key) == 1.0
+def chosen_params(model):
+    selection = model["selection"]
+    return selection["grid"][selection["chosen_index"]]["params"]
+cmp_rows = []
+for name in experiments["mask"]["models"]:
+    base = levels[full_key][name]
+    for key, label in ((full_key, "Đủ (0%)"), (free_key, "Thiếu ID (100%)")):
+        model = levels[key][name]
+        ci = model["test"]["ci95"]
+        cmp_rows.append({"Model": mr.MODELS[name], "Dữ liệu train": label,
+            "CV manual macro": model["selection"]["cv_mrr_at_5"], "Valid MRR@5": model["valid"]["mrr_at_5"],
+            "Test MRR@5": model["test"]["mrr_at_5"], "CI95 test": f"[{ci['low']:.4f}; {ci['high']:.4f}]",
+            "Δtest so với 0%": signed(model["test"]["mrr_at_5"] - base["test"]["mrr_at_5"]),
+            "Tham số CV chọn": ", ".join(f"{k}={v}" for k, v in chosen_params(model).items())})
+display(mr.table(cmp_rows, decimals=["CV manual macro", "Valid MRR@5", "Test MRR@5"]))
+
+id_rate = experiments["candidate_distribution"]["entries_with_extracted_arxiv_id_rate"]
+n_test_q = metrics["test"]["entries"]
+assert id_rate["denominator"] == n_test_q
+one_entry_shift = 0.5 / n_test_q
+models = experiments["mask"]["models"]
+test_of = lambda key, name: levels[key][name]["test"]["mrr_at_5"]
+cv_of = lambda key, name: levels[key][name]["selection"]["cv_mrr_at_5"]
+delta_test = {name: test_of(free_key, name) - test_of(full_key, name) for name in models}
+assert all(d >= -1e-12 for d in delta_test.values()), "training without ID now lowers test MRR: rewrite the paragraph"
+assert all(max(levels[k][name]["test"]["ci95"]["low"] for k in (full_key, free_key))
+           <= min(levels[k][name]["test"]["ci95"]["high"] for k in (full_key, free_key)) for name in models), "CI95 no longer overlap"
+assert all(cv_of(free_key, name) < cv_of(full_key, name) for name in models), "CV no longer drops without ID"
+assert max(abs(d) for d in delta_test.values()) < one_entry_shift
+param_changes = {name: [(k, v, chosen_params(levels[free_key][name])[k]) for k, v in chosen_params(levels[full_key][name]).items()
+                        if chosen_params(levels[free_key][name])[k] != v] for name in models}
+assert all(param_changes.values()), "CV picks the same configuration at both levels: rewrite the paragraph"
+change_text = "; ".join(f"{h(mr.MODELS[name])} chọn " + ", ".join(f"{code(f'{k}={new}')} thay vì {code(f'{k}={old}')}"
+                                                                    for k, old, new in param_changes[name])
+                        for name in models)
+show_html(f"Chỉ {id_rate['numerator']}/{id_rate['denominator']} entry test ({h(vn(100*id_rate['rate'], 1))}%) có ID trích được "
+     f"({code('candidate_distribution.entries_with_extracted_arxiv_id_rate')}). Che ID chỉ tác động tới các entry này, "
+     "nên tác động tối đa vốn đã nhỏ.",
+     "Huấn luyện không có ID cho test MRR@5 ngang hoặc nhỉnh hơn mức có ID: "
+     + ", ".join(f"{h(mr.MODELS[name])} {h(vn(test_of(full_key, name)))} → {h(vn(test_of(free_key, name)))} "
+                 f"(Δ {h(signed(delta_test[name]).replace('.', ','))})" for name in models)
+     + f". CI95 của hai mức chồng nhau ở cả hai model, và |Δtest| lớn nhất ({h(vn(max(abs(d) for d in delta_test.values())))}) "
+     f"nhỏ hơn mức một entry tụt từ hạng 1 xuống hạng 2 ({h(vn(one_entry_shift))}). CV giảm nhẹ: "
+     + ", ".join(f"{h(mr.MODELS[name])} {h(vn(cv_of(full_key, name)))} → {h(vn(cv_of(free_key, name)))}" for name in models)
+     + ". Vì vậy, trên dữ liệu này, model không cần ID để đạt điểm cao.",
+     f"CV chọn cấu hình khác khi thiếu ID: {change_text}. Do đó chênh lệch giữa hai mức gồm cả thay đổi feature lẫn "
+     "thay đổi cấu hình, và không tách riêng được hai phần này từ các số trên.",
+     f"<strong>Giới hạn:</strong> Test chỉ có {summary['test_papers']} paper ({n_test_q} entry), nên các CI rộng và "
+     "một chênh lệch nhỏ giữa hai mức chưa đủ để kết luận ID có ích hay không ở dữ liệu khác.")
+```
+
 (m3-06-robustness-post-train)=
 ### 6.5.2. Độ bền sau huấn luyện với sáu nhánh che
 
@@ -277,8 +363,7 @@ kết quả không phụ thuộc nhánh. Vì vậy, với seed 2026, mọi nhán
 `fraction`). JSON chỉ lưu số entry bị che, không lưu danh sách; kết luận về tập entry
 đến từ lập luận trên code, không phải từ một phép so sánh danh sách. Đặt cột null trên
 bảng pairs tương đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`:
-test đi kèm script (`test_robustness_eval.py`) kiểm chứng điều này, và 27 ca test đều
-qua khi chạy lại trên phiên bản mã nguồn đã kiểm định. GT, split, query, ứng viên và nhãn không
+Các kiểm thử đi kèm xác nhận tính tương đương này. GT, split, query, ứng viên và nhãn không
 đổi, và entry bị che vẫn nằm trong mẫu số MRR.
 
 ```{code-cell} python
@@ -297,9 +382,6 @@ RB_LEVELS = sorted(float(k) for k in rb_results["title"])
 RB_MODELS = ["title_baseline", "logistic_regression", "lightgbm_ranker"]
 assert RB_LEVELS[0] == 0.0 and all(set(rb_results[b]) == set(rb_results["title"]) for b in RB_BRANCHES)
 assert rb["metadata"]["commit"] == data["metrics"]["commit"], "robustness run and model package use different commits"
-
-def vn(x, digits=4):
-    return f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
 
 def present_null(branch):
     present = set(rb_design[branch]["columns_present_and_masked"])
@@ -474,20 +556,61 @@ retrain_drop = min(retrained[k][m]["test"]["mrr_at_5"] - retrained[base_key][m][
                    for k in retrained for m in experiments["mask"]["models"])
 assert retrain_drop >= -1e-12, "retrained ID masking now lowers test MRR: rewrite the comparison with 6.5.1"
 assert rb["design"]["title_baseline_note"].count("ref_arxiv_id") == 1
+
+IMPUTER_CODE = code('SimpleImputer(strategy="median")')
+POOL_LINK = '<a href="#m3-06-candidate-pool">mục 6.6</a>'
+LABEL_LINK = f'<a href="{h(page_url("labelling"))}">chương 3</a>'
+show_html(
+    f"<strong>Đọc kết quả:</strong> Che sau huấn luyện: model fit một lần trên dữ liệu đủ, chỉ che entry valid/test, "
+    f"cùng tập entry cho mọi nhánh, seed {h(rb['metadata']['mask_seed'])}. Che riêng tác giả hoặc arXiv ID "
+    f"gần như không đổi MRR@5 của hai model: |Δ| lớn nhất là {h(vn(biggest[0]))} "
+    f"({h(mr.MODELS[biggest[3]])}, che {h(biggest[1])} ở mức {100*biggest[2]:.0f}%), tương đương khoảng "
+    f"{h(vn(biggest[0]/one_entry, 1))} entry tụt từ hạng 1 xuống hạng 2 (mỗi entry là 0,5/{entries_q} = "
+    f"{h(vn(one_entry))}). Title baseline không dùng hai nhóm này nên điểm không đổi.",
+
+    f"Che title thì hai model bền hơn title baseline nhiều. Ở mức {top*100:.0f}%, title baseline giảm từ "
+    f"{h(vn(T('title', 0.0, TB)))} xuống {h(vn(T('title', top, TB)))}, trong khi LR và LightGBM còn "
+    f"{h(vn(T('title', top, LR)))} và {h(vn(T('title', top, LG)))}, vì hai model còn các nhóm author, ID và year.",
+
+    f"Che kết hợp cho thấy các nhóm đặc trưng bù cho nhau. Ở mức {top*100:.0f}%, thiếu cả title và ID thì MRR@5 còn "
+    f"{h(vn(T('title+id', top, LR)))} (LR) và {h(vn(T('title+id', top, LG)))} (LightGBM), giảm thêm "
+    f"{h(vn(T('title', top, LR) - T('title+id', top, LR)))} và {h(vn(T('title', top, LG) - T('title+id', top, LG)))} so với "
+    f"chỉ che title. Thiếu cả title và author thì còn {h(vn(T('title+author', top, LR)))} và "
+    f"{h(vn(T('title+author', top, LG)))}. Thiếu cả ba nhóm, chỉ còn {code('year_diff')}, {code('year_missing')}, "
+    f"{code('candidate_count')}, MRR@5 còn {h(vn(T('title+author+id', top, LR)))} và {h(vn(T('title+author+id', top, LG)))}. "
+    f"Trong dữ liệu này author là tín hiệu dự phòng lớn của title; ID là tín hiệu dự phòng nhỏ hơn và chỉ có ở một phần entry "
+    f"({POOL_LINK}).",
+
+    f"Thứ hạng của hai model đảo chiều theo loại thông tin bị mất. Khi chỉ mất title (nhánh title và title+id), "
+    f"LightGBM cao hơn LR ở cả {len(masked_levels)} mức che; khi mất cả title và author (nhánh title+author và "
+    f"title+author+id), LR cao hơn LightGBM ở cả {len(masked_levels)} mức. Tuy nhiên CI95 của hai model chồng nhau ở "
+    f"{sum(overlaps)}/{len(overlaps)} dòng của bảng và báo cáo không có CI cho hiệu cặp giữa hai model, nên chênh lệch "
+    f"này chưa có ý nghĩa thống kê (chưa kiểm định); hướng đảo chiều chỉ là quan sát. Giả thuyết, chưa kiểm chứng: "
+    f"LightGBM học các tương tác dựa vào title và author, nên khi cả hai là NaN cây đi theo nhánh mặc định mà model "
+    f"hầu như chưa gặp lúc train; LR thay giá trị thiếu bằng median "
+    f"({IMPUTER_CODE}), "
+    f"nên trọng số tuyến tính của year và ID ổn định hơn.",
+
+    f"Ở mức 0, LR đạt {h(vn(T('id', 0.0, LR)))}, nhỉnh hơn LightGBM {h(vn(T('id', 0.0, LG)))}, dù LightGBM có CV cao hơn "
+    f"({h(vn(lg_cv))} so với {h(vn(lr_cv))}). Chênh lệch {h(vn(gap0))} nhỏ hơn mức một entry tụt từ hạng 1 xuống hạng 2 "
+    f"({h(vn(one_entry))}), nằm trong nhiễu; model được chọn theo CV vẫn giữ nguyên.",
+
+    f"Title baseline ở mức che {top*100:.0f}% đạt {h(vn(T('title', top, TB)))}. Đây không phải tín hiệu học được: khi "
+    f"{code('title_similarity')} là null, mọi ứng viên của entry đồng điểm và thứ hạng do quy tắc phá hòa theo "
+    f"{code('ref_arxiv_id')} tăng dần quyết định. Điểm này gần kỳ vọng ngẫu nhiên giải tích {h(vn(random_all))} "
+    f"(đường nét đứt ở biểu đồ), chênh {h(vn(T('title', top, TB) - random_all))}; chênh lệch này chưa được kiểm định.",
+
+    f"So với mục 6.5.1, che ID có huấn luyện lại cũng không làm giảm test MRR của hai model (Δ nhỏ nhất so với không "
+    f"che là {h(vn(retrain_drop))}). Hai kiểu che cùng chỉ ra rằng ID không phải nguồn chính của điểm cao, nhưng trả lời "
+    f"hai câu hỏi khác nhau: mục 6.5.1 hỏi model tốt đến đâu nếu cả quy trình train được làm trên dữ liệu thiếu ID, "
+    f"còn mục 6.5.2 hỏi một model đã train với ID chịu được bao nhiêu khi suy luận thiếu ID.",
+
+    f"<strong>Giới hạn.</strong> Test chỉ có {summary['test_papers']} paper và {entries_q} entry, nên các CI ở trên rộng khi che "
+    f"nhiều. Nhãn auto được sinh bằng luật dùng chính title, author, ID và năm ({LABEL_LINK}), nên điểm "
+    f"của entry auto vừa phản ánh độ bền của model vừa phản ánh mức khớp với luật. Mỗi ô là một lần chạy với một seed "
+    f"che. Chưa làm thí nghiệm train lại khi che title hoặc author; nhóm không chạy thí nghiệm này vì thời gian.",
+)
 ```
-
-**Đọc kết quả:** Trong phép che sau huấn luyện, mỗi mô hình được huấn luyện một lần trên dữ liệu đủ đặc trưng, sau đó che thông tin của cùng tập mục tài liệu tham khảo ở tập kiểm định và kiểm tra cho mọi nhánh, với hạt giống ngẫu nhiên 2026. Che riêng tác giả hoặc arXiv ID gần như không làm thay đổi MRR@5 của hai mô hình; độ lệch tuyệt đối lớn nhất là 0,0042 (Logistic Regression, che tác giả ở mức 100%). Phương pháp cơ sở dựa trên tiêu đề không sử dụng hai nhóm thông tin này nên điểm không đổi.
-
-Khi che tiêu đề ở mức 100%, điểm của phương pháp cơ sở giảm từ 0,9938 xuống 0,0443, trong khi Logistic Regression và LightGBM Ranker lần lượt đạt 0,9419 và 0,9698 nhờ các thông tin còn lại về tác giả, ID và năm.
-
-Che kết hợp cho thấy các nhóm đặc trưng có thể bù đắp cho nhau. Ở mức 100%, khi thiếu cả tiêu đề và ID, MRR@5 còn 0,9218 và 0,9606, giảm thêm 0,0201 và 0,0092 so với chỉ che tiêu đề. Khi thiếu cả tiêu đề và tác giả, điểm còn 0,4679 và 0,4247. Khi thiếu cả ba nhóm, chỉ còn `year_diff`, `year_missing` và `candidate_count`; điểm còn 0,3018 và 0,2586. Tác giả là nguồn thông tin dự phòng quan trọng hơn ID trong dữ liệu này; xem [mục 6.6](#m3-06-candidate-pool).
-
-LightGBM Ranker có điểm cao hơn Logistic Regression khi che tiêu đề hoặc tiêu đề kết hợp ID, còn Logistic Regression có điểm cao hơn khi đồng thời che tiêu đề và tác giả. Tuy nhiên, các khoảng tin cậy 95% chồng lấp; chưa có kiểm định cho chênh lệch giữa hai mô hình, nên đây chỉ là quan sát trên tập kiểm tra. Một giả thuyết chưa được kiểm chứng là cách xử lý giá trị thiếu và tương tác giữa các đặc trưng của hai mô hình dẫn đến khác biệt này. Khi không che, Logistic Regression có điểm kiểm tra nhỉnh hơn LightGBM Ranker, nhưng LightGBM Ranker có điểm kiểm định chéo cao hơn; quyết định chọn mô hình vẫn dựa trên kiểm định chéo, không dựa vào điểm kiểm tra.
-
-Khi che hoàn toàn tiêu đề, các ứng viên đồng điểm của phương pháp cơ sở được sắp theo `ref_arxiv_id` tăng dần. Điểm 0,0443 gần kỳ vọng ngẫu nhiên giải tích thể hiện trên biểu đồ, không phải tín hiệu đã học. So với mục 6.5.1, cả hai cách che ID (huấn luyện lại và che sau huấn luyện) đều cho thấy ID không phải nguồn chính của điểm cao, nhưng trả lời hai câu hỏi khác nhau về độ bền.
-
-**Giới hạn:** Tập kiểm tra chỉ gồm tám bài báo và 399 mục có nhãn đúng. Khoảng tin cậy rộng hơn khi che nhiều nhóm thông tin. Nhãn tự động được sinh từ luật dùng tiêu đề, tác giả, ID và năm, nên điểm trên nhóm nhãn tự động còn phản ánh mức độ phù hợp với luật. Mỗi ô kết quả ứng với một hạt giống ngẫu nhiên; chưa thực hiện huấn luyện lại khi che tiêu đề hoặc tác giả.
-
 
 (m3-06-candidate-pool)=
 ## 6.6. Candidate pool và các entry chưa đứng đầu
@@ -520,11 +643,6 @@ của snapshot, chưa xác minh lại mọi metadata của các candidate về h
 ```{code-cell} python
 :tags: [remove-input]
 timing = data["timing"]
-environment = timing["environment"]
-display(mr.table([{"Hệ điều hành": environment["platform"],
-    "CPU": environment["cpu_model"], "CPU logic": environment["cpu_count"],
-    "RAM môi trường (GiB)": environment["total_ram_bytes"]/2**30}],
-    decimals=["RAM môi trường (GiB)"]))
 display(mr.table([{"Thư viện": name, "Phiên bản": version}
                   for name, version in metrics["versions"].items()]))
 display(mr.table([{"Wall toàn gói (s)": timing["wall_seconds"],
@@ -542,28 +660,32 @@ def timing_row(name, seconds):
 display(mr.table([timing_row(r["Công đoạn"], r["Wall (s)"]) for r in stages]
                  + [timing_row("Phần wall chưa gán cho công đoạn nào ở trên", unassigned)]))
 mask_seconds = groups["mask (thí nghiệm che)"]
-print(f"Bỏ thí nghiệm che: {timing['wall_seconds']:,.1f} - {mask_seconds:,.1f} = "
-      f"{timing['wall_seconds']-mask_seconds:,.1f} s, khoảng {(timing['wall_seconds']-mask_seconds)/60:.1f} phút.")
 fig = go.Figure(go.Bar(x=[r["Wall (s)"] for r in stages], y=[r["Công đoạn"] for r in stages],
                       orientation="h", hovertemplate="%{y}<br>%{x:.3f} s<extra></extra>"))
 fig.update_layout(template="plotly_white", height=480, title="Thời gian theo công đoạn của gói thí nghiệm", xaxis_title="Giây")
 fig.show()
 ```
 
-Wall toàn gói gồm CV theo lưới, ablation, masking, refit, predict và evaluate.
-`run_experiments` là công đoạn cha đã chứa các thí nghiệm con nên không được
-cộng thêm vào tổng các con. Mẫu số của cột phần trăm là wall toàn gói; dòng cuối
-là phần wall không thuộc công đoạn nào được đo riêng ở trên (gồm cả phần chi phí
-của `run_experiments` ngoài các thí nghiệm con). Thí nghiệm che chiếm phần lớn
-thời gian, nên nếu bỏ nó thì phần còn lại khoảng 13 phút. Con số này chỉ là phép
-trừ từ báo cáo, không phải một lần chạy lại không có thí nghiệm che.
-Ablation LightGBM ở mục 6.4 là lần chạy riêng ngoài gói `model_r2`, mất 9,8 phút
-(589,2 s, gồm 79,5 s fit tham chiếu); thời gian này không cộng vào wall của gói.
-
-Thí nghiệm độ bền sau huấn luyện ([mục 6.5.2](#m3-06-robustness-post-train)) là một lần chạy riêng ngoài gói `model_r2`, mất khoảng 0,8 phút (46,9 giây theo `metadata.total_seconds`, tính từ lúc bắt đầu huấn luyện lại, chưa gồm đọc đầu vào). Trong đó, Logistic Regression mất 11,0 giây và LightGBM Ranker mất 14,5 giây để huấn luyện lại. Thời gian này không được cộng vào tổng thời gian thực chạy của gói.
-
-
-Report ghi môi trường Linux trên WSL2; RAM trong
-bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có
-phạm vi riêng với benchmark thu thập M1 và benchmark parser M2. Chưa có đối
-chứng tốc độ giữa các model trong cùng điều kiện đo.
+```{code-cell} python
+:tags: [remove-input]
+rb_seconds = rb["metadata"]["total_seconds"]
+rb_fit = {name: rb["models"][name]["fit_seconds"] for name in ("logistic_regression", "lightgbm_ranker")}
+lgbm_times = json.loads((mr.DATA.parent / "ablation_lgbm" / "ablation_lgbm.json").read_text(encoding="utf-8"))["metadata"]["timings_seconds"]
+rest_seconds = timing["wall_seconds"] - mask_seconds
+assert mask_seconds > timing["wall_seconds"] / 2, "masking is no longer most of the wall time: rewrite the sentence"
+show_html("Wall toàn gói là wall của lần huấn luyện chính, gồm CV theo lưới, ablation LR, che ID có train lại, refit, "
+     f"predict và evaluate. {code('run_experiments')} là công đoạn cha đã chứa các thí nghiệm con nên không được "
+     "cộng thêm vào tổng các con. Mẫu số của cột phần trăm là wall toàn gói; dòng cuối "
+     "là phần wall không thuộc công đoạn nào được đo riêng ở trên (gồm cả phần chi phí "
+     f"của {code('run_experiments')} ngoài các thí nghiệm con). Thí nghiệm che chiếm phần lớn "
+     f"thời gian, nên nếu bỏ nó thì phần còn lại khoảng {rest_seconds/60:.0f} phút. Con số này chỉ là phép "
+     "trừ từ báo cáo, không phải một lần chạy lại không có thí nghiệm che.",
+     'Ablation LightGBM ở <a href="#m3-06-ablation">mục 6.4</a> là thí nghiệm bổ sung chạy riêng, ngoài lần huấn luyện '
+     f"chính, mất {h(vn(lgbm_times['total_s']/60, 1))} phút ({h(vn(lgbm_times['total_s'], 1))} s, gồm "
+     f"{h(vn(lgbm_times['reference_s'], 1))} s fit tham chiếu); thời gian này không cộng vào wall toàn gói.",
+     'Robustness sau huấn luyện (<a href="#m3-06-robustness-post-train">mục 6.5.2</a>) cũng là thí nghiệm bổ sung chạy riêng, '
+     f"ngoài lần huấn luyện chính, mất khoảng {h(vn(rb_seconds/60, 1))} phút ({h(vn(rb_seconds, 1))} s theo "
+     f"{code('metadata.total_seconds')}, tính từ lúc bắt đầu fit lại, chưa gồm đọc input; trong đó fit lại LR "
+     f"{h(vn(rb_fit['logistic_regression'], 1))} s và LightGBM {h(vn(rb_fit['lightgbm_ranker'], 1))} s). "
+     "Thời gian này không cộng vào wall toàn gói.")
+```

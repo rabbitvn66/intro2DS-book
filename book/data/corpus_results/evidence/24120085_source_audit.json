@@ -143,7 +143,7 @@
     },
     "scope": "JSON/JSONL only; actual TeX and source archive bytes are not included in this shared folder. Source sizes and statuses are reported from manifest/audit, not remeasured from absent assets."
   },
-  "m2_definition": "Publication/version statuses from processing reports selected in the merged-Parquet snapshot order; each usable version matches an independently read table root. Pre-dedup BibTeX counts for overlapping publications are not provided.",
+  "m2_definition": "Publication/version statuses from processing reports selected in the merged-Parquet snapshot order; each usable version matches an independently read table root. Pre-dedup BibTeX counts per publication are not available from the passes; the range total is derived in 24120085_bibtex_before.json.",
   "m2_source_evidence": [
     {
       "name": "bibtex.parquet",

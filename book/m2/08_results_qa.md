@@ -131,17 +131,15 @@ cr.stacked(ranges, "m2", "Trạng thái parsing M2 theo version").show()
 
 CSV coverage từng range lưu ID, số version M1 khai báo/quan sát, trạng thái M2
 publication và số version M2 có output/hierarchy khi có bằng chứng chi tiết. Giá trị
-không có số đo được để trống, không thay bằng 0. Bảng sau liệt kê các ca không có
-output thuộc nhóm `ok/partial`; bộ CSV giữ mọi trạng thái để kiểm tra toàn range.
+không có số đo được để trống, không thay bằng 0. Bảng sau minh họa lỗi xử lý M2 và các dạng thiếu coverage của output `partial` trên bốn
+range. Mỗi dạng có một ví dụ trong từng range có ghi nhận; `no_tex` được thống kê
+riêng trong bảng trạng thái. Các ví dụ không được dùng để suy ra tỷ lệ toàn corpus.
 
 ```{code-cell} python
 :tags: [remove-input]
 coverage = cr.coverage_frames(ranges)
-issues = coverage[~coverage["m2_status"].isin(["ok", "partial", "ok_or_partial"])]
-display(issues[["member", "arxiv_id", "expected_versions", "observed_versions", "m2_status"]]
-        .head(30).rename(columns={"member":"Range", "arxiv_id":"Publication", "expected_versions":"Version khai báo",
-         "observed_versions":"Version M1 quan sát", "m2_status":"Trạng thái M2"}).style.hide(axis="index"))
-print(f"Hiển thị {min(30, len(issues))} / {len(issues)} publication ngoài nhóm ok/partial; toàn bộ coverage ở data/corpus_results/*_papers.csv.")
+case_examples = cr.coverage_examples(ranges, coverage)
+display(cr.table(case_examples))
 ```
 
 Biểu đồ coverage dưới đây dùng số version thực sự có cạnh hierarchy theo từng

@@ -126,57 +126,41 @@ display(mr.table([{"Model được chọn": mr.MODELS[metrics["selected_model"][
 Model được chọn theo CV rồi fit lại trên tập train. Valid/test dùng để báo cáo
 holdout và các so sánh đã định nghĩa; điểm test không tham gia quy tắc chọn
 model của code. Kết quả test của một model có thể cao hơn model được chọn bởi
-CV, như thể hiện trong [chương đánh giá](06_evaluation.md). Ablation của pipeline gắn
-cứng Logistic Regression; kết quả ablation với cả hai mô hình nằm ở chương 6, mục 6.4. Ngoài thí nghiệm che ID
-có train lại, nhóm còn đánh giá độ bền sau train: fit model một lần với cấu hình đã
-chọn rồi che sáu nhánh đặc trưng ở valid/test; kết quả ở chương 6, mục 6.5.2.
+CV, như thể hiện trong [chương đánh giá](06_evaluation.md).
 
-## 5.5. Top-5 và phạm vi tái lập
+```{code-cell} python
+:tags: [remove-input]
+import html
+from IPython.display import HTML
+lr, lg = experiments["logistic_regression"], experiments["lightgbm_ranker"]
+assert metrics["selected_model"]["name"] == "lightgbm_ranker"
+assert lr["test"]["mrr_at_5"] > lg["test"]["mrr_at_5"], "LR no longer beats LightGBM on test: rewrite the example"
+assert lg["selection"]["cv_mrr_at_5"] > lr["selection"]["cv_mrr_at_5"], "LightGBM no longer wins CV: rewrite the example"
+vn = lambda x, digits=4: f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
+display(HTML(
+    '<div class="book-prose"><p>CV dùng để chọn <strong>họ mô hình</strong> (Logistic Regression hay LightGBM) và '
+    "<strong>siêu tham số</strong> (<code>C</code>; <code>n_estimators</code>, <code>num_leaves</code>). "
+    "Test không tham gia việc chọn, vì nếu chọn theo test thì điểm test không còn là ước lượng khách quan; "
+    "valid cũng chỉ dùng để báo cáo. Ví dụ từ dữ liệu: Logistic Regression có test MRR@5 "
+    f"{html.escape(vn(lr['test']['mrr_at_5']))}, nhỉnh hơn LightGBM ({html.escape(vn(lg['test']['mrr_at_5']))}), "
+    "nhưng LightGBM vẫn được chọn vì CV manual macro cao hơn "
+    f"({html.escape(vn(lg['selection']['cv_mrr_at_5']))} so với {html.escape(vn(lr['selection']['cv_mrr_at_5']))}).</p></div>"))
+```
+
+Ablation theo nhóm đặc trưng được chạy với **cả LightGBM ranker (mô hình được chọn) và
+Logistic Regression**, kết quả ở [mục 6.4](#m3-06-ablation). Độ bền khi thiếu đặc trưng
+được đánh giá bằng hai kiểu che ở [mục 6.5](#m3-06-masking): che ID rồi huấn luyện lại, và
+che sáu nhóm đặc trưng sau huấn luyện.
+
+## 5.5. Top-5
 
 Điểm được sắp giảm dần; đồng điểm phá hòa bằng `ref_arxiv_id` tăng dần. Candidate
 trùng bị loại, NaN xếp cuối, thiếu năm candidate thì các ô còn lại giữ null.
 Với `all_entries`, mọi query thuộc split nhận một dòng predictions; GT chưa
 biết vẫn giữ null. Đây là xếp hạng trong candidate pool được cung cấp.
 
-Checksum của outputs, số dòng predictions, MRR và membership của CV đã được
-đối chiếu từ gói chia sẻ. Các file input gốc như pairs, labels và masked pairs
-chỉ có checksum ghi trong manifest, chưa có byte nguồn trong gói này để kiểm
-tra lại toàn bộ hoặc tái huấn luyện. Phạm vi dữ liệu nhãn giữa model và replay
+Phạm vi dữ liệu nhãn giữa model và replay
 rule được trình bày ở chương 6; manifest model không thay thế kiểm định dataset
 sáu bảng cuối.
-
-`model_r2` là lần train lại độc lập của `model_r1` trên cùng input. Sau khi bỏ
-trường `output_sha256`, manifest của hai lần chạy trùng nhau: cùng commit, seed,
-tham số và checksum input được ghi lại. Bảng dưới so sánh byte đầu ra của hai
-lần chạy, tính từ `reproducibility.json` và được đối chiếu với `manifest.json` và
-`provenance.json` của lần chạy được dùng ở các chương này.
-
-```{code-cell} python
-:tags: [remove-input]
-import json
-repro = json.loads((mr.DATA / "reproducibility.json").read_text(encoding="utf-8"))
-for name in ("predictions.parquet", "metrics.json", "experiments.json"):
-    assert repro["files"][name]["sha256_run_b"] == data["manifest"]["output_sha256"][name]
-assert repro["files"]["metrics.json"]["sha256_run_b"] == data["provenance"]["files_sha256"]["metrics.json"]
-assert repro["code_commit"] == metrics["commit"]
-def short(digest): return digest[:12] + "…"
-repro_rows = []
-for name, item in repro["files"].items():
-    same = item["byte_identical"]
-    repro_rows.append({"File": name,
-        "SHA-256 lần 1": short(item["sha256_run_a"]), "SHA-256 lần 2": short(item["sha256_run_b"]),
-        "Kết quả": "Trùng từng byte" if same else
-            f"Khác byte; nội dung trùng sau khi bỏ {item['identical_after_removing']}"})
-display(mr.table(repro_rows))
-print("Dòng predictions.parquet:", f"{repro['files']['predictions.parquet']['rows']:,}",
-      "| run_at lần 1:", repro["run_at"]["run_a"], "| lần 2:", repro["run_at"]["run_b"])
-```
-
-`predictions.parquet` và `metrics.json` giống hệt từng byte; `experiments.json`
-chỉ khác ở `metadata.run_at`, thời điểm ghi của từng lần chạy. Điều này cho thấy
-pipeline train và dự đoán là tất định trong môi trường đã ghi (phiên bản thư viện
-nằm trong `metrics.json`), với `n_jobs=1` và `deterministic=True` ở LightGBM. Nó
-không chứng minh kết quả giống hệt khi đổi phiên bản thư viện hoặc phần cứng, và
-cũng không kiểm tra lại byte của input vốn chỉ có checksum trong manifest.
 
 Nguồn triển khai: [model.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/model.py), [experiments.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/experiments.py), [run_tv3.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/run_tv3.py).

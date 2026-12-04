@@ -15,11 +15,7 @@ kernelspec:
 
 Chương này mô tả bước cuối của parser: hợp nhất các node của mọi version trong
 một publication thành bảng `elements`, ghi quan hệ cha–con theo từng version
-vào `hierarchy`, rồi xuất Parquet. Nội dung được viết theo mã nguồn ở commit
-[`222d1a4`](https://github.com/qaztyhn/intro2DS/tree/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing).
-Tài liệu quyết định kỹ thuật ban đầu của thành viên phụ trách bước này (các
-mục D1–D12) ghi trạng thái "Đề xuất"; ở chỗ code khác tài liệu thì chương này
-theo code, và các khác biệt được liệt kê ở mục 7.6. Số liệu định lượng của chương
+vào `hierarchy`, rồi xuất Parquet. Số liệu định lượng của chương
 này chỉ là pilot 60 publication; số liệu theo từng range nằm ở
 [](#m2-08-results-qa).
 
@@ -51,7 +47,7 @@ flowchart LR
     G --> H[Validator và QA]
 ```
 
-*Sơ đồ 6.1. Luồng từ cây của từng version đến các bảng Parquet.*
+*Sơ đồ 7.1. Luồng từ cây của từng version đến các bảng Parquet.*
 
 ## 7.2. Khóa dedup và `element_id`
 
@@ -165,8 +161,7 @@ $$
   trong mẫu số.
 
 Ví dụ nhỏ: hai version của publication `2310.12345` giống nhau, trừ một câu.
-Các hàng dưới đây là kết quả chạy đúng hàm `deduplicate_with_stats` ở commit
-`222d1a4` trên hai cây nhỏ đó, được ghi lại trong trang để bảng tính lại được
+Các hàng dưới đây là kết quả chạy đúng hàm `deduplicate_with_stats` trên hai cây nhỏ đó, được ghi lại trong trang để bảng tính lại được
 khi build.
 
 ```{code-cell} python
@@ -221,8 +216,7 @@ số dòng của `bibtex`. Cách hợp nhất entry được mô tả ở [](#m2
 
 Bảng sau đọc `data/m2_qa_report.json`: pilot offline gồm 60 publication và 94
 version nguồn (93 có TeX; 72 `ok`, 21 `partial`, 1 `no_tex`), validator không có
-lỗi hay cảnh báo. File không ghi commit chạy pilot, và pilot không được cộng vào
-kết quả của bất kỳ range nào.
+lỗi hay cảnh báo.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -286,7 +280,7 @@ order_rows = [("elements", "element_id"), ("hierarchy", "arxiv_id, version, posi
 display(pd.DataFrame(order_rows, columns=["Bảng", "Khóa sắp xếp dòng"]).style.hide(axis="index").format(escape="html"))
 ```
 
-*Bảng 7.4 và 6.5. Schema và thứ tự dòng, theo `ELEMENTS_SCHEMA`, `HIERARCHY_SCHEMA`,
+*Bảng 7.4 và 7.5. Schema và thứ tự dòng, theo `ELEMENTS_SCHEMA`, `HIERARCHY_SCHEMA`,
 `HIERARCHY_INTERNAL_SCHEMA`, `BIBTEX_SCHEMA` và `SORT_KEYS` trong
 [`export.py`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing/export.py#L41-L84).*
 

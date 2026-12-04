@@ -204,9 +204,7 @@ display(mr.table([{"Stage manifest": result["manifest"]["stage"],
     "SHA-256 predictions nguồn": result["manifest"]["output_sha256"]["predictions.parquet"]}]))
 ```
 
-Nguồn chia sẻ không kèm manifest export, checker của dataset cuối hoặc link
-Hugging Face đã xác minh. Phạm vi kiểm tra ở đây là outputs model và contract
-bàn giao. Kiểm định sáu bảng, số shard và phạm vi member thuộc bước export
+Kiểm định sáu bảng, số shard và phạm vi member thuộc bước export
 riêng; điểm model được trình bày tại chương 6.
 
 Nguồn: [pipeline.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/pipeline.py), [contracts.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/contracts.py), [export.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/export.py), [yêu cầu M3](https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/matching/).

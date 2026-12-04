@@ -124,6 +124,9 @@ def main() -> None:
         "code_commit": ablation["metadata"]["commit"],
         "seed": ablation["metadata"]["seed"],
         "source_experiments_sha256": ablation["source"]["experiments_sha256"],
+        "source_experiments_note": ("the SHA-256 above is that of the experiments.json the run read; it need not equal the "
+                                    "SHA-256 of the Book's experiments.json. What the export verified is that the reference "
+                                    "numbers match the Book's file (see reference_check_against_book)"),
         "reference_check_against_book": check,
     }
     (args.out / "provenance.json").write_text(json.dumps(provenance, indent=2, ensure_ascii=False) + "\n",

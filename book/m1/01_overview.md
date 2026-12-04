@@ -71,20 +71,44 @@ Nhóm cũng triển khai phương án sử dụng bản dữ liệu Kaggle để
 
 ## 1.3. Sơ đồ kiến trúc quy trình
 
-Đơn vị xử lý là **từng bài báo**. Lỗi của một bài không làm dừng toàn bộ lần chạy. Với cấu hình cơ sở `B` và `D1`, các công đoạn được thực hiện tuần tự theo sơ đồ dưới đây.
+Hệ thống sử dụng phương pháp **Bounded Pipeline** (`A_PIPELINE`) để thực hiện đồng thời các công đoạn của nhiều bài báo. Thay vì chờ một bài hoàn thành toàn bộ quy trình mới chuyển sang bài tiếp theo, hệ thống cho phép các công đoạn hoạt động gối đầu.
+
+Ba nhánh chức năng gồm:
+
+- **Nhánh arXiv:** Luồng chính xác định phiên bản theo lô và tải mã nguồn của từng phiên bản.
+- **Nhánh trích xuất:** Hai luồng xử lý thực hiện giải nén, trích xuất và bảo toàn mã nguồn.
+- **Nhánh tài liệu tham khảo:** Một luồng thu thập siêu dữ liệu tài liệu tham khảo qua API của Semantic Scholar.
+
+Sau khi xác định phiên bản, luồng chính giành một suất xử lý cho bài báo, đưa tác vụ tài liệu tham khảo vào hàng đợi rồi tải mã nguồn. Khi bước tải kết thúc, tác vụ trích xuất được chuyển vào hàng đợi chung của hai luồng trích xuất. Luồng chính có thể tiếp tục với bài kế tiếp mà không phải chờ toàn bộ bài trước hoàn thành.
 
 ```{mermaid}
-flowchart LR
-  A["Danh sách ID"] --> B["Xác định phiên bản"]
-  B --> C["Tải mã nguồn"]
-  C --> D["Trích xuất và bảo toàn nguồn"]
-  D --> E["Thu thập tài liệu tham khảo"]
-  E --> F["Lưu trữ và kiểm định"]
-  M["Đo tài nguyên"] -.-> A
-  M -.-> F
+flowchart TD
+  A["Danh sách ID và xác định phiên bản theo lô"] --> B["Giành suất xử lý bài báo"]
+  B --> C["Đưa tác vụ tham khảo vào hàng đợi"]
+  C --> D["Tải mã nguồn"]
+  C -.-> R["Một luồng thu thập tài liệu tham khảo"]
+  D --> E["Đưa tác vụ trích xuất vào hàng đợi"]
+  E -.-> X["Hai luồng trích xuất nguồn"]
+  R --> J{"Cả hai nhánh đã kết thúc?"}
+  X --> J
+  J -->|Có| V["Lưu trữ và kiểm định"]
+  V --> F["Trả suất xử lý"]
+  F -.-> B
 ```
 
-Ở cấu hình `A_PIPELINE`, trích xuất nguồn và thu thập tài liệu tham khảo là hai nhánh xử lý độc lập, có thể hoạt động đồng thời với khâu tải của luồng chính. Hệ thống sử dụng hai luồng trích xuất (`pipeline_extract_workers: 2`) và một luồng thu thập tài liệu tham khảo. Bước lưu trữ và kiểm định chỉ thực hiện sau khi cả hai nhánh hoàn thành xử lý bài báo. Chiến lược điều phối được trình bày tại [chương 2](02_bounded_pipeline.md). Các phương án dùng chung định dạng dữ liệu đầu ra.
+Hệ thống sử dụng semaphore và hàng đợi có giới hạn để kiểm soát tài nguyên. Cấu hình điều phối được lựa chọn có các giới hạn sau:
+
+| Thành phần | Giá trị |
+|:---|:---:|
+| Số bài báo đang xử lý tối đa | 5 |
+| Số luồng trích xuất | 2 |
+| Số luồng thu thập tài liệu tham khảo | 1 |
+| Sức chứa hàng đợi trích xuất | 2 |
+| Sức chứa hàng đợi tài liệu tham khảo | 4 |
+
+Lưu trữ và kiểm định không có luồng xử lý riêng. Nhánh kết thúc sau cùng của mỗi bài báo thực hiện bước kết thúc dưới cơ chế đồng bộ, lưu trữ và kiểm định rồi giải phóng suất xử lý. Lỗi của một bài được ghi nhận riêng, không làm dừng toàn bộ lần chạy. Nhờ vậy, hệ thống tận dụng thời gian chờ phản hồi mạng cho các công việc cục bộ trong khi giới hạn lượng công việc đang xử lý.
+
+Các cấu hình cơ sở `B` và `D1` thực hiện các công đoạn tuần tự nhưng dùng chung định dạng đầu ra. Chi tiết điều phối được trình bày tại [chương 2](02_bounded_pipeline.md); kết quả lựa chọn cấu hình xem [chương 6](06_evaluation.md).
 
 ## 1.4. Cấu trúc dữ liệu đầu ra
 

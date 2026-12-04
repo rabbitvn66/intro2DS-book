@@ -1,6 +1,6 @@
 ---
-title: 4. Feature Engineering & Analysis
-short_title: 04. Features
+title: 4. Xây dựng và phân tích đặc trưng
+short_title: 04. Đặc trưng
 label: m3-04-features
 execute:
   cache: false
@@ -13,7 +13,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 4. Feature Engineering & Analysis
+# 4. Xây dựng và phân tích đặc trưng
 
 ## 4.1. Biểu diễn bài toán và thiết kế đặc trưng
 
@@ -31,18 +31,17 @@ Nhóm xây dựng **23 đặc trưng** cho model, bao gồm 4 đặc trưng cơ 
 
 ```{code-cell} python
 :tags: [remove-input]
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import plotly.io as pio
+pio.renderers.default = "plotly_mimetype"
 
-names = ['Title', 'Author', 'Year', 'Identifier', 'Title relative', 'Candidate count']
+names = ['Tiêu đề', 'Tác giả', 'Năm', 'Định danh', 'Tiêu đề tương đối', 'Số ứng viên']
 counts = [9, 5, 2, 1, 5, 1]
-fig, ax = plt.subplots(figsize=(7, 3.3))
-bars = ax.barh(names[::-1], counts[::-1])
-ax.bar_label(bars, padding=4)
-ax.set(xlim=(0, 11), xlabel='Số đặc trưng', title='23 đặc trưng đầu vào model theo nhóm tín hiệu')
-ax.spines[['top','right']].set_visible(False)
-fig.tight_layout()
-plt.show()
-plt.close(fig)
+fig = go.Figure(go.Bar(y=names[::-1], x=counts[::-1], orientation="h",
+                      hovertemplate="%{y}: %{x} đặc trưng<extra></extra>"))
+fig.update_layout(template="plotly_white", xaxis_title="Số đặc trưng",
+                  title="23 đặc trưng đầu vào model theo nhóm tín hiệu", height=380)
+fig.show()
 ```
 
 *Hình 4.1. Phân bố số feature theo nhóm, được xác định từ danh sách `FEATURE_NAMES` trong mã nguồn, không phải kết quả đo trên corpus.*
@@ -51,7 +50,7 @@ Các đặc trưng được lựa chọn dựa trên những vấn đề thườ
 
 Nhóm sử dụng các phép đo chuỗi cổ điển, không sử dụng embeddings hoặc mô hình ngôn ngữ pretrained trong bước feature engineering hiện tại. Các đặc trưng cũng không sử dụng nội dung cây hierarchy của M2. Điều này giúp từng tín hiệu có thể được giải thích trực tiếp và giảm phụ thuộc vào tài nguyên bên ngoài.
 
-## 4.2. Title-based Features
+## 4.2. Đặc trưng tiêu đề
 
 Tiêu đề là một trong những trường metadata có khả năng phân biệt công trình, nhưng phép so sánh bằng nhau tuyệt đối không đủ để xử lý khác biệt giữa BibTeX và Semantic Scholar. Do đó, nhóm sử dụng nhiều phép đo bổ sung cho nhau, từ so sánh toàn chuỗi đến so sánh tập từ và các chuỗi ký tự con.
 
@@ -122,7 +121,7 @@ display(pd.DataFrame(rows, columns=['Feature','Phép đo','Ví dụ','Kết qu�
 
 *Bảng 4.1. Chín đặc trưng tiêu đề và ví dụ minh họa công thức, không phải số liệu thực nghiệm.*
 
-## 4.3. Author-based Features
+## 4.3. Đặc trưng tác giả
 
 Các công trình có thể có tiêu đề tương tự, đặc biệt trong cùng lĩnh vực hoặc cùng nhóm nghiên cứu. Danh sách tác giả cung cấp một nguồn tín hiệu bổ sung. Tuy nhiên, tên tác giả có thể được viết đầy đủ trong Semantic Scholar nhưng viết tắt trong BibTeX, hoặc thay đổi thứ tự, cách viết họ và dấu Unicode.
 
@@ -150,7 +149,7 @@ display(pd.DataFrame(rows, columns=['Feature','Ý nghĩa','Ví dụ','Kết qu�
 
 Cách tiếp cận theo họ đơn giản và dễ tái lập, nhưng tồn tại hạn chế đối với các tên đa thành phần, đồng tác giả cùng họ và cách sắp xếp tên theo văn hóa. Do đó, nhóm không coi việc khớp họ là điều kiện đủ để kết luận match.
 
-## 4.4. Year-based và Identifier-based Features
+## 4.4. Đặc trưng năm và định danh
 
 ### Năm xuất bản
 
@@ -180,7 +179,7 @@ $$
 
 ID được cung cấp trong chính metadata BibTeX nên đây là feature đầu vào hợp lệ của thí nghiệm chính, không phải ground truth được đưa trực tiếp vào model. Tuy nhiên, nhãn auto cũng có thể được tạo dựa trên tín hiệu ID; vì thế kết quả trên nhãn auto không phải phép xác minh độc lập hoàn toàn. Nhóm tách riêng các cột dùng cho luật gán nhãn khỏi các cột model và xem xét thêm thí nghiệm che ID ở mục 4.7.
 
-## 4.5. Relative Features: khai thác ngữ cảnh tập ứng viên
+## 4.5. Đặc trưng tương đối trong tập ứng viên
 
 Điểm tương đồng tuyệt đối không phải lúc nào cũng thể hiện mức độ chắc chắn của một ứng viên. Chẳng hạn, ứng viên có `title_similarity = 0,85` có thể nổi bật nếu mọi ứng viên khác đều dưới 0,4, nhưng ít thuyết phục nếu ứng viên tiếp theo có điểm 0,84.
 
@@ -231,7 +230,7 @@ $$
 :tags: [remove-input]
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 from IPython.display import display
 
 # Ví dụ tổng hợp, không phải dữ liệu của publication thật.
@@ -244,14 +243,11 @@ frame = pd.DataFrame({'Ứng viên':['r1','r2','r3','r4'], 'Similarity':scores,
                       'Z-score':(scores-scores.mean())/scores.std(),
                       'Compact gap':compact.max()-compact})
 display(frame.style.hide(axis='index').format(precision=3))
-fig, ax = plt.subplots(figsize=(6.7, 3.2))
-bars = ax.bar(frame['Ứng viên'], scores)
-ax.bar_label(bars, fmt='%.2f', padding=3)
-ax.set(ylim=(0,1.05), ylabel='Title similarity', title='So sánh ứng viên trong một entry minh họa')
-ax.spines[['top','right']].set_visible(False)
-fig.tight_layout()
-plt.show()
-plt.close(fig)
+fig = go.Figure(go.Bar(x=frame['Ứng viên'], y=scores,
+                      hovertemplate="%{x}<br>Similarity %{y:.2f}<extra></extra>"))
+fig.update_layout(template="plotly_white", yaxis=dict(range=[0,1.05], title="Title similarity"),
+                  title="So sánh ứng viên trong một entry minh họa", height=360)
+fig.show()
 ```
 
 *Bảng và hình 4.3. Minh họa rank, gap, margin và z-score từ bốn điểm giả lập. Hai ứng viên r2 và r3 có cùng hạng 2.*
@@ -291,119 +287,74 @@ Vì `arxiv_id_match` có thể cung cấp bằng chứng rất mạnh, kết qu�
 
 Với các entry được chọn, `arxiv_id_match` chuyển thành `null` cho toàn bộ ứng viên của entry. Dữ liệu nguồn, ground truth, split và tập khóa cặp không thay đổi; các feature khác, bao gồm các cột `auto_*` chẩn đoán, phải giữ nguyên. Cơ chế kiểm tra masking xác minh điều này theo khóa cặp thay vì thứ tự dòng. Model không được dùng các cột `auto_*` nên không thể lấy lại trực tiếp tín hiệu ID chưa che từ chúng.
 
-Thí nghiệm mask được áp dụng nhất quán trên các partition sử dụng cùng bộ khóa. Thí nghiệm chính vẫn dùng cặp không mask theo Q&A M3 được nhóm đối chiếu. Ablation bỏ từng nhóm feature, trong đó năm đặc trưng tương đối về tiêu đề thuộc nhóm `title_relative`. Phép đo này đánh giá đóng góp của một nhóm trong bối cảnh mô hình, khác với phân tích AUC riêng lẻ ở mục sau. Kết quả MRR của ablation và masking được đọc từ report model tại [chương 6](#m3-06-evaluation).
+Thí nghiệm mask được áp dụng nhất quán trên các partition sử dụng cùng bộ khóa. Thí nghiệm chính dùng đầy đủ tín hiệu. Ablation bỏ từng nhóm feature, trong đó năm đặc trưng tương đối về tiêu đề thuộc nhóm `title_relative`. Phép đo này đánh giá đóng góp của một nhóm trong bối cảnh mô hình, khác với việc đánh giá từng feature độc lập. Kết quả MRR của ablation và masking được đọc từ report model tại [chương 6](#m3-06-evaluation).
 
 Mã nguồn: [masking.py](https://github.com/qaztyhn/intro2DS/blob/main/m3/src/masking.py), [EXPERIMENTS.md](https://github.com/qaztyhn/intro2DS/blob/main/m3/docs/EXPERIMENTS.md).
 
-## 4.8. Phân tích đặc trưng trên dữ liệu có nhãn
+## 4.8. Phân tích đặc trưng trên tập matching toàn nhóm
 
-### Phương pháp phân tích
-
-Để kiểm tra các giả thuyết thiết kế, nhóm triển khai `m3.src.tools.feature_analysis`. Công cụ chỉ sử dụng các publication thuộc **train** và chỉ xét những entry có ground truth. Với mỗi entry đã gán nhãn, cặp có `ref_arxiv_id` bằng `groundtruth_arxiv_id` là cặp dương; mọi ứng viên khác của chính entry đó là cặp âm. Các entry chưa có nhãn không được coi là tập cặp âm.
-
-Việc tính thống kê trên train tránh sử dụng test để lựa chọn feature. Công cụ kiểm tra schema, khóa nhãn và sự tồn tại của ground truth trong tập ứng viên trước khi thực hiện phân tích. Kết quả cho mỗi feature gồm:
-
-- `null_rate`: tỷ lệ cặp thiếu giá trị trên toàn bộ cặp thuộc entry train đã gán nhãn.
-- Mean và median: tính riêng cho cặp dương và cặp âm, bỏ qua giá trị thiếu.
-- ROC-AUC: khả năng phân biệt cặp dương và âm bằng giá trị feature gốc, chỉ xét giá trị hữu hạn; nếu không có đủ hai lớp thì AUC nhận `null`.
-
-ROC-AUC có thể được hiểu là xác suất điểm của một cặp dương cao hơn điểm của một cặp âm, cộng một nửa xác suất hòa điểm. Công cụ luôn xem giá trị feature lớn hơn là tín hiệu dương; vì thế những feature như `year_diff`, `title_similarity_rank` hoặc gap có thể cho AUC dưới 0,5 dù hữu ích (giá trị nhỏ hơn mới thuận lợi). Không thể kết luận feature vô ích chỉ vì AUC nhỏ hơn 0,5. AUC cũng không tương đương MRR@5: AUC so sánh cặp trên toàn bộ tập phân tích, còn MRR đánh giá thứ hạng ứng viên theo từng truy vấn.
-
-Lệnh tạo báo cáo từ đúng snapshot model input đã xác minh:
-
-```bash
-python -m m3.src.tools.feature_analysis \
-  --pairs /data/model-input/pairs.parquet \
-  --labels /data/model-input/labels.parquet \
-  --splits /data/model-input/splits.parquet \
-  > feature_analysis.json
-```
-
-Công cụ không tự xác minh toàn bộ chuỗi manifest, vì vậy cần dùng ba bảng của cùng lượt chuẩn bị model input đã được kiểm tra và lưu commit, run ID, checksum kèm kết quả. File JSON là dữ liệu tóm tắt có thể đưa vào repo sách; không cần công bố corpus hoặc bảng pairs dung lượng lớn.
-
-### Kết quả thống kê và phân bố giá trị thiếu
-
-Phân tích chẩn đoán dùng pairs của input local `24120046`; chỉ lấy các
-publication thuộc train theo predictions của gói model. Ground truth là
-trường GT có sẵn trong output, không lấy candidate model dự đoán làm nhãn.
-Khóa query được đối chiếu khớp và GT đều thuộc candidate pool của pairs.
-Chưa có byte pairs gốc của lần train toàn nhóm để xác minh hai input giống
-nhau, nên các số dưới không được coi là thống kê feature của toàn nhóm.
+Bộ 23 đặc trưng được chia thành bảy nhóm để khảo sát trên mô hình LightGBM
+Ranker. Mỗi lần bỏ một nhóm, mô hình được huấn luyện lại với cùng train split,
+nhãn, candidate pool, seed và cấu hình còn lại. CV tính macro-MRR@5 theo paper
+manual trên train; test tính micro-MRR@5 theo entry có GT.
 
 ```{code-cell} python
 :tags: [remove-input]
-import hashlib
+import sys
 import json
 from pathlib import Path
+from IPython.display import display
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.io as pio
-from IPython.display import display
-pio.renderers.default="plotly_mimetype"
-root=next(base/"data/m3" for base in [Path.cwd(),*Path.cwd().parents]
-          if (base/"data/m3/feature_analysis.json").is_file())
-scope=json.loads((root/"feature_analysis.provenance.json").read_text(encoding="utf-8"))
-for name,key in [("feature_analysis.json","feature_analysis_sha256"),("feature_analysis_manual.json","manual_analysis_sha256")]:
-    assert hashlib.sha256((root/name).read_bytes()).hexdigest()==scope[key]
-reports={"Train có GT (manual + auto)":json.loads((root/"feature_analysis.json").read_text(encoding="utf-8")),
-         "Chỉ manual train":json.loads((root/"feature_analysis_manual.json").read_text(encoding="utf-8"))}
-overview={"Range":scope["member"],"Paper train":scope["train_publications"],
-    "Paper train có GT":scope["train_publications_with_gt"],"Entry có GT":scope["train_labeled_entries"],
-    "Entry manual":scope["train_manual_entries"],"Entry auto":scope["train_auto_entries"],
-    "Cặp dương":scope["positive_pairs"],"Cặp âm":scope["negative_pairs"]}
-display(pd.DataFrame([overview]).style.hide(axis="index").format({k:"{:,.0f}" for k in overview if k!="Range"},escape="html"))
-for label,report in reports.items():
-    rows=[{"Pool":label,"Feature":name,"Mean (+)":v["positive"]["mean"],"Mean (-)":v["negative"]["mean"],
-        "Median (+)":v["positive"]["median"],"Median (-)":v["negative"]["median"],
-        "Null rate":v["null_rate"],"ROC-AUC":v["auc"]} for name,v in report.items()]
-    display(pd.DataFrame(rows).style.hide(axis="index").format({k:"{:.4f}" for k in rows[0] if k not in ["Pool","Feature"]},na_rep="Không tính được",escape="html"))
+for base in [Path.cwd(), *Path.cwd().parents]:
+    if (base / "model_results.py").is_file():
+        sys.path.insert(0, str(base)); break
+import model_results as mr
+pio.renderers.default = "plotly_mimetype"
+group_data = json.loads((mr.DATA.parent / "ablation_lgbm/ablation_lgbm.json").read_text(encoding="utf-8"))["ablation_lgbm"]
+GROUP_NAMES = {"title_base": "Tiêu đề cơ bản", "title_fuzzy": "Tiêu đề gần đúng",
+               "title_relative": "Tiêu đề tương đối", "author": "Tác giả",
+               "year": "Năm", "id": "Định danh arXiv", "other": "Quy mô tập ứng viên"}
+feature_groups = group_data["feature_groups"]
+assert len(feature_groups) == 23
+feature_rows = [{"Đặc trưng": feature, "Nhóm": GROUP_NAMES[group]}
+                for feature, group in feature_groups.items()]
+display(pd.DataFrame(feature_rows).style.hide(axis="index"))
+ablation_rows = []
+reference = group_data["reference"]
+for group, label in GROUP_NAMES.items():
+    run = group_data["runs"][f"drop_{group}"]
+    ablation_rows.append({"Nhóm bị bỏ": label,
+        "Số đặc trưng": sum(value == group for value in feature_groups.values()),
+        "ΔCV manual macro": run["selection"]["cv_mrr_at_5"] - reference["cv_mrr_at_5"],
+        "Δtest MRR@5": run["test"]["mrr_at_5"] - reference["test_mrr_at_5"]})
+display(mr.table(ablation_rows, decimals=["ΔCV manual macro", "Δtest MRR@5"]))
+fig = go.Figure()
+for column, color in [("ΔCV manual macro", "#4C72B0"), ("Δtest MRR@5", "#168678")]:
+    fig.add_bar(x=[row[column] for row in ablation_rows], y=[row["Nhóm bị bỏ"] for row in ablation_rows],
+                orientation="h", name=column, marker_color=color,
+                hovertemplate="%{y}<br>Δ %{x:+.6f}<extra>%{fullData.name}</extra>")
+fig.add_vline(x=0, line_color="#555555")
+fig.update_layout(barmode="group", template="plotly_white",
+                  title="LightGBM: thay đổi MRR khi bỏ từng nhóm đặc trưng",
+                  xaxis_title="MRR sau khi bỏ nhóm − MRR đủ đặc trưng",
+                  yaxis=dict(autorange="reversed"), height=500)
+fig.show()
 ```
 
-```{code-cell} python
-:tags: [remove-input]
-for metric,title,axis in [("auc","ROC-AUC theo giá trị feature gốc","ROC-AUC"),
-                          ("null_rate","Tỷ lệ cặp thiếu feature","Tỷ lệ thiếu")]:
-    fig=go.Figure()
-    for position,(label,report) in enumerate(reports.items()):
-        values=sorted([(key,value[metric]) for key,value in report.items() if value[metric] is not None],key=lambda x:x[1])
-        fig.add_bar(x=[v for _,v in values],y=[k for k,_ in values],orientation="h",name=label,
-            visible=position==1,hovertemplate="%{y}<br>%{x:.4f}<extra>%{fullData.name}</extra>")
-    if metric=="auc":fig.add_vline(x=.5,line_dash="dash",line_color="gray")
-    buttons=[dict(label=label,method="update",args=[{"visible":[i==j for i in range(len(reports))]},
-             {"title":title+" — "+label}]) for j,label in enumerate(reports)]
-    fig.update_layout(template="plotly_white",height=780,title=title+" — Chỉ manual train",
-        xaxis=dict(title=axis,range=[0,1],tickformat=".0%" if metric=="null_rate" else ".2f"),
-        showlegend=False,yaxis=dict(automargin=True),updatemenus=[dict(buttons=buttons,x=1,xanchor="right",y=1.12)])
-    fig.show()
-```
+Δ âm cho biết điểm giảm khi bỏ nhóm trong cấu hình đang xét. Trên tập test,
+thay đổi theo từng nhóm rất nhỏ, nên chưa đủ để kết luận một nhóm không cần
+thiết hoặc xếp hạng đóng góp độc lập của từng feature. Các nhóm có thể bổ trợ
+và mang thông tin trùng lặp.
 
-Hai pool dùng cùng train split và feature input. Phần auto chiếm đa số nhãn
-và được tạo từ các tín hiệu metadata tương tự feature, nên AUC trên pool gộp
-có thể phản ánh độ khớp với pseudo-label. Pool manual nhỏ giúp đối chiếu riêng,
-chưa đại diện cho toàn bộ manual của nhóm. AUC được tính trên cặp có giá trị
-hữu hạn; null rate dùng mọi cặp có nhãn trong phạm vi tương ứng.
+Phép che tín hiệu sau huấn luyện giữ mô hình cố định, khác với ablation huấn
+luyện lại: khi che kết hợp title, author và ID, MRR giảm rõ hơn so với che
+riêng từng tín hiệu. Đây là bằng chứng về độ bền trong các điều kiện thiếu
+trường đã thử, không phải thứ tự quan trọng phổ quát của 23 đặc trưng.
+Kết quả cho cả title baseline, Logistic Regression và LightGBM được trình bày
+tại [chương 6](06_evaluation.md).
 
-Các giả thuyết thiết kế được đối chiếu bằng các nhóm số đo sau:
-
-- Với nhóm similarity, kỳ vọng các cặp dương có điểm cao hơn các cặp âm; so sánh cả mean, median và AUC để xem phép đo nào phân biệt tốt hơn.
-- Với `year_diff`, rank và gap, kỳ vọng cặp dương có giá trị thấp hơn; cần đọc AUC theo chiều của feature thay vì tự động loại các feature có AUC dưới 0,5.
-- Với `arxiv_id_match`, cần đọc AUC cùng tỷ lệ thiếu; AUC cao trên các cặp có ID chưa chứng minh feature hoạt động tốt trên entry không có ID.
-- Với nhóm tác giả, so sánh lợi ích của thông tin vị trí (first/last author) và độ phủ tập họ; một tín hiệu có thể hữu ích khi kết hợp với tiêu đề dù AUC riêng lẻ không cao.
-- Với `candidate_count`, thống kê theo cặp có thể phản ánh kích thước và thành phần các truy vấn chứ không trực tiếp chứng minh khả năng phân biệt ứng viên trong một truy vấn.
-
-Các phân tích trên là giả thuyết thiết kế, không phải kết luận thực nghiệm đã được xác nhận. Thống kê từng cặp cũng có thể chịu ảnh hưởng của các publication có nhiều ứng viên, và nhãn auto không độc lập với luật dựa trên metadata. Vì vậy cần kết hợp kết quả ablation, masking và MRR trên tập manual để đánh giá đóng góp của các feature một cách thận trọng.
-
-:::{note}
-Phân tích mean/median, ROC-AUC và tỷ lệ thiếu dùng artifact train local
-`24120046` tại `book/data/m3/feature_analysis*.json`, kèm checksum và phạm vi.
-Đây là phân tích chẩn đoán trên input có sẵn. Gói report model được
-đối chiếu trong Book cung cấp ablation theo nhóm và masking tại
-[chương 6](06_evaluation.md); các phép đo đó không thay thế ROC-AUC từng
-feature. Các ví dụ công thức ở trên là minh họa hành vi, không phải thống kê
-corpus khi không có artifact phân tích tương ứng.
-:::
-
-Mã nguồn phân tích: [feature_analysis.py](https://github.com/qaztyhn/intro2DS/blob/main/m3/src/tools/feature_analysis.py).
 
 ## 4.9. Tổng kết
 

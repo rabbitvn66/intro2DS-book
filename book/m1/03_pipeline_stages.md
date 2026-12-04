@@ -1,6 +1,6 @@
 ---
-title: 3. Các bước trong Pipeline
-short_title: 03. Các bước Pipeline
+title: 3. Các bước trong pipeline
+short_title: 03. Các bước xử lý
 label: m1-03-pipeline-stages
 jupytext:
   text_representation:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 3. Các bước trong Pipeline
+# 3. Các bước trong pipeline
 
 Quy trình thu thập dữ liệu (crawling pipeline) gồm 5 công đoạn: Discovery, Download, Extract, References và Storage. Mỗi công đoạn có đầu vào, trạng thái và bản ghi riêng để theo dõi kết quả xử lý; kiểm định corpus đối chiếu hợp đồng giữa các công đoạn.
 
@@ -50,7 +50,7 @@ https://export.arxiv.org/src/{arxiv_id}v{version}
 
 | Lựa chọn | Lý do |
 |:--|:--|
-| `export.arxiv.org`, không phải `arxiv.org` | Đề bài yêu cầu trỏ tải tự động vào mirror này. Cào dày đặc trang chính `arxiv.org` sẽ bị nhận diện là robot và bị chặn HTTP 403 |
+| `export.arxiv.org`, không phải `arxiv.org` | Luồng tải tự động sử dụng mirror phục vụ truy cập bằng chương trình. Cào dày đặc trang chính `arxiv.org` sẽ bị nhận diện là robot và bị chặn HTTP 403 |
 | Hậu tố `vN` trong URL | Đây là cách duy nhất lấy từng bản sửa đổi riêng lẻ, đúng yêu cầu thu thập mọi phiên bản |
 | Tải từng bài, không tải kho S3 | Kho nguồn đầy đủ cỡ nhiều TB và tính phí theo người yêu cầu (requester-pays); nhóm chỉ cần 5.000 bài trong dải được giao |
 | `requests` cùng tầng HTTP tự viết | Giãn cách, retry, ghi nguyên tử và đo lường nằm ở một chỗ (`utils/http.py`) và dùng chung cho các module gọi HTTP |

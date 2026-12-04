@@ -1,6 +1,6 @@
 ---
-title: 3. Hierarchy Construction
-short_title: 03. Hierarchy
+title: 4. Xây dựng cây cấu trúc
+short_title: 04. Cây cấu trúc
 label: m2-03-hierarchy
 jupytext:
   text_representation:
@@ -11,9 +11,9 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 3. Hierarchy Construction
+# 4. Xây dựng cây cấu trúc
 
-## 3.1. Bài toán và phương pháp tiếp cận
+## 4.1. Bài toán và phương pháp tiếp cận
 
 Sau bước [Multi-file Gathering](02_gathering.md), mã nguồn LaTeX của mỗi phiên bản bài báo đã được tập hợp theo đường dẫn biên dịch. Tuy nhiên, nội dung vẫn tồn tại dưới dạng chuỗi ký tự, trong đó văn bản, tiêu đề, công thức toán học, bảng biểu và các lệnh LaTeX được biểu diễn đan xen. Nếu chỉ trích xuất văn bản thuần, thông tin về vị trí và ngữ cảnh của từng thành phần sẽ bị mất.
 
@@ -23,7 +23,7 @@ Nhóm lựa chọn phương pháp phân tích dựa trên luật (*rule-based pa
 
 Cách tiếp cận này phù hợp với đặc điểm LaTeX: nhiều thành phần có cú pháp nhận diện rõ ràng, nhưng cấu trúc tài liệu không đồng nhất giữa các bài báo. Parser không cần biên dịch tài liệu thành PDF, đồng thời có thể giải thích được các quyết định phân tích cấu trúc.
 
-## 3.2. Đầu vào và biểu diễn cây
+## 4.2. Đầu vào và biểu diễn cây
 
 Hàm `parse_hierarchy(document, citation_mapping)` trong `hierarchy.py` tiếp nhận hai đầu vào:
 
@@ -61,7 +61,7 @@ flowchart TD
 
 *Sơ đồ 3.1. Luồng xử lý của module Hierarchy Construction.*
 
-## 3.3. Xác định cấp tiêu đề bằng stack
+## 4.3. Xác định cấp tiêu đề bằng stack
 
 LaTeX cho phép nhiều cấp tiêu đề như `\chapter`, `\section` và `\subsection`. Tuy nhiên, không phải bài báo nào cũng sử dụng đầy đủ các cấp này. Ví dụ, một tài liệu có thể bắt đầu trực tiếp bằng `\section` mà không có `\chapter`, hoặc chuyển từ `\section` sang `\subsubsection`.
 
@@ -92,7 +92,7 @@ df = pd.DataFrame(
 display(df.style.hide(axis="index"))
 ```
 
-*Bảng 3.1. Ánh xạ cấp độ tiêu đề theo `_HEADINGS` trong mã nguồn.*
+*Bảng 4.1. Ánh xạ cấp độ tiêu đề theo `_HEADINGS` trong mã nguồn.*
 
 Stack lưu các tiêu đề đang mở cùng cấp độ tương ứng, khởi tạo bằng nút gốc ở cấp 0. Khi phát hiện một tiêu đề mới, parser loại khỏi stack các tiêu đề có cấp độ lớn hơn hoặc bằng cấp độ mới. Nút còn lại trên đỉnh stack trở thành nút cha. Sau đó, tiêu đề mới được đưa vào stack để tiếp tục xử lý các thành phần phía sau.
 
@@ -122,7 +122,7 @@ flowchart TD
 
 Cơ chế này cũng xử lý các trường hợp bỏ qua cấp trung gian mà không cần tạo các nút giả. Với $H$ tiêu đề, mỗi tiêu đề được đưa vào và lấy khỏi stack tối đa một lần; vì vậy, riêng thao tác duy trì stack tiêu đề có độ phức tạp thời gian $O(H)$. Đây không phải độ phức tạp của toàn bộ parser, vì còn chi phí duyệt môi trường, đọc đối số và chuẩn hóa nội dung.
 
-## 3.4. Duyệt nội dung và phân tách đoạn, câu
+## 4.4. Duyệt nội dung và phân tách đoạn, câu
 
 Hàm `_Builder.region()` duyệt chuỗi từ trái sang phải. Văn bản thông thường được tích lũy trong bộ đệm `pending`. Khi gặp một ranh giới cấu trúc như tiêu đề, công thức dạng khối hoặc danh sách, hệ thống xử lý nội dung đang chờ dưới nút cha hiện hành trước khi tạo thành phần mới. Cơ chế này bảo toàn thứ tự tương đối của văn bản và các khối nội dung.
 
@@ -161,7 +161,7 @@ Sentence 3: See \cite{smith.2020} too.
 
 Các dấu chấm trong `Fig.`, `3.14` và `smith.2020` không được xem là ranh giới câu. Các dấu chấm bên trong URL thông thường không có khoảng trắng tiếp theo cũng không tạo ra ranh giới. Tuy nhiên, đây là heuristic, không phải một bộ phân tích URL hay ngôn ngữ tự nhiên hoàn chỉnh; các viết tắt chưa được hỗ trợ và dấu câu đặc biệt vẫn có thể dẫn đến lỗi phân đoạn.
 
-## 3.5. Nhận diện môi trường LaTeX và các đơn vị nội dung
+## 4.5. Nhận diện môi trường LaTeX và các đơn vị nội dung
 
 ### Môi trường lồng nhau
 
@@ -209,7 +209,7 @@ flowchart TD
 
 *Sơ đồ 3.3. Cấu trúc của danh sách lồng nhau.*
 
-## 3.6. Quy tắc giữ và loại bỏ thành phần
+## 4.6. Quy tắc giữ và loại bỏ thành phần
 
 Parser lấy phần nội dung nằm giữa `\begin{document}` và `\end{document}`. Tiêu đề được lưu ở nút gốc; các lệnh tạo mục lục, danh sách bảng và danh sách hình không được xem là nội dung văn bản. `\keywords` và môi trường keywords cũng được loại khỏi các nút văn bản.
 
@@ -217,7 +217,7 @@ Parser lấy phần nội dung nằm giữa `\begin{document}` và `\end{documen
 
 Abstract, Acknowledgements và Appendix được giữ vì chứa nội dung khoa học hoặc thông tin bổ sung có ý nghĩa. Các tiêu đề không đánh số như `\section*{Acknowledgements}` và `\section*{Appendix A}` được nhận diện theo nội dung tiêu đề. Lệnh `\appendix` tạo một vùng phụ lục riêng, trong đó các section tiếp theo được gắn vào cây phụ lục.
 
-## 3.7. Ví dụ tổng hợp
+## 4.7. Ví dụ tổng hợp
 
 Ví dụ sau là dữ liệu minh họa tổng hợp, không phải một bài báo trong corpus thực nghiệm:
 
@@ -273,7 +273,7 @@ Document: A Study on Scientific Documents
 
 Ví dụ thể hiện ba đặc điểm: các cấp tiêu đề được gắn đúng quan hệ cha–con; công thức và danh sách giữ cấu trúc riêng; phần References được loại bỏ nhưng nội dung Appendix vẫn xuất hiện.
 
-## 3.8. Kiểm soát lỗi và phạm vi hỗ trợ
+## 4.8. Kiểm soát lỗi và phạm vi hỗ trợ
 
 Parser áp dụng chiến lược phân tích thận trọng (*conservative parsing*). Các macro chưa được nhận diện thường được giữ cùng đối số thay vì xóa hoặc suy đoán nội dung thay thế. Đối với môi trường chưa được hỗ trợ, parser cố gắng phân tích nội dung bên trong, nhưng không bảo đảm tái tạo chính xác hành vi của một trình biên dịch TeX.
 

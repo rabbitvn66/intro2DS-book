@@ -2,3 +2,4 @@ member,arxiv_id,versions,outer_format,inner_format,evidence,archive_bytes
 24120027,2508.02305,v1,gzip,HTML,Decompressed prefix starts with <!DOCTYPE HTML PUBLIC> and <html>; title: EPTCS 424: Trends in Functional Programming in Education,3177
 24120046,2507.13771,"v1, v2, v3",gzip,HTML,Decompressed prefixes start with <html>; title: The Pierre Auger Observatory - Contributions to the 39th International Cosmic Ray Conference (ICRC2025),2649;2663;2767
 24120046,2507.14082,v1,gzip,HTML,Decompressed prefix starts with <!DOCTYPE HTML PUBLIC> and <html>; title: EPTCS 422: Non-Classical Models of Automata and Applications,3791
+24120085,2505.19078,v1,gzip,HTML,HTML payload confirmed by the team,

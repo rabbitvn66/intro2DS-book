@@ -1,6 +1,6 @@
 ---
-title: 7. Data Profiling
-short_title: 07. Profiling
+title: 2. Khảo sát dữ liệu đầu vào
+short_title: 02. Khảo sát đầu vào
 label: m2-07-profiling
 execute:
   cache: false
@@ -13,15 +13,15 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 7. Data Profiling
+# 2. Khảo sát dữ liệu đầu vào
 
-## 7.1. Mục tiêu profiling
+## 2.1. Mục tiêu profiling
 
 Trước khi đánh giá parser, nhóm khảo sát cấu trúc thực tế của corpus M1 để nhận diện các trường hợp cần hỗ trợ. Data profiling khác với benchmark: profiling mô tả dữ liệu đầu vào, trong khi benchmark đo thời gian, RAM và dung lượng của quá trình xử lý.
 
 Module [profiling.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m2/src/parsing/profiling.py) làm việc offline trên manifest và tệp nguồn đã lưu. Đơn vị quan sát cơ bản là một version của publication; thống kê số version và độ bao phủ còn được tổng hợp ở cấp publication.
 
-## 7.2. Phương pháp khảo sát
+## 2.2. Phương pháp khảo sát
 
 Hàm `profile_paper` phát hiện các version trong thư mục paper; `profile_version` và `profile_version_data` đọc manifest, phân loại tình trạng và khảo sát nguồn. Bộ đọc giới hạn kích thước mỗi tệp ở 8.000.000 byte. Các biểu thức nhận dạng loại bỏ comment và dò documentclass, input/include/subfile, bibliography/addbibresource, bibitem, BBL entry và một số dạng bibliography khác.
 
@@ -37,13 +37,13 @@ Hàm `profile_paper` phát hiện các version trong thư mục paper; `profile_
 
 Một version có thể thỏa nhiều chỉ số đồng thời; không cộng các tỷ lệ chồng lấp thành 100%. `summarize` lưu cả numerator, denominator và diễn giải mẫu số; đồng thời tạo phân phối số version, root candidate, định dạng bibliography, source format, include depth và thống kê số tệp/dung lượng. `select_samples` chọn các mẫu đại diện cho những tình huống cần kiểm tra sâu.
 
-### 7.2.1. Dữ liệu đầu vào và đơn vị quan sát
+### 2.2.1. Dữ liệu đầu vào và đơn vị quan sát
 
 Profiler nhận một M1 run directory và danh sách base arXiv ID. Với mỗi ID, nó tìm thư mục theo paper_key, đọc metadata.json và hợp danh sách version khai báo với các version tồn tại trên đĩa. Việc dùng phép hợp, thay vì chỉ đọc những thư mục tồn tại, giúp phát hiện version khai báo nhưng chưa có dữ liệu. Publication thiếu thư mục được giữ ở trạng thái missing_paper_dir, không biến mất khỏi mẫu số publications_requested.
 
 Ở mức version, manifest cung cấp download_status, extract_status, source_format, error_code và danh sách source_files. _safe_read từ chối đường dẫn tuyệt đối, traversal bằng .., symlink trực tiếp và tệp nằm ngoài source_dir; chỉ đọc tối đa 8.000.000 byte nhưng ghi kích thước tệp đầy đủ. UTF-8 lỗi được thay bằng ký tự replacement. Đây là khảo sát read-only trên prefix, không chạy LaTeX; macro động hoặc pattern nằm sau giới hạn đọc có thể bị bỏ sót.
 
-### 7.2.2. Quy trình xây dựng đặc trưng profiling
+### 2.2.2. Quy trình xây dựng đặc trưng profiling
 
 ```{mermaid}
 flowchart TD
@@ -64,7 +64,7 @@ flowchart TD
 
 Cần phân biệt multi_file (nhiều hơn một tệp TeX đọc được) và uses_includes (có lệnh include). Một archive chứa nhiều tệp nhưng chỉ một tệp được biên dịch có thể thuộc nhóm thứ nhất mà không thuộc nhóm thứ hai. Tương tự, root_none trong profiler không nhất thiết khiến parser thất bại nếu gathering áp dụng cơ chế recovery phù hợp.
 
-### 7.2.3. Tỷ lệ, phân phối và mẫu số
+### 2.2.3. Tỷ lệ, phân phối và mẫu số
 
 Với chỉ số bất kỳ, _rate trả về count, denominator, denominator_desc và rate làm tròn 4 chữ số thập phân. Nếu denominator bằng 0, kết quả là null. Ví dụ giả định có 100 version, 80 version có TeX và 20 version có TeX sử dụng include: tỷ lệ has_tex là 80/100 = 80%; uses_includes là 20/80 = 25%, không phải 20%.
 
@@ -80,11 +80,11 @@ Với chỉ số bất kỳ, _rate trả về count, denominator, denominator_de
 
 Ngoài tỷ lệ, _stats trả n, min, median, mean, p90 và max. P90 của code là phần tử tại chỉ số min(n−1, int(0.9*n)) trên danh sách đã sắp, không phải percentile nội suy. Nêu đúng định nghĩa khi đối chiếu với Pandas/Numpy. Median và p90 giúp phân tích độ lệch của phân phối kích thước tệp mà mean có thể che khuất.
 
-### 7.2.4. Kiểm tra định tính và giới hạn
+### 2.2.4. Kiểm tra định tính và giới hạn
 
 select_samples dùng các quy tắc đại diện cho ca khó, giúp nhóm chọn version có cấu trúc bất thường để kiểm tra thủ công. Đây là purposive sampling phục vụ debugging, không phải mẫu ngẫu nhiên đại diện cho toàn corpus. Kết quả profiling chỉ phản ánh pattern được quan sát trong nguồn đã crawl; không dùng nó làm nhãn chính xác rằng một bài có/không có reference. Ví dụ BBL đã được M1 chuyển thành .bib có thể được đếm theo phần mở rộng đầu ra; nên kiểm tra source_assets_audit khi muốn nghiên cứu định dạng gốc.
 
-## 7.3. Tái tạo profiling
+## 2.3. Tái tạo profiling
 
 Tại root repo code, dùng run M1 thực tế và danh sách ID của từng thành viên:
 
@@ -97,13 +97,7 @@ Khi tổng hợp toàn nhóm, truyền tất cả scan JSON tương ứng vào m
 
 ### Phạm vi byte nguồn và kết quả profiling
 
-Profiling đọc bốn snapshot local có tệp nguồn thực. Snapshot ở đây được giữ
-riêng với bộ metadata/manifest và output dùng cho QA ở chương 8: cùng range
-không mặc định có cùng version hoặc cùng tài nguyên dẫn xuất. Bảng nguồn giữ
-snapshot, số ID và số version của phép khảo sát; không dùng kết quả này để
-thay trạng thái thu thập hoặc parser. Byte được khảo sát là `source/`, có thể
-gồm TeX/BibTeX dẫn xuất từ M1, nên phân bố định dạng không phải inventory
-định dạng nguyên bản của mọi archive.
+Khảo sát bao phủ bốn tập ID của nhóm. Byte được khảo sát nằm trong đầu vào `source/` của parser, gồm TeX/BibTeX dẫn xuất khi có. Thống kê mô tả cấu trúc đầu vào và số version đọc được; trạng thái xử lý M2 được tổng hợp ở [chương 8](08_results_qa.md).
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -121,13 +115,13 @@ groups = {"Toàn nhóm": profile["overall"], **{k:v["summary"] for k,v in profil
 rows=[]
 for member,item in profile["ranges"].items():
     counts=item["summary"]["counts"]
-    rows.append({"Range":member,"Snapshot":item["meta"]["run_dir"].replace(chr(92),"/").rsplit("/",1)[-1],
+    rows.append({"Range":member,
         "ID yêu cầu":counts["publications_requested"],"Publication tìm thấy":counts["publications_found"],
         "Version":counts["versions"],"Version có TeX đọc được":counts["versions_with_tex"]})
 c=profile["overall"]["counts"]
-rows.append({"Range":"Tổng","Snapshot":"Hợp các snapshot trên","ID yêu cầu":c["publications_requested"],
+rows.append({"Range":"Tổng","ID yêu cầu":c["publications_requested"],
     "Publication tìm thấy":c["publications_found"],"Version":c["versions"],"Version có TeX đọc được":c["versions_with_tex"]})
-display(pd.DataFrame(rows).style.hide(axis="index").format({k:"{:,.0f}" for k in rows[-1] if k not in ["Range","Snapshot"]},escape="html"))
+display(pd.DataFrame(rows).style.hide(axis="index").format({k:"{:,.0f}" for k in rows[-1] if k not in ["Range"]},escape="html"))
 quality=pd.DataFrame(profile["source_quality"]).rename(columns={"member":"Range",
     "publications_without_readable_metadata":"Publication không đọc được metadata",
     "versions_without_manifest":"Version không đọc được manifest",
@@ -178,6 +172,6 @@ trong artifact và `data/profiling_source_issues.csv`. Manifest không đọc đ
 không được thay bằng một nguồn rỗng hợp lệ. Trường hợp thiếu tài nguyên của snapshot không được tự gán
 thành lỗi parser hoặc suy thành không có nguồn TeX của publication gốc.
 
-## 7.4. Vai trò của profiling đối với các bước tiếp theo
+## 2.4. Vai trò của profiling đối với các bước tiếp theo
 
-Profiling mô tả đầu vào và giúp chọn ưu tiên cho gathering, xử lý bibliography và recovery. Khi khảo sát các snapshot khác nhau, cần đối chiếu cùng dải ID và khóa (arxiv_id, version), ghi rõ mẫu số, phiên bản code và provenance. Source profiling không thay thế kiểm thử parser hoặc benchmark. Độ bao phủ, trạng thái parsing, lỗi/cảnh báo và thống kê dedup được trình bày tập trung tại [Chương 08 — Parsing Results & Data Quality](08_results_qa.md); thời gian, RAM và dung lượng được trình bày tại [Chương 09 — Performance Evaluation](09_performance.md). Các bảng và biểu đồ profiling của chương này đọc artifact `data/m2_profiling.json`.
+Profiling mô tả đầu vào và giúp chọn ưu tiên cho gathering, xử lý bibliography và recovery. Khi khảo sát các snapshot khác nhau, cần đối chiếu cùng dải ID và khóa (arxiv_id, version), ghi rõ mẫu số, phiên bản code và provenance. Source profiling không thay thế kiểm thử parser hoặc benchmark. Độ bao phủ, trạng thái parsing, lỗi/cảnh báo và thống kê dedup được trình bày tập trung tại [8. Kết quả phân tích và chất lượng dữ liệu](08_results_qa.md); thời gian, RAM và dung lượng được trình bày tại [9. Đánh giá hiệu năng](09_performance.md). Các bảng và biểu đồ profiling của chương này đọc artifact `data/m2_profiling.json`.

@@ -1,6 +1,6 @@
 ---
-title: 10. Conclusion & Limitations
-short_title: 10. Conclusion
+title: 10. Kết luận và giới hạn
+short_title: 10. Kết luận
 label: m2-10-conclusion
 execute:
   cache: false
@@ -43,7 +43,7 @@ ranges, _ = cr.load_ranges()
 summary = cr.group_summary(ranges)
 display(cr.table([{"Range có số liệu": summary["ranges"], "ID được giao": summary["assigned"],
     "Có output ok/partial": summary["m2_usable"], "Usage success rate": summary["m2_usage_rate"],
-    "no_tex": summary["m2_no_tex"], "Lỗi/skip": summary["m2_failed"],
+    "no_tex": summary["m2_no_tex"], "Lỗi/bị chặn/upstream": summary["m2_failed"],
     "Thiếu kết quả": summary["m2_missing"], "Strict ok": summary["m2_ok"],
     "partial": summary["m2_partial"],
     "Strict ok rate": summary["m2_ok"] / summary["assigned"] if summary["m2_ok"] is not None else None}],
@@ -73,6 +73,4 @@ M3 cần snapshot BibTeX nhất quán với nhãn manual và candidate catalog M
 
 Thống kê corpus ở chương 8 bao phủ các range được giao. Gói model ở [M3 chương 5](../m3/05_modeling.md) dùng các publication trong registry manual/auto và snapshot input riêng. Số entry của model không phải tổng số BibTeX entry của corpus; checksum input được ghi trong manifest không thay thế việc đối chiếu byte nguồn. Phạm vi nhãn model và replay rule được giữ riêng ở [M3 chương 6](../m3/06_evaluation.md).
 
-Trạng thái thiếu output M2 không được đổi thành `failed` chỉ từ state thu thập M1. Với nhóm 44 ID của `24120058`, evidence xác nhận đã có attempt và retry M1, nhưng không bổ sung output parser vào snapshot M2 đang xét. Khi bàn giao, giữ riêng nguyên nhân upstream và trạng thái parser.
-
-Benchmark parser ghi môi trường, commit, phạm vi ID và các stage được tính vào wall time. [Chương 9](09_performance.md) tách phép đo local Windows trên toàn range, pilot macOS và bản tóm tắt có ước tính; chúng không chứng minh hiệu năng Colab CPU hoặc mức tăng tốc giữa các máy. `publications_ok` của công cụ benchmark không mặc định đồng nghĩa strict `ok` hoặc usage `ok + partial`. Không suy thời gian/RAM parser từ số dòng bảng hay số đo crawl M1. Thống kê chất lượng nằm tại [chương 8](08_results_qa.md).
+Lỗi thu thập upstream, lỗi parser và nguồn không có TeX đều nằm trong mẫu số thống kê toàn nhóm ở [chương 8](08_results_qa.md). Phần Time/RAM của parser được đo thống nhất trên Colab CPU tại [chương 9](09_performance.md).

@@ -1,6 +1,6 @@
 ---
-title: 7. Final Dataset & Reproducibility
-short_title: 07. Dataset
+title: 7. Bộ dữ liệu công bố và khả năng tái lập
+short_title: 07. Bộ dữ liệu công bố
 label: m3-07-dataset
 execute:
   cache: false
@@ -13,7 +13,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 7. Final Dataset & Reproducibility
+# 7. Bộ dữ liệu công bố và khả năng tái lập
 
 ## 7.1. Tổ chức dataset cuối
 
@@ -152,7 +152,7 @@ SHA-256 được dùng để phát hiện dữ liệu thay đổi, kể cả fie
 
 Checker đọc Parquet theo batch, giữ chỉ mục SQLite trên đĩa cho kiểm tra hierarchy qua nhiều shard. Việc xác minh dựa trên splits gốc đã kiểm tra checksum, không dựng splits từ predictions. Nếu split paper mất tất cả BibTeX, checker báo lỗi ngay cả khi predictions cũng đã mất. Kiểm tra membership không yêu cầu ref_arxiv_id nằm trong papers vì papers là tập bài trích dẫn thuộc dải được giao. Kiểm tra ID theo valid_arxiv_id của M1 chỉ là kiểm tra cú pháp, không gọi API xác minh bài tồn tại.
 
-Bản preview có ích để kiểm tra sơ bộ schema trước khi có model, nhưng nới một số yêu cầu coverage. Vì vậy kết quả preview pass không được dùng thay cho kiểm định final. Đây là đặc tả các điều kiện mà bộ kiểm tra áp dụng cho bản xuất, không phải kết quả chạy test. Phần kiểm định chất lượng dữ liệu nguồn xem [M2 — Chương 08: Parsing Results & Data Quality](../m2/08_results_qa.md); kết quả kiểm thử và đánh giá pipeline matching xem [M3 — Chương 06: Experiments & Evaluation](06_evaluation.md).
+Bản preview có ích để kiểm tra sơ bộ schema trước khi có model, nhưng nới một số yêu cầu coverage. Vì vậy kết quả preview pass không được dùng thay cho kiểm định final. Đây là đặc tả các điều kiện mà bộ kiểm tra áp dụng cho bản xuất, không phải kết quả chạy test. Phần kiểm định chất lượng dữ liệu nguồn xem [8. Kết quả phân tích và chất lượng dữ liệu](../m2/08_results_qa.md); kết quả kiểm thử và đánh giá pipeline matching xem [6. Thí nghiệm và đánh giá](06_evaluation.md).
 
 ## 7.4. Tái lập bản xuất của thành viên
 
@@ -227,4 +227,4 @@ for row in test_predictions.take(3):
 
 Lệnh trên chỉ dùng để minh họa cách đọc sau khi upload. Các thao tác so sánh ground truth và candidate cần xử lý null đúng cách. Để xác minh bản xuất, lưu manifest cùng run ID bên ngoài repo dataset và công bố một bản tổng hợp đã đối chiếu gồm row count, shard count, kích thước byte và checker status. Không tải dữ liệu Hub trong code cell của Book.
 
-Thống kê vật lý của dataset công bố (số dòng, số shard, dung lượng, link Hub và trạng thái checker) là thông tin mô tả bản xuất, được bổ sung từ manifest export đã xác minh khi có. Không lặp lại MRR, ablation, thống kê nhãn hay đánh giá mô hình tại đây; các số liệu đó thuộc [Chương 06 — Experiments & Evaluation](06_evaluation.md). Để tái lập, cần giữ commit, seed, snapshot, phiên bản thư viện, assignments, nhãn đã review, split và manifest tương ứng.
+Thống kê vật lý của dataset công bố (số dòng, số shard, dung lượng, link Hub và trạng thái checker) là thông tin mô tả bản xuất, được bổ sung từ manifest export đã xác minh khi có. Không lặp lại MRR, ablation, thống kê nhãn hay đánh giá mô hình tại đây; các số liệu đó thuộc [6. Thí nghiệm và đánh giá](06_evaluation.md). Để tái lập, cần giữ commit, seed, snapshot, phiên bản thư viện, assignments, nhãn đã review, split và manifest tương ứng.

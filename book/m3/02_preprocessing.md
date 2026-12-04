@@ -1,6 +1,6 @@
 ---
-title: 2. Data Preparation & Candidate Generation
-short_title: 02. Preparation
+title: 2. Chuẩn bị dữ liệu và sinh ứng viên
+short_title: 02. Chuẩn bị dữ liệu
 label: m3-02-preprocessing
 jupytext:
   text_representation:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 2. Data Preparation & Candidate Generation
+# 2. Chuẩn bị dữ liệu và sinh ứng viên
 
 ## 2.1. Mục tiêu và nguồn dữ liệu
 

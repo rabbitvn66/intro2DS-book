@@ -1,6 +1,6 @@
 ---
-title: 8. Conclusion & Key Findings
-short_title: 08. Conclusion
+title: 8. Kết luận và kết quả chính
+short_title: 08. Kết luận
 label: m3-08-conclusion
 execute:
   cache: false
@@ -13,7 +13,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 8. Conclusion & Key Findings
+# 8. Kết luận và kết quả chính
 
 ## 8.1. Tổng kết pipeline
 
@@ -31,9 +31,9 @@ Các cơ chế xử lý và kiểm tra đầu vào của nhóm gồm:
 
 Ba milestone giải quyết ba tầng vấn đề phụ thuộc lẫn nhau: độ bao phủ nguồn, chất lượng biểu diễn có cấu trúc và khả năng đối sánh tham chiếu. Dữ liệu thiếu ở M1 không thể được khôi phục chỉ bằng mô hình ở M3; lỗi extraction hoặc canonical key ở M2 có thể làm sai đầu vào matching; một ranking hợp lệ về schema chưa chứng minh ground truth đúng. Do đó cần đọc kết quả theo toàn bộ chuỗi thay vì chỉ nhìn vào điểm MRR.
 
-Số liệu thu thập xem [M1 — Chương 05: Kết quả thu thập dữ liệu](../m1/05_results.md). Kết quả parsing, dedup và kiểm thử chất lượng xem [M2 — Chương 08: Parsing Results & Data Quality](../m2/08_results_qa.md), hiệu năng xem [M2 — Chương 09: Performance Evaluation](../m2/09_performance.md). Các kết quả baseline, so sánh model, ablation, mask ID và MRR@5 theo từng nhóm được tập trung tại [M3 — Chương 06: Experiments & Evaluation](06_evaluation.md). Tình trạng dataset công bố xem [Chương 07 — Final Dataset & Reproducibility](07_dataset.md).
+Số liệu thu thập xem [5. Kết quả thu thập dữ liệu](../m1/05_results.md). Kết quả parsing, dedup và kiểm thử chất lượng xem [8. Kết quả phân tích và chất lượng dữ liệu](../m2/08_results_qa.md), hiệu năng xem [9. Đánh giá hiệu năng](../m2/09_performance.md). Các kết quả baseline, so sánh model, ablation, mask ID và MRR@5 theo từng nhóm được tập trung tại [6. Thí nghiệm và đánh giá](06_evaluation.md). Tình trạng dataset công bố xem [7. Bộ dữ liệu công bố và khả năng tái lập](07_dataset.md).
 
-Kết quả replay rule trên manual ở [chương gán nhãn](03_labelling.md) chỉ đánh giá rule trên phạm vi manual đó. MRR dưới đây thuộc snapshot nhãn của gói model; chênh lệch nhãn với replay được giữ riêng ở chương 6.
+Kết quả replay rule trên manual ở [chương gán nhãn](03_labelling.md) chỉ đánh giá rule trên phạm vi manual đó. MRR dưới đây thuộc snapshot nhãn của gói model; mẫu số đánh giá được định nghĩa tại chương 6.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -58,6 +58,16 @@ test. Các phép bỏ nhóm hoặc che ID không cho thấy mọi feature đều
 test tăng; kết quả này được giới hạn theo split và candidate pool đã đo.
 Điểm auto không thay thế precision của toàn auto pool, và manifest model
 không thay thế kiểm định dataset xuất cuối.
+
+
+Ba phép đối chiếu có vai trò riêng:
+
+- **Chọn mô hình:** CV theo publication trên train chọn LightGBM; điểm valid/test dùng để báo cáo trên split giữ ngoài huấn luyện.
+- **Ablation:** bỏ lần lượt bảy nhóm đặc trưng rồi huấn luyện lại LightGBM, với LR làm đối chiếu. Thay đổi MRR trên test nhỏ, chưa đủ xếp hạng đóng góp độc lập của từng nhóm.
+- **Độ bền đầu vào:** che title, author, ID và các tổ hợp sau huấn luyện trên title baseline, LR và LightGBM. Kết hợp các tín hiệu thiếu làm điểm giảm rõ hơn; kết luận giới hạn trong split và kiểu che đã thử.
+
+Các bảng và biểu đồ tại [chương 6](06_evaluation.md) sử dụng kết quả toàn nhóm,
+giữ nguyên nhãn, split và tập ứng viên giữa các phép đối chiếu tương ứng.
 
 ## 8.3. Hạn chế
 

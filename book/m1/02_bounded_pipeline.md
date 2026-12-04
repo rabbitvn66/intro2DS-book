@@ -1,6 +1,6 @@
 ---
-title: 2. Bounded Pipeline và Chiến lược Xử lý
-short_title: 02. Bounded Pipeline
+title: 2. Điều phối pipeline có giới hạn
+short_title: 02. Điều phối pipeline
 label: m1-02-bounded-pipeline
 jupytext:
   text_representation:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 2. Bounded Pipeline và chiến lược xử lý
+# 2. Điều phối pipeline có giới hạn
 ## 2.1. Tổng quan
 Trong quá trình thu thập dữ liệu từ arXiv, hệ thống phải đi qua nhiều công đoạn liên tiếp bao gồm: khám phá metadata (discovery), tải mã nguồn bài báo (download), giải nén và trích xuất các tệp cần thiết (extract), thu thập thông tin tài liệu tham khảo (reference), và lưu trữ kết quả (storage). Nếu thực hiện tuần tự, công đoạn hiện tại phải hoàn thành trước khi di chuyển sang công đoạn tiếp theo. Để tiết kiệm thời gian xử lý và tận dụng tài nguyên, pipeline được thiết kế cho phép các công đoạn khác nhau hoạt động chồng lấp.
 
@@ -33,7 +33,7 @@ Mô tả kiến trúc xử lý như sau:
 sequenceDiagram
     autonumber
     participant M as Main Thread (arXiv Lane)
-    participant E as Extract Worker
+    participant E as 2 Extract Workers
     participant R as References Worker
 
     Note over M,R: Discovery metadata theo batch
@@ -72,12 +72,12 @@ sequenceDiagram
     Note over M,R: Semaphore và bounded queues giới hạn số bài đồng thời
 ```
 
-Sơ đồ minh họa trường hợp sử dụng một Extract Worker. Trong triển khai thực tế, hệ thống cho phép cấu hình nhiều Extract Worker cùng lấy công việc từ một hàng đợi chung thông qua tham số `pipeline_extract_workers`. Mỗi worker thực hiện trích xuất trên một publication riêng biệt. Việc tăng số lượng Extract Worker không làm tăng số luồng gửi yêu cầu tới arXiv hoặc Semantic Scholar.
+Sơ đồ biểu diễn lane Extract gồm **hai worker** cùng nhận tác vụ từ một hàng đợi (`pipeline_extract_workers: 2`). Mỗi worker xử lý một publication; số luồng gửi yêu cầu tới arXiv và Semantic Scholar được điều tiết riêng.
 
 Ba lane trong kiến trúc đại diện cho ba nhóm chức năng:
 
 - **arXiv Lane:** Một luồng chính thực hiện Discovery và Download.
-- **Extract Lane:** Một hoặc nhiều worker xử lý mã nguồn cục bộ.
+- **Extract Lane:** Hai worker xử lý mã nguồn cục bộ.
 - **References Lane:** Một worker thu thập tài liệu tham khảo.
 
 Nhờ đó, hệ thống có thể tăng khả năng xử lý các công việc giải nén và chuyển đổi tài nguyên mà vẫn duy trì cơ chế điều tiết truy cập đối với các dịch vụ bên ngoài.
@@ -215,16 +215,16 @@ Việc kiểm tra trạng thái bão hòa trước khi Prefetch giúp tránh tí
 
 ## 2.6. Các tham số điều phối
 
-| Tham số | Mặc định trong code | Ví dụ cấu hình | Ý nghĩa |
-|:---|---:|---:|:---|
-| `discovery_batch_size` | 20 | 20 | Số ID trong một batch |
-| `pipeline_max_inflight` | 4 | 5 | Số publication chưa hoàn tất tối đa |
-| `pipeline_extract_queue` | 2 | 2 | Kích thước hàng đợi Extract |
-| `pipeline_references_queue` | 4 | 4 | Kích thước hàng đợi References |
-| `pipeline_extract_workers` | 1 | 2 | Số worker thực hiện Extract |
-| `pipeline_prefetch_remaining` | 5 | 5 | Ngưỡng kích hoạt Prefetch |
+| Tham số | Cấu hình sử dụng | Ý nghĩa |
+|:---|---:|:---|
+| `discovery_batch_size` | 20 | Số ID trong một batch |
+| `pipeline_max_inflight` | 5 | Số publication chưa hoàn tất tối đa |
+| `pipeline_extract_queue` | 2 | Kích thước hàng đợi Extract |
+| `pipeline_references_queue` | 4 | Kích thước hàng đợi References |
+| `pipeline_extract_workers` | 2 | Số worker thực hiện Extract |
+| `pipeline_prefetch_remaining` | 5 | Ngưỡng kích hoạt Prefetch |
 
-Các giá trị ví dụ mô tả một cấu hình được code hiện tại hỗ trợ, không phải bằng chứng mọi giá trị đã được kiểm chứng trong pilot. Số Extract worker độc lập với số luồng gửi request; điều kiện thực thi của từng run phải đọc từ cấu hình và code gắn với run đó. Phạm vi cấu hình của các số đo ở chương 6 được phân biệt với ví dụ cấu hình này.
+Cấu hình sử dụng hai Extract worker. Số worker xử lý tài nguyên cục bộ và số luồng truy cập dịch vụ ngoài được điều tiết độc lập.
 
 
 

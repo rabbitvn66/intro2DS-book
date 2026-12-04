@@ -1,6 +1,6 @@
 ---
-title: 5. Model Design & Training
-short_title: 05. Modeling
+title: 5. Thiết kế và huấn luyện mô hình
+short_title: 05. Huấn luyện mô hình
 label: m3-05-modeling
 execute:
   cache: false
@@ -13,7 +13,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 5. Model Design & Training
+# 5. Thiết kế và huấn luyện mô hình
 
 ## 5.1. Đơn vị học và dữ liệu của lần chạy
 
@@ -179,4 +179,3 @@ không chứng minh kết quả giống hệt khi đổi phiên bản thư việ
 cũng không kiểm tra lại byte của input vốn chỉ có checksum trong manifest.
 
 Nguồn triển khai: [model.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/model.py), [experiments.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/experiments.py), [run_tv3.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/run_tv3.py).
-

@@ -1,6 +1,6 @@
 ---
-title: 1. Problem Definition & Pipeline Overview
-short_title: 01. M3 Overview
+title: 1. Bài toán và tổng quan quy trình đối sánh
+short_title: 01. Tổng quan
 label: m3-index
 jupytext:
   text_representation:
@@ -11,7 +11,7 @@ kernelspec:
   display_name: Python 3
 ---
 
-# 1. Problem Definition & Pipeline Overview
+# 1. Bài toán và tổng quan quy trình đối sánh
 
 ## 1.1. Định nghĩa bài toán
 
@@ -39,7 +39,7 @@ Ví dụ minh họa một bài có 3 entry và 4 reference. Entry A xác nhận 
 | B | 0 | 0 | 0 | 1 | Có nhãn |
 | C | ? | ? | ? | ? | Chưa có nhãn |
 
-Pairing tạo đủ 12 cặp. Tập học từ A và B có 2 mẫu dương và 6 mẫu âm; C không sinh mẫu train âm chỉ vì chưa xác nhận. Khi export all_entries, cả C vẫn nhận kết quả ranking, ground truth null. Cách biểu diễn này bám theo giải đáp Q&A M3 về Q là các cặp match đã xác nhận.
+Pairing tạo đủ 12 cặp. Tập học từ A và B có 2 mẫu dương và 6 mẫu âm; C không sinh mẫu train âm chỉ vì chưa xác nhận. Khi export all_entries, cả C vẫn nhận kết quả ranking, ground truth null. Q là tập entry có match đã xác nhận trong phạm vi đánh giá.
 
 ### 1.1.2. Độ phức tạp và tính mất cân bằng
 
@@ -49,19 +49,19 @@ Tổng số cặp của nhóm publication được chọn là $\sum_p m_p n_p$, 
 
 ```{mermaid}
 flowchart TD
-  A[M1 papers và references] --> C[Catalog và queries]
-  B[M2 bibtex] --> C
-  C --> D[Pairing và features]
-  D --> E[Manual và automatic labels]
-  E --> F[Publication-level splits]
-  D --> G[Prepare model input]
+  A["M1 papers và references"] --> C["Catalog và queries"]
+  B["M2 bibtex"] --> C
+  C --> D["Pairing và features"]
+  D --> E["Manual và automatic labels"]
+  E --> F["Publication-level splits"]
+  D --> G["Prepare model input"]
   F --> G
-  G --> H[Train và rank top-5]
-  H --> I[MRR@5 và phân tích]
-  H --> J[Export dataset]
+  G --> H["Train và rank top-5"]
+  H --> I["MRR@5 và phân tích"]
+  H --> J["Export dataset"]
   A --> J
   B --> J
-  K[M2 elements và hierarchy] --> J
+  K["M2 elements và hierarchy"] --> J
 ```
 
 1. Catalog chuẩn hóa ID, metadata và tập reference của từng bài, đồng thời theo dõi crawl status và số candidate.
@@ -88,22 +88,20 @@ Catalog giữ crawl status riêng: nguồn references thiếu hoặc crawl faile
 
 ### 1.2.2. Đặc trưng, mô hình và đánh giá
 
-Các đặc trưng title, author, year, arXiv ID và tín hiệu tương đối biểu diễn mức độ phù hợp của mỗi cặp. Công thức, lý do chọn và phân tích chẩn đoán từng feature trên train của input local `24120046` nằm tại [Chương 04 — Feature Engineering & Analysis](04_features.md). Hai mô hình Logistic Regression và LightGBM Ranker cùng quy trình train-only publication-level CV được trình bày tại [Chương 05 — Model Design & Training](05_modeling.md). Kết quả baseline, model, ablation theo nhóm và thí nghiệm mask ID của lần train toàn nhóm nằm tại [Chương 06 — Experiments & Evaluation](06_evaluation.md). Phân tích feature local và report model giữ phạm vi input riêng.
+Bộ 23 đặc trưng biểu diễn độ phù hợp về tiêu đề, tác giả, năm, định danh và vị trí trong tập ứng viên. [Chương 4](04_features.md) giải thích thiết kế và phân nhóm đặc trưng. [Chương 5](05_modeling.md) trình bày huấn luyện Logistic Regression và LightGBM, lựa chọn bằng CV theo publication trên train. [Chương 6](06_evaluation.md) đối chiếu baseline, ablation trên LightGBM và độ bền khi che title, author, ID trên cả ba phương án. Các thí nghiệm sử dụng tập matching toàn nhóm.
 
 ## 1.3. Ràng buộc thiết kế
 
-Theo đề và giải đáp của giảng viên được nhóm ghi lại trong [REQUIREMENTS.md](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/docs/REQUIREMENTS.md), mỗi thành viên cần tối thiểu năm publication manual, mỗi bài tối thiểu 20 cặp match, tổng ít nhất 100 cặp; auto pool đạt ít nhất 10% số publication ngoài manual. Entry không tìm được match không thuộc Q đánh giá. Implementation chia theo từng thành viên và pool: mặc định mỗi thành viên chọn một publication manual và một auto vào mỗi tập valid/test; tất cả publication còn lại trong các registry thuộc train. Gói model được đối chiếu có 8 publication valid và 8 publication test; số paper đăng ký, paper có GT và entry được chấm được báo riêng tại [chương 5](05_modeling.md) và [chương 6](06_evaluation.md).
+Tập manual gồm 20 publication và tập auto gồm 2.000 publication trên bốn tập ID. Split theo publication: valid và test mỗi tập có 4 paper manual và 4 paper auto; các publication còn lại thuộc train. Entry có GT mới tham gia huấn luyện và tính MRR; predictions vẫn bao phủ mọi entry của publication trong split.
 
 Nhóm giữ bài toán chính arXiv-only và sử dụng dữ liệu cục bộ ở bước matching; không bổ sung pretrained model hay truy vấn API bên ngoài để tạo feature. Thí nghiệm che identifier là phân tích phụ nhằm đo mức phụ thuộc vào tín hiệu ID, không thay thế kết quả chính không mask.
 
 ## 1.4. Tiêu chí đánh giá
 
-Đầu ra của bài toán là danh sách tối đa năm reference được xếp hạng cho mỗi entry. Tiêu chí chính là MRR@5 trên tập entry test có nhãn; kết quả cần phân biệt manual và auto vì pseudo-label không thay thế kiểm chứng bằng nhãn người. Công thức chi tiết, mẫu số, ví dụ tính điểm, các baseline và kết quả thực nghiệm được trình bày tập trung tại [Chương 06 — Experiments & Evaluation](06_evaluation.md).
-
-Phần M3 trong Book là tài liệu bổ sung; theo Q&A STT 10, sản phẩm chính thức vẫn là README, dataset và poster theo yêu cầu.
+Đầu ra của bài toán là danh sách tối đa năm reference được xếp hạng cho mỗi entry. Tiêu chí chính là MRR@5 trên tập entry test có nhãn; kết quả cần phân biệt manual và auto vì pseudo-label không thay thế kiểm chứng bằng nhãn người. Công thức chi tiết, mẫu số, ví dụ tính điểm, các baseline và kết quả thực nghiệm được trình bày tập trung tại [6. Thí nghiệm và đánh giá](06_evaluation.md).
 
 ## 1.5. Liên hệ giữa các ràng buộc dữ liệu và labeling
 
-Auto quota theo mỗi thành viên dùng ceil(0,10 × (assigned − manual)). Ví dụ giả định được giao 5.000 ID và đăng ký đúng 5 manual publication, mức tối thiểu auto là ceil(499,5) = 500. Đây là quota lý thuyết, không phải số publication đã auto-label thành công. Ngưỡng 10 nhãn auto cho paper được chọn valid/test là lựa chọn chất lượng của nhóm, không phải quota của giảng viên. Manual packet lưu fingerprint của title và có thể lưu easy/hard, reason, evidence_url; khi M2 thay đổi snapshot cần review lại các nhãn, không giả định citation key cũ vẫn đại diện cùng công trình.
+Manual và auto được đăng ký thành hai pool không giao nhau trước khi chia tập. Các paper valid/test được giữ ngoài quá trình chọn cấu hình. Fingerprint title và khóa entry được đối chiếu khi nạp nhãn để phát hiện metadata không còn khớp.
 
-Chi tiết quy trình review manual, luật auto, quota, registry và chia tập được trình bày tại [Chương 03 — Data Labelling](03_labelling.md). Phạm vi snapshot của lần train, MRR@5 và các phân tích theo nhóm được đối chiếu tại [Chương 06 — Experiments & Evaluation](06_evaluation.md).
+Chi tiết quy trình review manual, luật auto, quota, registry và chia tập được trình bày tại [3. Gán nhãn dữ liệu và chia tập](03_labelling.md). Phạm vi snapshot của lần train, MRR@5 và các phân tích theo nhóm được đối chiếu tại [6. Thí nghiệm và đánh giá](06_evaluation.md).

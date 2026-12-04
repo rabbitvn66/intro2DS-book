@@ -189,11 +189,31 @@ display(cr.table(ref_rows, percent=["Tỷ lệ hoàn tất truy vấn"], decimal
 
 ## 5.5. Thời gian và RAM trên Colab
 
-Benchmark dùng Google Colab CPU trên bốn tập 5.000 ID. Wall time tính từ lúc
-bắt đầu discovery đến khi các ID kết thúc download, extraction, references,
-storage và validation; RAM là RSS cực đại trong cùng khoảng đo. Các range
-được đối chiếu với cùng phạm vi công đoạn và chính sách cache. Ô chưa có phép
-đo được giữ trống trong bảng và biểu đồ.
+### 5.5.1. Cơ chế đo tích hợp trong crawler
+
+M1 không cần chạy thêm một chương trình benchmark riêng. Khi gọi CLI chuẩn
+`python -m m1.src.main <config.yaml>`, hàm `main()` tạo Stopwatch và
+`ResourceMonitor` trước khi thực hiện discovery, download, extraction,
+references, storage và validation theo cấu hình crawler. Monitor lấy mẫu
+RSS của tiến trình cùng các tiến trình con (mặc định mỗi giây), ghi các
+event tài nguyên vào `metrics_events.jsonl`; `run.json` ghi
+`wall_seconds`, danh sách ID, trạng thái kết thúc và cache mode của lượt chạy.
+Log stdout cũng in `pipeline wall time: ...s`. Wall time bao gồm một phần
+khởi tạo/kết thúc ngoài cửa sổ lấy mẫu RSS; RAM chỉ phản ánh cửa sổ monitor.
+
+Nếu chạy trực tiếp các hàm xử lý cấp thấp hoặc tự xây vòng lặp notebook,
+không mặc nhiên có những artifact này. Khi chạy resume nhiều batch, phải
+giữ từng bản ghi theo lượt; không lấy run.json cuối cùng đại diện cho toàn
+range.
+
+Nguồn: [main.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py),
+[metrics.py](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py),
+và [Chương 06 — lựa chọn cấu hình](06_evaluation.md).
+
+### 5.5.2. Bảng số đo toàn range
+
+Bảng này chỉ nhận số đo Google Colab CPU của toàn bộ 5.000 ID theo cùng quy
+ước. Không dùng dự báo thay cho số đo. Các ô chưa xác minh được giữ trống.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -206,59 +226,60 @@ for figure in cb.figures(runs):
     figure.show()
 ```
 
-### 5.5.1. Trạng thái phép đo của 24120058
+### 5.5.3. Dự toán toàn range 24120058 từ log thu thập
 
-Phạm vi riêng của thành viên là 5.000 ID, từ 2507.01659 đến 2507.06658.
-Kết quả thu thập và các ID chưa có đầu ra đã được trình bày ở các mục trên;
-độ bao phủ corpus không phải phép đo thời gian hay RAM.
+**Kịch bản giả định, chưa phải benchmark Colab cuối cùng.** Phạm vi là 5.000
+ID từ 2507.01659 đến 2507.06658; kết quả corpus đã ghi nhận 4.956 publication
+và 8.056 version. Các log lịch sử của thành viên có dòng thời gian do CLI
+tự động ghi. Cấu hình batch lịch sử là `B`, khác với `A_PIPELINE` được
+đánh giá trong các pilot ở Chương 06.
 
-Tại thời điểm đối chiếu artifact, gói [M1 benchmark 24120058](https://drive.google.com/file/d/14ksrMd_cL0z6etf7PzWmhCio-f8duXEN/view)
-của commit `222d1a4` ghi trạng thái **NOT_MEASURED**.
-Đây là gói chuẩn bị cho phép so sánh cấu hình chung 1.000 ID của bốn thành viên
-(250 ID/range, seed 42; pilot 40 ID), không phải lượt đo riêng toàn 5.000 ID.
+Thư mục log có 100 file crawl không rỗng (42, 34 và 24 batch, mỗi batch
+50 ID) và 36 file retry. Để dự toán chi phí xử lý, lấy ba log đầu/giữa/cuối
+của từng nhóm crawl và ba log của nhóm retry1 có 23 file. Các nhóm retry
+còn lại được đọc đầy đủ. Với mỗi file, cộng các dòng wall time hoàn tất;
+mỗi nhóm được ước tính bằng số file nhân với trung bình mẫu. Đây là phép
+ngoại suy phân tầng theo đợt, không phải tổng thời gian đã đo đủ 136 file.
+Hai log crawl rỗng không được coi là lượt hoàn tất.
 
 ```{code-cell} python
 :tags: [remove-input]
 import json
 import pandas as pd
 evidence_058 = json.loads((cb.DATA / "benchmarks" / "24120058_evidence.json").read_text(encoding="utf-8"))
-cohort = evidence_058["m1_new_code_handoff"]["official_shared_cohort"]
-availability = pd.DataFrame([
-    {"Tập": "Benchmark chung", "ID có đầu vào local": cohort["benchmark_available_local"], "ID yêu cầu": cohort["benchmark_count"]},
-    {"Tập": "Pilot chung", "ID có đầu vào local": cohort["pilot_available_local"], "ID yêu cầu": cohort["pilot_count"]},
+scenario = evidence_058["planning_scenario"]["m1"]
+groups = pd.DataFrame([
+    {"Đợt": g["group"], "Số file log": g["file_count"], "File đã đọc": len(g["samples"]),
+     "Giây/file (TB mẫu)": sum(r["wall_seconds"] for r in g["samples"])/len(g["samples"]),
+     "Giờ (ước tính)": g["estimated_wall_seconds"]/3600}
+    for g in scenario["log_groups"]
 ])
-availability["Độ bao phủ (%)"] = 100 * availability["ID có đầu vào local"] / availability["ID yêu cầu"]
-display(availability.style.hide(axis="index").format({"Độ bao phủ (%)":"{:.2f}"}))
+display(groups.style.hide(axis="index").format({"Giây/file (TB mẫu)":"{:,.1f}","Giờ (ước tính)":"{:.2f}"}))
+estimate = pd.DataFrame([
+    {"Chỉ số": "Crawl lượt đầu", "Giá trị": f"{scenario['first_pass_estimated_seconds']/3600:.1f} giờ", "Trạng thái": "Ước tính"},
+    {"Chỉ số": "Retry", "Giá trị": f"{scenario['retry_estimated_seconds']/3600:.1f} giờ", "Trạng thái": "Ước tính"},
+    {"Chỉ số": "Tổng thời gian hoạt động", "Giá trị": f"{scenario['active_wall_seconds_estimate']/3600:.1f} giờ", "Trạng thái": "Ước tính"},
+    {"Chỉ số": "Peak RSS cây tiến trình", "Giá trị": f"{scenario['rss_planning_mib']} MiB", "Trạng thái": "Giả định dự trù RAM"}
+])
+display(estimate.style.hide(axis="index"))
 ```
 
-Chỉ có 247/1.000 ID và 10/40 ID tương ứng trong đầu vào local được ghi nhận.
-Gói không có phép chạy crawler mới, không có raw metrics và thiếu manifest
-chuẩn bị đầy đủ cho benchmark chung. Handoff cũng nêu run.json lịch sử chỉ
-chứa một ID, warm/resumed, không có commit; không thể ghép thời gian từ đó
-với số publication của các lần thu thập khác để tính throughput 5.000 bài.
+Dự toán khoảng **35,4 giờ** hoạt động (30,7 giờ crawl, 4,7 giờ retry),
+tương đương khoảng 25,5 giây cho mỗi ID được giao khi phân bổ cả retry.
+Đây không phải thời gian lịch từ lúc mở Colab đến lúc kết thúc: không tính
+thời gian gián đoạn, staging, sao chép/upload corpus, hay chiến dịch retry44
+riêng sau đó. Độ trễ mạng, pacing, số version và lỗi HTTP khiến phép ngoại
+suy từ một mẫu nhỏ có sai số đáng kể.
 
-Vì vậy, hàng 24120058 trong bảng Colab phía trên vẫn giữ null cho wall time và
-RSS. Đây là thiếu bằng chứng đo đúng phạm vi, không phải thời gian bằng 0.
-Số liệu thí nghiệm chọn cấu hình trên pilot được dẫn tại
-[Chương 06 — Kiểm nghiệm và lựa chọn cấu hình crawler](06_evaluation.md).
+Về RAM, 36 resource summary thực tế của đợt retry44 ngày 01/12 ghi nhận
+RSS cây tiến trình lớn nhất 54.177.792 byte (51,7 MiB). Phạm vi retry không
+đại diện cho peak của toàn bộ corpus. Trong kịch bản dự trù, chọn **128 MiB**
+(giả định xấp xỉ 2,5 lần mốc tham chiếu), không phải số RAM đã đo trên cả
+5.000 bài và không phải giới hạn bảo đảm. M1 chủ yếu bị chi phối bởi I/O
+mạng; RAM còn phụ thuộc kích thước archive và số tác vụ đồng thời.
 
-### 5.5.2. Quy trình bổ sung phép đo toàn range trên Colab CPU
-
-Dùng danh sách ID thành viên từ repo code và cấu hình thống nhất với các
-range còn lại. Nếu dùng cấu hình đã chọn ở Chương 06, lấy thông số
-A_PIPELINE từ cấu hình đã kiểm nghiệm, kết hợp policy preserve nguồn đã chốt
-và giữ pacing/retry như repo. Ghi commit, hash danh sách ID, cấu hình và
-cache mode vào artifact; không trộn một lượt cold với các lần resume.
-
-- Chuẩn bị Colab CPU, cài dependencies và staging đầu vào trước khoảng đo.
-- Chạy crawler với run ID/output mới và toàn bộ 5.000 ID, giữ các ID lỗi trong mẫu số.
-- Lưu run.json, metrics_events.jsonl, bản tóm tắt resource, status các ID và
-  log kết thúc. Ghi nhận Colab runtime/CPU/RAM, cấu hình và mốc bắt đầu/kết thúc.
-- Dùng wall time và peak process-tree RSS thuộc cùng khoảng đo. Nếu runtime
-  bị ngắt, giữ từng phiên với trạng thái incomplete/resumed; không trình bày
-  tổng cộng các phiên như một cold run liên tục.
-
-Hướng dẫn lệnh và cách cập nhật JSON: [Benchmark Colab](../data/benchmarks/README.md).
-Tham chiếu implementation: [M1 main](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py),
-[ResourceMonitor](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py),
-[benchmark chung](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/docs/benchmark.md).
+Artifact `M1_benchmark_24120058_main_222d1a4.zip` dành cho cohort benchmark
+chung 1.000 ID vẫn mang trạng thái NOT_MEASURED; không phải nguồn của các
+số ước tính trên. Khi có artifact đo đầy đủ, thay kịch bản dự toán bằng
+số đo trực tiếp và cập nhật hàng 24120058 trong bảng chính thức. Xem
+[hướng dẫn thu số đo từ CLI](../data/benchmarks/README.md).

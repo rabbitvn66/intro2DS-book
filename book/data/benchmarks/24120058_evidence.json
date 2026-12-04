@@ -120,5 +120,225 @@
     "validation_errors": 0,
     "validation_warnings": 4,
     "measurement_scope": "Processing + export + merge; validation/checksum excluded. RSS fallback lifetime peak, not sampled process-tree RSS. Not a Colab run; not comparable with historical sessions."
+  },
+  "planning_scenario": {
+    "status": "ESTIMATED_NOT_MEASURED",
+    "purpose": "Full-range planning illustration, not an observed final Colab benchmark. Do not populate schema-2 measured results with these numbers.",
+    "m1": {
+      "assumed_config": "B (historical batch crawl configuration; not A_PIPELINE)",
+      "log_folder": "m1_state/logs",
+      "log_groups": [
+        {
+          "group": "20261128_160202_crawl",
+          "file_count": 42,
+          "samples": [
+            {
+              "log": "20261128_160202_crawl001.log",
+              "wall_seconds": 978.3
+            },
+            {
+              "log": "20261128_160202_crawl021.log",
+              "wall_seconds": 1048
+            },
+            {
+              "log": "20261128_160202_crawl042.log",
+              "wall_seconds": 1071.2
+            }
+          ],
+          "estimated_wall_seconds": 43365
+        },
+        {
+          "group": "20261129_044830_crawl",
+          "file_count": 34,
+          "samples": [
+            {
+              "log": "20261129_044830_crawl001.log",
+              "wall_seconds": 1270.1
+            },
+            {
+              "log": "20261129_044830_crawl017.log",
+              "wall_seconds": 1374.4
+            },
+            {
+              "log": "20261129_044830_crawl034.log",
+              "wall_seconds": 1335
+            }
+          ],
+          "estimated_wall_seconds": 45101
+        },
+        {
+          "group": "20261129_171327_crawl",
+          "file_count": 24,
+          "samples": [
+            {
+              "log": "20261129_171327_crawl001.log",
+              "wall_seconds": 807.4
+            },
+            {
+              "log": "20261129_171327_crawl012.log",
+              "wall_seconds": 892.5
+            },
+            {
+              "log": "20261129_171327_crawl024.log",
+              "wall_seconds": 1065.8
+            }
+          ],
+          "estimated_wall_seconds": 22125.599999999995
+        },
+        {
+          "group": "20261129_171327_retry1",
+          "file_count": 23,
+          "samples": [
+            {
+              "log": "20261129_171327_retry1_001.log",
+              "wall_seconds": 565.3
+            },
+            {
+              "log": "20261129_171327_retry1_012.log",
+              "wall_seconds": 403.5
+            },
+            {
+              "log": "20261129_171327_retry1_023.log",
+              "wall_seconds": 317.2
+            }
+          ],
+          "estimated_wall_seconds": 9859.333333333334
+        },
+        {
+          "group": "20261129_171327_retry2",
+          "file_count": 5,
+          "samples": [
+            {
+              "log": "20261129_171327_retry2_001.log",
+              "wall_seconds": 267.1
+            },
+            {
+              "log": "20261129_171327_retry2_002.log",
+              "wall_seconds": 221.8
+            },
+            {
+              "log": "20261129_171327_retry2_003.log",
+              "wall_seconds": 182.1
+            },
+            {
+              "log": "20261129_171327_retry2_004.log",
+              "wall_seconds": 220.6
+            },
+            {
+              "log": "20261129_171327_retry2_005.log",
+              "wall_seconds": 77.7
+            }
+          ],
+          "estimated_wall_seconds": 969.3
+        },
+        {
+          "group": "20261129_171327_retry3",
+          "file_count": 2,
+          "samples": [
+            {
+              "log": "20261129_171327_retry3_001.log",
+              "wall_seconds": 281.7
+            },
+            {
+              "log": "20261129_171327_retry3_002.log",
+              "wall_seconds": 82
+            }
+          ],
+          "estimated_wall_seconds": 363.7
+        },
+        {
+          "group": "20261130_053309_retry1",
+          "file_count": 2,
+          "samples": [
+            {
+              "log": "20261130_053309_retry1_001.log",
+              "wall_seconds": 2097.9
+            },
+            {
+              "log": "20261130_053309_retry1_002.log",
+              "wall_seconds": 2059
+            }
+          ],
+          "estimated_wall_seconds": 4156.9
+        },
+        {
+          "group": "20261130_053309_retry2",
+          "file_count": 2,
+          "samples": [
+            {
+              "log": "20261130_053309_retry2_001.log",
+              "wall_seconds": 563.3
+            },
+            {
+              "log": "20261130_053309_retry2_002.log",
+              "wall_seconds": 413.2
+            }
+          ],
+          "estimated_wall_seconds": 976.5
+        },
+        {
+          "group": "20261130_053309_retry3",
+          "file_count": 2,
+          "samples": [
+            {
+              "log": "20261130_053309_retry3_001.log",
+              "wall_seconds": 303.6
+            },
+            {
+              "log": "20261130_053309_retry3_002.log",
+              "wall_seconds": 192.7
+            }
+          ],
+          "estimated_wall_seconds": 496.3
+        }
+      ],
+      "first_pass_estimated_seconds": 110591.59999999999,
+      "retry_estimated_seconds": 16822.033333333333,
+      "active_wall_seconds_estimate": 127413.63333333333,
+      "exclusions": "Two empty logs; interruptions, upload/staging, idle time and separate retry44 campaign. Sum estimates per group from completed wall-time records; not elapsed calendar time. Some groups fully observed, others sampled at beginning/middle/end.",
+      "rss_reference": {
+        "retry44_resource_summaries": 36,
+        "peak_bytes": 54177792,
+        "source": "metrics_events.jsonl, M1_retry44_24120058, 2026-12-01",
+        "source_sha256": "6607d9dc4ac1fa962deccfed2f0c9542d31875a38553553113276b6c051a96a9",
+        "sampled_duration_sum_seconds": 1896.0419315940003,
+        "scope": "Retry-only, not 5000-ID run"
+      },
+      "rss_planning_mib": 128,
+      "rss_assumption": "Illustrative budget, about 2.5 times observed retry-only peak; no verified full-range peak or statistical confidence bound."
+    },
+    "m2": {
+      "time_reference": "Two largest historical Colab notebook sessions (3700 and 1451 attempted IDs, 9598.7 s total); normalize by attempts and multiply by 5000.",
+      "wall_seconds_estimate": 9317.31702582023,
+      "rss_planning_gib": 3,
+      "rss_planning_range_gib": [
+        2,
+        4
+      ],
+      "rss_assumption": "Illustrative planning budget for a whole-range run and merge, anchored to old notebook maximum 1.90 GiB; not a measured process-tree peak or confidence interval.",
+      "output_rows": [
+        {
+          "table": "bibtex",
+          "historical_rows": 1388479,
+          "current_rows": 1557130,
+          "historical_reported_mb": 153.1
+        },
+        {
+          "table": "elements",
+          "historical_rows": 2875825,
+          "current_rows": 2935250,
+          "historical_reported_mb": 295.8
+        },
+        {
+          "table": "hierarchy",
+          "historical_rows": 4289537,
+          "current_rows": 4312777,
+          "historical_reported_mb": 31.4
+        }
+      ],
+      "output_size_estimate_reported_mb": 505.17864856791084,
+      "output_assumption": "Scale historical rounded MB per row by current exported row counts; compression and content may differ. Not exact bytes.",
+      "scope": "Estimate of processing/export/merge scale; old notebook measurement boundaries differ from native M2, so not a certified native end_to_end result."
+    }
   }
 }

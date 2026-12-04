@@ -187,13 +187,21 @@ ref_rows.append({"Range": "Tổng có dữ liệu", "Tổng references": ref_tot
 display(cr.table(ref_rows, percent=["Tỷ lệ hoàn tất truy vấn"], decimals=["References/bài"]))
 ```
 
-## 5.5. Thời gian và RAM trên Colab
+## 5.5. Hiệu năng thu thập trên Colab
 
 Benchmark dùng Google Colab CPU trên bốn tập 5.000 ID. Wall time tính từ lúc
 bắt đầu discovery đến khi các ID kết thúc download, extraction, references,
-storage và validation; RAM là RSS cực đại trong cùng khoảng đo. Các range
-được đối chiếu với cùng phạm vi công đoạn và chính sách cache. Ô chưa có phép
-đo được giữ trống trong bảng và biểu đồ.
+storage và validation. Các range được đối chiếu với cùng phạm vi công đoạn và
+chính sách cache. Ô chưa có phép đo được giữ trống trong bảng và biểu đồ.
+Dấu **≈** nhận diện giá trị ước lượng theo tỷ lệ, được phân biệt với số đo độc lập.
+
+### 5.5.1. Thời gian toàn range, discovery và theo bài
+
+Trung bình giây/bài bằng wall time chia 5.000 ID được giao, gồm cả các ID kết
+thúc với lỗi hoặc không có TeX. Đây là chi phí bình quân của toàn lượt chạy,
+không phải độ trễ của một bài đang xử lý khi pipeline chạy song song. Thời
+gian bài đo riêng đi kèm arXiv ID; discovery được ghi bằng phép đo riêng trong
+cùng lượt chạy. Các khoảng này được so sánh cạnh nhau, không cộng thành wall time.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -201,7 +209,22 @@ import colab_benchmarks as cb
 import plotly.io as pio
 pio.renderers.default = "plotly_mimetype"
 runs = cb.load_runs("m1")
-display(cb.table(runs, "m1"))
-for figure in cb.figures(runs):
+display(cb.table(runs, "m1", section="time"))
+for figure in cb.figures(runs, "m1", section="time"):
+    figure.show()
+```
+
+### 5.5.2. Bộ nhớ và dung lượng lưu trữ
+
+RAM là RSS của toàn cây tiến trình: báo cả cực đại và trung bình trong cùng
+cửa sổ đo. Trung bình được tính từ các mẫu RSS; khi tổng hợp nhiều phiên cần
+cân theo thời gian lấy mẫu. Đĩa cực đại phản ánh workspace dữ liệu của pipeline
+trong lúc chạy, gồm cả file tạm. Đầu ra là tổng kích thước corpus M1 cuối cùng.
+RAM và dung lượng đĩa được vẽ trong hai khung riêng, với các cột ghép cạnh nhau.
+
+```{code-cell} python
+:tags: [remove-input]
+display(cb.table(runs, "m1", section="resources"))
+for figure in cb.figures(runs, "m1", section="resources"):
     figure.show()
 ```

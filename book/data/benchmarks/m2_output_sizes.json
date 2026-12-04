@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "measurement": "final_public_m2_parquet_file_sizes",
+  "unit": "bytes",
+  "checked_at_utc": "2026-12-04T12:53:11.648427+00:00",
+  "definition": "Sum final elements, hierarchy and bibtex Parquet files, including all shards. Excludes hierarchy_internal, intermediate parts, ZIP packaging and logs.",
+  "members": {
+    "24120027": {
+      "source_kind": "public_drive_batch_zip_file_indexes",
+      "drive_folder": "https://drive.google.com/drive/folders/1Fs8lHw-uqBcx5_XyAgiIKJw94CxThhgZ",
+      "publications": 5000,
+      "public_table_bytes": {
+        "bibtex.parquet": 208048459,
+        "elements.parquet": 292808186,
+        "hierarchy.parquet": 31120381
+      },
+      "public_table_file_counts": {
+        "bibtex.parquet": 50,
+        "elements.parquet": 50,
+        "hierarchy.parquet": 50
+      },
+      "output_bytes": 531977026,
+      "excluded_hierarchy_internal_bytes": 46802995,
+      "sources": [
+        {
+          "archive_name": "24120027_M2_batch_001.zip",
+          "file_id": "1SOr0FR9jAn31bp_5nqyjv31kQQqnLjKs",
+          "archive_size": 6164281,
+          "summary_sha256": "8b95784ebe343f075c74bf2547a32e273d51085ab764809f334564a268424c24"
+        },
+        {
+          "archive_name": "24120027_M2_batch_002.zip",
+          "file_id": "1-7hyk00-MOzWITVTKMaoI7hbSnA3gXuD",
+          "archive_size": 7465485,
+          "summary_sha256": "243033025d62e1790942e83ccf627990139544c3042400263f9348bdab288e28"
+        },
+        {
+          "archive_name": "24120027_M2_batch_003.zip",
+          "file_id": "1wXBeSH3M3jnBYTQ0hoj-wcEZdw-nvYF-",
+          "archive_size": 6430163,
+          "summary_sha256": "f3a4e8167cc6c6e78536a114b4014ff75b55797c08f22adc7ccad4c3a52c6009"
+        },
+        {
+          "archive_name": "24120027_M2_batch_004.zip",
+          "file_id": "1W6UcrKiKrf7j-EOdmHgUdT7c17MGVn11",
+          "archive_size": 15175196,
+          "summary_sha256": "d9d1566d07e5085419c9b5903c74587f21e22b5d41d4627c02320b502d2172b9"
+        },
+        {
+          "archive_name": "24120027_M2_batch_005.zip",
+          "file_id": "1P2tXiaIPGqEaAEplxxOEK5CvUZdEyvCl",
+          "archive_size": 7347981,
+          "summary_sha256": "fd1cb4be7651809deb5ef0976bd847bc85afc49183ab753852b986c6e3af747c"
+        },
+        {
+          "archive_name": "24120027_M2_batch_006.zip",
+          "file_id": "187GdBeb6FYLME8Mx8K49VxQ2ibgYphGZ",
+          "archive_size": 14589314,
+          "summary_sha256": "cfd9b380f4170cd1b803d6f36e551690af7dc7aed91cc91f554eb286e2c5c395"
+        },
+        {
+          "archive_name": "24120027_M2_batch_007.zip",
+          "file_id": "1kStFhge9wKkCh5dS2TtDzfRrAQ7FI7-d",
+          "archive_size": 14120551,
+          "summary_sha256": "5ef7ecda9b6511feeee28cda658c1b4cc92eb7508b6ed2f26b21079cc8c45f65"
+        },
+        {
+          "archive_name": "24120027_M2_batch_008.zip",
+          "file_id": "1iLrnS860Y0rpGMVaYkHiMuPaAE7kSN30",
+          "archive_size": 5099367,
+          "summary_sha256": "8a3f38fca7980bb344449e2bbd68ada0185679022937130626adf9bcb03c818f"
+        },
+        {
+          "archive_name": "24120027_M2_batch_009.zip",
+          "file_id": "10a5mMl1n4e2cyWEN5c5e0GqaI5d64n2Z",
+          "archive_size": 14976153,
+          "summary_sha256": "c5f29cb56481fbb978f6b9c28b78aa949daaf3642db4ae90a6c27f067b3a2855"
+        },
+        {
+          "archive_name": "24120027_M2_batch_010.zip",
+          "file_id": "1GUjk18249e6rWXyyPLcAqhhdaUVMH-gM",
+          "archive_size": 13215627,
+          "summary_sha256": "461f06bca80992319f2837415135e0570aa3570e24a07055039cf4db4080077f"
+        },
+        {
+          "archive_name": "24120027_M2_batch_011.zip",
+          "file_id": "1U2dMVFKoLKm4BvV7cNPbK6N77AWMJAqO",
+          "archive_size": 15337940,
+          "summary_sha256": "6887ffc5f85a76530a275a679382ef3f86461460a1fa6c34e31407bca57cee22"
+        },
+        {
+          "archive_name": "24120027_M2_batch_012.zip",
+          "file_id": "1loeAVLydnyC4bVkuGeBjgOtqAdasKMkR",
+          "archive_size": 18163657,
+          "summary_sha256": "0fb0f8bc7795a1b0861f7e609f35e5317699c63f757f6930890cc6a3cd481527"
+        },
+        {
+          "archive_name": "24120027_M2_batch_013.zip",
+          "file_id": "11NJeyUSSzuDR-6s8KKOg1T-9PNPkgvL8",
+          "archive_size": 15433156,
+          "summary_sha256": "d8330cc8483543ab79a9e32937931562e8ae3faf407723584d486e3a7ffdd881"
+        },
+        {
+          "archive_name": "24120027_M2_batch_014.zip",
+          "file_id": "1DX7eZpIHx9TBF2wfqQ2BpM-SeR1EHBGr",
+          "archive_size": 7953733,
+          "summary_sha256": "58cb91113325762aad3799a75c9f1502a1a93f99db3568d8c7c47731c3e6f2db"
+        },
+        {
+          "archive_name": "24120027_M2_batch_015.zip",
+          "file_id": "1S1ONYArOKRyUqeZqDCM538sgZaCWQT6t",
+          "archive_size": 6845399,
+          "summary_sha256": "623741cf1461abc7c50b554c80614ca3ca012f7a8751f14c023f2d9892d54df9"
+        },
+        {
+          "archive_name": "24120027_M2_batch_016.zip",
+          "file_id": "1LSlZKJ-8-RDv9gmXo4QBCtZ5dqAbshBa",
+          "archive_size": 13046494,
+          "summary_sha256": "c8d67041f05a490e6b1f81ed1bd1f142e590047d3b08641fb23c6908b3431d14"
+        },
+        {
+          "archive_name": "24120027_M2_batch_017.zip",
+          "file_id": "1rCZIaI4QZ8pMi13mOeOxrCL6gio6n0N6",
+          "archive_size": 12463341,
+          "summary_sha256": "4db132c6b476f3e4368c1a7b0ebefc7634d4c9e6963e3ea248785615adc7cfc1"
+        },
+        {
+          "archive_name": "24120027_M2_batch_018.zip",
+          "file_id": "1tnaDTcBjgkVNf7KehQlxx8lvaHYOk6G8",
+          "archive_size": 12016384,
+          "summary_sha256": "de0262d0836d733818cbc81439ba9bec23f85cd29d5e1bd6a95a4bfe537592c3"
+        },
+        {
+          "archive_name": "24120027_M2_batch_019.zip",
+          "file_id": "1VEYD7235ZvezLZP9u1VGZBc4JpJtcjMu",
+          "archive_size": 7498204,
+          "summary_sha256": "4d1984bcd4a760c441d753e43d6e3cf5ef8ad2651e87ac74fe1484feb47b5d17"
+        },
+        {
+          "archive_name": "24120027_M2_batch_020.zip",
+          "file_id": "1Y0OlBUZZM4h-f1sbe6IVA0y4NxGpNjf8",
+          "archive_size": 16651830,
+          "summary_sha256": "46ba2fa0a12a71fd89edf4670f084c6b485e95b4c63f334fe1318caa9d2532a8"
+        },
+        {
+          "archive_name": "24120027_M2_batch_021.zip",
+          "file_id": "1_Mw-jQYvBp-y3Bk2Yyql6RcVJdYwMFKE",
+          "archive_size": 7821812,
+          "summary_sha256": "542f1d1c69b5fcb997eabb76740fd419b75f32aa69eaab974b8873efdf408fcf"
+        },
+        {
+          "archive_name": "24120027_M2_batch_022.zip",
+          "file_id": "1cc-tqRv0mAl7Emq9i39ARaq8rMGHygU-",
+          "archive_size": 8517360,
+          "summary_sha256": "a0b239f87d1f3756b673771b40ad1172545ed069e0a18bafb696852acfc8b4f7"
+        },
+        {
+          "archive_name": "24120027_M2_batch_023.zip",
+          "file_id": "1XhE6YEBEedWl2DR23nwoXPZs30qABbC-",
+          "archive_size": 11924419,
+          "summary_sha256": "5b20ee56a2afda9647e5a9cf56157ae0d7669109219c30852809a0c6410747b8"
+        },
+        {
+          "archive_name": "24120027_M2_batch_024.zip",
+          "file_id": "1kIbZgxQmCW1Dq7qcZBdEC7yv-tBYNgTA",
+          "archive_size": 6763906,
+          "summary_sha256": "2bef385ea8cc69ebf5a5268eec9fe0aec7a1a4a2d453d0d121e130b040d60b08"
+        },
+        {
+          "archive_name": "24120027_M2_batch_025.zip",
+          "file_id": "1xHxUCS5swB0EI9JX0kmWG8wSdEi4GM5L",
+          "archive_size": 11934579,
+          "summary_sha256": "ac82dcab5b9e49f20f9f42fbed3fab844f744eddcf13e3d067f8741ca7d7d1b2"
+        },
+        {
+          "archive_name": "24120027_M2_batch_026.zip",
+          "file_id": "1yxAaY5JFqCXQZIFACnhUUj_8IC9vD0JY",
+          "archive_size": 5881903,
+          "summary_sha256": "c6d2ab7081264bc7a4c4df27a967913fc11b695e5fe90eee083a5ac59990e65c"
+        },
+        {
+          "archive_name": "24120027_M2_batch_027.zip",
+          "file_id": "1gzxOiCSEiwptyyDaUFvme6McL-_GeYkG",
+          "archive_size": 6460687,
+          "summary_sha256": "dd8b567f0816bd240eedcc8f26ca3237b66ad3bfcc50639e2e55961d8139cd38"
+        },
+        {
+          "archive_name": "24120027_M2_batch_028.zip",
+          "file_id": "13a9F3IP_v54wcZutISJd-yw1ldQ4aBGx",
+          "archive_size": 6104046,
+          "summary_sha256": "a6e5c3169a05642d82e4ccca0f18fa605cb6207588fd80f0d84eb4e24b435290"
+        },
+        {
+          "archive_name": "24120027_M2_batch_029.zip",
+          "file_id": "1VN1WKOHNpMMAToiKx469ZSJHvmnJFK-K",
+          "archive_size": 45203197,
+          "summary_sha256": "8cf0f3a6829ea2bc0a1e2ba8b6e7d8127a78cea49578e96d54d18e52e29daea4"
+        },
+        {
+          "archive_name": "24120027_M2_batch_030.zip",
+          "file_id": "18tJy58g6BqhyZNjucIIweUWel_Q-Oo9Y",
+          "archive_size": 5532677,
+          "summary_sha256": "5fcf2d3ead635e0a65af8b703810abf25620fdbcdbc3e1966b2fe9eda3bf1e6e"
+        },
+        {
+          "archive_name": "24120027_M2_batch_031.zip",
+          "file_id": "1Jm-58Bi8y-lFAx50FpbIbVxT925oz-TM",
+          "archive_size": 12346679,
+          "summary_sha256": "2dcbff186745ced46e0451757241cbc7f369a2297dea16d3ff5d699df8b260f4"
+        },
+        {
+          "archive_name": "24120027_M2_batch_032.zip",
+          "file_id": "1bQsBLBUnNL3RRvvX9wC80YRHabtaMiK9",
+          "archive_size": 7737922,
+          "summary_sha256": "b615d467ed4cc10a5159f0a4a154837475ddf4ad5a7b47a1aacf83fbcb9616a1"
+        },
+        {
+          "archive_name": "24120027_M2_batch_033.zip",
+          "file_id": "1vNggJ3AYGzZtYi9TPs70EH-PbTKXWpWD",
+          "archive_size": 6314171,
+          "summary_sha256": "42d44b80d3dc911e49383b997b5a19c05c7c15c82a2cd620f470eea7f3919b97"
+        },
+        {
+          "archive_name": "24120027_M2_batch_034.zip",
+          "file_id": "1rFs5ZIh_LCzX_ZiAYSHzZCq0FMdAqFeJ",
+          "archive_size": 5842054,
+          "summary_sha256": "00a364009a149d7fe44aae5af8848f768a01723a85949019a056643dac0be781"
+        },
+        {
+          "archive_name": "24120027_M2_batch_035.zip",
+          "file_id": "1ERuU5KtasG19FuTHJJqKksPlnZGcxJZ-",
+          "archive_size": 7246674,
+          "summary_sha256": "c658dc181cd4203f4de515e823b86e317f4e31d378a0a3658a3215f71c4c48bb"
+        },
+        {
+          "archive_name": "24120027_M2_batch_036.zip",
+          "file_id": "1Bygeyygn0FRyiRbli-6Hht8XNB6C0rMN",
+          "archive_size": 17108437,
+          "summary_sha256": "890aa8f873dba5c844af476f84a1296d3d547610eff098ff9c988716abce322b"
+        },
+        {
+          "archive_name": "24120027_M2_batch_037.zip",
+          "file_id": "1KGi_ZxDqsHAPUfKgYCWtrPzU9sSlavLv",
+          "archive_size": 15401168,
+          "summary_sha256": "5cf1dda54ca6ae3dfbf0f036c9f0f8bab7566b84706523304c2a45b0b54c3285"
+        },
+        {
+          "archive_name": "24120027_M2_batch_038.zip",
+          "file_id": "1pt1StKYZzxCe6ETf8ICmSRoWLOz1kejQ",
+          "archive_size": 7489309,
+          "summary_sha256": "d451ccb8c46f9ecf7f0014c433d7da5afada690f1a208537fdc8330eb280789b"
+        },
+        {
+          "archive_name": "24120027_M2_batch_039.zip",
+          "file_id": "1skWMWSa1AKrxbnvhhNLh4dXooEz0EF0R",
+          "archive_size": 6862575,
+          "summary_sha256": "e2b165fb81d09c1b45b79cabddd3a9fe4173959ce3670effbf3a2940a5c39f56"
+        },
+        {
+          "archive_name": "24120027_M2_batch_040.zip",
+          "file_id": "10Y1EWy6hFWCbrAYibgiZKKQ3TWXm2K2L",
+          "archive_size": 12615012,
+          "summary_sha256": "e694bded2764d96784941fb5a99dbc82200d78e460fb18cd1744b1bb99a04ada"
+        },
+        {
+          "archive_name": "24120027_M2_batch_041.zip",
+          "file_id": "1xOkNG74rQ8A9BlXQTLRHLgN8amenhMIk",
+          "archive_size": 7020487,
+          "summary_sha256": "9f1abbdc298a90eb08f023af27bb9bacf709fb67f2ae5e5ed6ca90ccf41b0d6a"
+        },
+        {
+          "archive_name": "24120027_M2_batch_042.zip",
+          "file_id": "1hdy9siasN0Q9bO0ONhfDRqWYgjZ_jfFY",
+          "archive_size": 7897780,
+          "summary_sha256": "90d90760de14c19900e2b0c254186d380452cff3025f027d28c26f35fab5ac0e"
+        },
+        {
+          "archive_name": "24120027_M2_batch_043.zip",
+          "file_id": "1rEELbMORiZ_6mXWTHOfBjm5xCzIHzSQl",
+          "archive_size": 6103814,
+          "summary_sha256": "261c41536fc69e0081e8e7f8437ae8593153cdf603d0c0ad232b2800be24afd5"
+        },
+        {
+          "archive_name": "24120027_M2_batch_044.zip",
+          "file_id": "1t4icYELYdnfeD5GdMzvN2vzrqlhXpPS6",
+          "archive_size": 6797106,
+          "summary_sha256": "814375676e6b13ff1b2442bbb891f910841ad0e472924898e2ae74aae1bb251a"
+        },
+        {
+          "archive_name": "24120027_M2_batch_045.zip",
+          "file_id": "1M2XZq55uFXUmabrCW2E9tksVw4Co73nC",
+          "archive_size": 14792654,
+          "summary_sha256": "e4a7cd6e9496626144b7a340ba1ebd4315d9c51b18260bd3018a58ee5d82133b"
+        },
+        {
+          "archive_name": "24120027_M2_batch_046.zip",
+          "file_id": "1cERVZG3izPXBCTXd_jpCdsJooNbcc56w",
+          "archive_size": 7188189,
+          "summary_sha256": "a265220ba74ce4adc3a2a9af35f5c50039e2a65afa7f9d5085b47364fbea1eaf"
+        },
+        {
+          "archive_name": "24120027_M2_batch_047.zip",
+          "file_id": "1khKulms0lUljx6xFlLwADLdQY0CcLK4d",
+          "archive_size": 18200941,
+          "summary_sha256": "399cbd90ccc016e57775705936495aa9600f1b552879156e0d0d3e4980f8f188"
+        },
+        {
+          "archive_name": "24120027_M2_batch_048.zip",
+          "file_id": "1rTCKJIkv0fVN8mUTsCQ7oK25ZcIkmc4a",
+          "archive_size": 8547689,
+          "summary_sha256": "67d2b3380591a8229f509a703d41f01ab7cffa0d9b48035fe29eeb5453e956c4"
+        },
+        {
+          "archive_name": "24120027_M2_batch_049.zip",
+          "file_id": "1ipPYVz8eQBxmBZvP0IP36GjbLHr4uYiY",
+          "archive_size": 6081831,
+          "summary_sha256": "c463589e6a5b552983fba4819b8f48df75bb4345065fd1216b72e99f031c9c8f"
+        },
+        {
+          "archive_name": "24120027_M2_batch_050.zip",
+          "file_id": "1N2QZAn7SZ78P6VpNzY3T7GAhD0WgBzLB",
+          "archive_size": 7596157,
+          "summary_sha256": "bf4d3ae39268855674d12e35298147252cc6a9425a3ce050a622253611ac8188"
+        }
+      ]
+    },
+    "24120046": {
+      "source_kind": "local_final_file_sizes_and_reported_checksums_confirmed_same_output",
+      "snapshot": "M2_MAIN_0f48d32_24120046_20261201",
+      "files": {
+        "elements.parquet": {
+          "bytes": 310811346,
+          "sha256_in_benchmark_report": "53e00bcf728ae6b26591825538842f5e1d97c1f1cace8815eec130b5c464409a"
+        },
+        "hierarchy.parquet": {
+          "bytes": 32891466,
+          "sha256_in_benchmark_report": "b3d6ab666dbe26e8c05bb091c7f1c348877831ff3d50142abae366dc9dce45ad"
+        },
+        "bibtex.parquet": {
+          "bytes": 166462140,
+          "sha256_in_benchmark_report": "6980dc504b90d47a182345193e84db7960339b3ec59bf9d7c75e622089dd4e67"
+        }
+      },
+      "output_bytes": 510164952
+    },
+    "24120058": {
+      "source_kind": "public_drive_final_zip_file_index",
+      "drive_folder": "https://drive.google.com/drive/folders/18NlrS-0nENy1Xjc9U3ckX1zuNwKj6mlj",
+      "source_file_id": "1YaQ_DLLYVE7oAw16O3FYQefi8AfXVBA1",
+      "archive_name": "M2_output_24120058.zip",
+      "index_sha256": "c7e844891b5ad575a1491f91bf2a32c7529122b50276e60795028c0896be9e3a",
+      "public_table_bytes": {
+        "elements.parquet": 299888710,
+        "hierarchy.parquet": 31513443,
+        "bibtex.parquet": 172348994
+      },
+      "output_bytes": 503751147
+    }
+  }
+}

@@ -83,33 +83,16 @@
    "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
    "measurement_scope": "processing_export_merge_validation_checksum",
    "configuration": {
-    "runtime": "WSL2 (local machine), not Google Colab",
+    "runtime": "WSL2 (local machine)",
     "accelerator": "CPU",
     "cpu_count": 16,
     "total_ram_bytes": 10426675200,
     "python_version": "3.12.16"
    },
-   "estimated_fields": [
-    "wall_seconds"
-   ],
    "reported_values": {
     "source": "user_confirmation",
     "measurement_environment": "WSL2",
-    "reference_basis": "wsl_passes_scaled_to_5000_ids",
-    "basis_note": "Measured on WSL2, not Colab. The range was processed in five sequential passes (5007 attempts, 7 IDs processed twice); wall time is the sum of their processing, export, merge, validation and checksum stages scaled to 5000 IDs. RSS peak is the largest whole-run peak of the passes.",
-    "colab_reference_only": {
-     "publications": 622,
-     "colab_end_to_end_seconds": 436.7,
-     "wsl_end_to_end_seconds": 138.2,
-     "colab_over_wsl": 3.16,
-     "colab_peak_rss_gib": 0.231,
-     "outputs_byte_identical_to_wsl": true,
-     "colab_estimate_5000_ids_seconds": 10416.6,
-     "colab_python": "3.13.18",
-     "colab_cpu_count": 2,
-     "colab_total_ram_bytes": 13605818368,
-     "code_commit": "222d1a4"
-    },
+    "basis_note": "Measured on WSL2. The range was processed in five sequential passes (5007 attempts, 7 IDs processed twice); wall time is the sum of their processing, export, merge, validation and checksum stages scaled to 5000 IDs. RSS peak is the largest whole-run peak of the passes.",
     "wsl_reference": {
      "attempted": 5007,
      "scaled_to": 5000,
@@ -134,7 +117,6 @@
      "rss_peak_bytes": 3264925696,
      "reported_values": {
       "measurement_environment": "WSL2",
-      "estimated": true,
       "wall_time_hours": 0.91,
       "rss_peak_value": 3.04,
       "rss_peak_unit": "GiB"

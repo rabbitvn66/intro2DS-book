@@ -17,7 +17,7 @@ Quy trình thu thập dữ liệu (crawling pipeline) gồm 5 công đoạn: Dis
 
 ---
 
-## 3.1. Discovery (Khám phá siêu dữ liệu)
+## 3.1. Khám phá siêu dữ liệu
 
 Giai đoạn Discovery có nhiệm vụ thu thập thông tin mô tả của các bài báo khoa học từ arXiv, tạo cơ sở cho các công đoạn xử lý tiếp theo. Đầu vào của giai đoạn này là danh sách mã định danh arXiv (arxiv_id) không chứa hậu tố phiên bản, được đọc từ tệp cấu hình ids_file. Thông qua arXiv API, hệ thống xác định các thông tin như tiêu đề, tác giả, ngày nộp, thông tin xuất bản và đặc biệt là số lượng phiên bản của từng bài báo.
 Hệ thống gửi yêu cầu tới arXiv API theo từng batch. Danh sách ID đầu vào được chia thành các nhóm có kích thước xác định bởi discovery_batch_size. Quy trình thực hiện gồm các bước:
@@ -36,7 +36,7 @@ Hệ thống gửi yêu cầu tới arXiv API theo từng batch. Danh sách ID �
 Trong trường hợp truy vấn lịch sử phiên bản không thành công hoặc không trả về đầy đủ dữ liệu, hệ thống sử dụng cơ chế dự phòng (fallback), bao gồm truy vấn riêng từng bài báo. Nếu không thể thu thập đầy đủ ngày sửa đổi nhưng vẫn xác định được danh sách phiên bản, bài báo vẫn có thể được tiếp tục xử lý. Khi đó, revised_dates được để là null và thông tin cảnh báo được ghi vào nhật ký.
 
 
-## 3.2. Download (Tải mã nguồn và tầng HTTP)
+## 3.2. Tải mã nguồn và tầng HTTP
 
 Sau khi Discovery xác định danh sách phiên bản, khâu Download tải gói mã nguồn nguyên bản của **từng phiên bản** `v1 … vN` về máy cục bộ. Mỗi phiên bản là một request riêng, các request chạy tuần tự và dùng chung một bộ điều tốc.
 
@@ -53,9 +53,9 @@ https://export.arxiv.org/src/{arxiv_id}v{version}
 | `export.arxiv.org`, không phải `arxiv.org` | Luồng tải tự động sử dụng mirror phục vụ truy cập bằng chương trình. Cào dày đặc trang chính `arxiv.org` sẽ bị nhận diện là robot và bị chặn HTTP 403 |
 | Hậu tố `vN` trong URL | Đây là cách duy nhất lấy từng bản sửa đổi riêng lẻ, đúng yêu cầu thu thập mọi phiên bản |
 | Tải từng bài, không tải kho S3 | Kho nguồn đầy đủ cỡ nhiều TB và tính phí theo người yêu cầu (requester-pays); nhóm chỉ cần 5.000 bài trong dải được giao |
-| `requests` cùng tầng HTTP tự viết | Giãn cách, retry, ghi nguyên tử và đo lường nằm ở một chỗ (`utils/http.py`) và dùng chung cho các module gọi HTTP |
+| `requests` cùng tầng HTTP tự viết | Giãn cách, retry, ghi nguyên tử và đo lường nằm ở một chỗ và dùng chung cho các module gọi HTTP |
 
-### Quy trình cho mỗi bài (`m1/src/downloader/http.py`)
+### Quy trình cho mỗi bài
 
 1. Đọc `metadata.json`. Nếu Discovery chưa `ok` hoặc không có danh sách phiên bản thì bỏ qua bài (ghi event `skipped`).
 2. Với mỗi phiên bản trong `versions`: nếu `manifest.json` đã có `download_status = ok` thì bỏ qua (resume).
@@ -63,21 +63,21 @@ https://export.arxiv.org/src/{arxiv_id}v{version}
 4. Nhận diện định dạng, rồi ghi `manifest.json` với `download_status = ok`.
 5. Nếu lỗi, `manifest.json` được ghi với `download_status = failed` kèm `error_code`; ngoại lệ ngoài dự kiến cũng để lại manifest (mã `INVALID_RESPONSE`). Một phiên bản lỗi **không** làm dừng các phiên bản còn lại của bài. Hàm trả về số phiên bản `ok / failed / skipped`.
 
-### Tầng HTTP chung (`m1/src/utils/http.py`)
+### Tầng HTTP chung
 
-- **Điều tốc tập trung (`Throttle`).** Giãn cách tối thiểu $\ge 3.0$ giây (tham số `arxiv_delay_seconds`) giữa hai request, đo bằng đồng hồ đơn điệu `time.monotonic()`. `Throttle.wait()` được gọi trước **mọi** lần thử, kể cả lần thử lại, nên retry không làm vượt giới hạn của arXiv.
-- **Streaming và ghi nguyên tử.** Request dùng `stream=True` và đọc theo khối 64 KB (`chunk_size=65536`). Dữ liệu được ghi vào tệp tạm `.part` trong cùng thư mục (`NamedTemporaryFile`); chỉ khi tải xong mới `os.replace()` sang tên chính thức. Lần thử lỗi sẽ xóa tệp tạm và không đụng tới tệp đích cũ.
-- **Thử lại và lùi cấp số nhân.** Các tình huống được thử lại: mã 408, 429, 500, 502, 503, 504, timeout (30 giây mỗi request), mất kết nối và luồng dữ liệu bị cắt. Với `max_retries = 3`, mỗi lần tải có tối đa 4 request, và mỗi lần thử lại tải lại từ đầu. `Retry-After` hợp lệ được chặn trên 300 giây cho HTTP 429/503 và 30 giây cho trạng thái khác. Nếu header không hợp lệ hoặc không có, dùng exponential backoff với giới hạn 30 giây:
+- **Điều tốc tập trung (`Throttle`):** Giãn cách tối thiểu $\ge 3.0$ giây (tham số `arxiv_delay_seconds`) giữa hai request, đo bằng đồng hồ đơn điệu `time.monotonic()`. `Throttle.wait()` được gọi trước **mọi** lần thử, kể cả lần thử lại, nên retry không làm vượt giới hạn của arXiv.
+- **Đọc dữ liệu theo luồng và ghi tệp nguyên tử:** Yêu cầu HTTP sử dụng `stream=True` và đọc theo khối 64 KB (`chunk_size=65536`). Dữ liệu được ghi vào tệp tạm `.part` trong cùng thư mục (`NamedTemporaryFile`); chỉ khi tải xong mới `os.replace()` sang tên chính thức. Lần thử lỗi sẽ xóa tệp tạm và không đụng tới tệp đích cũ.
+- **Thử lại và lùi cấp số nhân:** Các tình huống được thử lại: mã 408, 429, 500, 502, 503, 504, timeout (30 giây mỗi request), mất kết nối và luồng dữ liệu bị cắt. Với `max_retries = 3`, mỗi lần tải có tối đa 4 request, và mỗi lần thử lại tải lại từ đầu. `Retry-After` hợp lệ được chặn trên 300 giây cho HTTP 429/503 và 30 giây cho trạng thái khác. Nếu header không hợp lệ hoặc không có, dùng exponential backoff với giới hạn 30 giây:
 
 $$\text{delay} = \min\left(\text{base\_delay} \times 2^{\text{attempt}},\ 30\right), \quad \text{base\_delay} = 2\ \text{s}$$
 
-Giá trị base delay mặc định là 2 giây; cách xử lý header và pacing được trình bày ở mục 4.2.
+Thời gian chờ cơ sở mặc định là 2 giây; cách xử lý tiêu đề HTTP và điều tiết tần suất được trình bày ở mục 4.2.
 
-- **Không thử lại.** Lỗi TLS (`SSLError`, báo `NETWORK_ERROR`), HTTP 404 (`NOT_FOUND`) và các mã 4xx khác (`HTTP_4XX`), vì thử lại không thay đổi kết quả. Danh sách mã lỗi đầy đủ ở [](#m1-04-fault-tolerance).
-- **Nhận diện bằng header.** Mỗi request mang `User-Agent` mô tả rõ nhóm và email liên hệ, theo yêu cầu của arXiv.
-- **Hook đo lường.** Mỗi lần thử gọi hook `on_attempt` ghi mã trạng thái và thời lượng thuần của request (không tính thời gian chờ) phục vụ thống kê ở [](#m1-05-results).
+- **Không thử lại:** Lỗi TLS (`SSLError`, báo `NETWORK_ERROR`), HTTP 404 (`NOT_FOUND`) và các mã 4xx khác (`HTTP_4XX`), vì thử lại không thay đổi kết quả. Danh sách mã lỗi đầy đủ ở [](#m1-04-fault-tolerance).
+- **Nhận diện bằng tiêu đề HTTP:** Mỗi yêu cầu mang `User-Agent` mô tả rõ nhóm và email liên hệ, theo yêu cầu của arXiv.
+- **Hàm ghi số đo:** Mỗi lần thử gọi hàm `on_attempt` ghi mã trạng thái và thời lượng thuần của request (không tính thời gian chờ) phục vụ thống kê ở [](#m1-05-results).
 
-### Nhận diện định dạng và manifest (`m1/src/downloader/http.py`)
+### Nhận diện định dạng và manifest
 
 Hàm `detect_format` chỉ đọc *magic bytes* (512 byte đầu của tệp):
 
@@ -102,7 +102,7 @@ Mỗi phiên bản có một `versions/vN/manifest.json`. Khâu Download điền
 
 ---
 
-## 3.3. Extract (Trích xuất và bảo toàn mã nguồn)
+## 3.3. Trích xuất và bảo toàn mã nguồn
 
 ### Mục tiêu
 
@@ -270,7 +270,7 @@ Trạng thái `empty` được ghi kèm `NO_TEX_SOURCE`. Một version không c�
 
 Trạng thái `ok` chỉ xác nhận quá trình trích xuất đã đạt điều kiện của công đoạn này, không chứng minh rằng mã LaTeX có thể được biên dịch hoặc phân tích hoàn chỉnh.
 
-### Audit và truy xuất nguồn gốc
+### Kiểm tra và truy xuất nguồn gốc
 
 Mỗi version được xử lý theo chính sách preserve/convert có một tệp `source_assets_audit.json`.
 
@@ -292,7 +292,7 @@ Dung lượng giải nén gốc được lấy từ audit thay vì giả định
 
 ---
 
-## 3.4. References (Thu thập metadata tài liệu tham khảo)
+## 3.4. Thu thập siêu dữ liệu tài liệu tham khảo
 
 Giai đoạn References sử dụng Semantic Scholar Academic Graph API để thu thập danh sách tài liệu khoa học được một publication trích dẫn.
 
@@ -316,7 +316,7 @@ Nếu biến môi trường `S2_API_KEY` tồn tại, hệ thống gửi API key
 
 API key không được lưu trực tiếp trong mã nguồn hoặc tệp cấu hình của repository.
 
-### Pagination
+### Phân trang
 
 Semantic Scholar có thể chia danh sách tài liệu tham khảo thành nhiều trang.
 
@@ -348,7 +348,7 @@ Nếu một trang không hợp lệ hoặc không thể thu thập thành công 
 
 Cơ chế này ngăn việc lưu một danh sách reference bị thiếu nhưng vẫn đánh dấu quá trình thu thập là thành công.
 
-### Chuẩn hóa metadata
+### Chuẩn hóa siêu dữ liệu
 
 Dữ liệu thu được được ánh xạ về schema thống nhất:
 
@@ -401,40 +401,55 @@ Các lỗi tạm thời được xử lý thông qua cơ chế retry và backoff
 
 
 
-## 3.5. Storage (Tổ chức lưu trữ và mô hình dữ liệu)
+## 3.5. Tổ chức lưu trữ và mô hình dữ liệu
 
 ### Vai trò và cấu trúc lưu trữ
 
-Dữ liệu của từng bài báo được tổ chức độc lập theo ba cấp: lần chạy, bài báo và phiên bản. Các công đoạn ghi kết quả trực tiếp vào vị trí chuẩn; [hàm tích hợp `store_paper()`][storage-hook-code] ở cuối pipeline kiểm định dữ liệu đã có và ghi `validation.json`. Module không sao chép corpus sang một hệ lưu trữ thứ hai hoặc tạo cơ sở dữ liệu.
+Dữ liệu của từng bài báo được tổ chức độc lập theo ba cấp: lần chạy, bài báo và phiên bản. Các công đoạn ghi kết quả trực tiếp vào vị trí chuẩn; hàm tích hợp `store_paper()` ở cuối pipeline kiểm định dữ liệu đã có và ghi `validation.json`. Module không sao chép corpus sang một hệ lưu trữ thứ hai hoặc tạo cơ sở dữ liệu.
 
 ```text
-experiments/<run_id>/
-├── run.json                         # Cấu hình, danh sách ID, môi trường và trạng thái lần chạy
-├── events.jsonl                     # Nhật ký nghiệp vụ của pipeline
-├── metrics_events.jsonl             # Thời gian thao tác/attempt, mẫu RAM và dung lượng đĩa
-├── papers/
-│   └── <paper_key>/                 # Ví dụ: 2507-01659
-│       ├── metadata.json           # Metadata và danh sách version của bài
-│       ├── references.json         # References cấp bài, dùng chung các version
-│       ├── validation.json         # Báo cáo kiểm định dữ liệu của bài
-│       └── versions/
-│           ├── v1/
-│           │   ├── manifest.json   # Định danh, trạng thái và danh sách tệp của version
-│           │   └── source/         # Các tệp .tex/.bib, giữ cấu trúc thư mục con
-│           │       ├── main.tex
-│           │       └── references.bib
-│           └── v2/
-│               ├── manifest.json
-│               └── source/
+<output_root>/<run_id>/
+├── run.json
+├── events.jsonl
+├── metrics_events.jsonl
+├── papers/<paper_key>/
+│   ├── metadata.json
+│   ├── references.json
+│   ├── validation.json
+│   └── versions/v<N>/
+│       ├── manifest.json
+│       ├── source_assets_audit.json
+│       ├── m1_source/
+│       ├── original_assets/
+│       ├── recovery_provenance.json
+│       ├── recovery_compilation.json
+│       └── source/
 └── tmp/<paper_key>/v<N>/
-    └── source.archive              # Archive trung gian do Download ghi
+    └── source.archive
 ```
 
-`experiments` là `output_root` mặc định; tên tệp trong sơ đồ chỉ minh họa cách tổ chức, không yêu cầu mỗi version có `main.tex` hoặc `.bib`. Hàm [`paper_key()`][common-io-code] đổi `.` thành `-` và `/` thành `__`, chẳng hạn `hep-th/9901001` thành `hep-th__9901001`; ID gốc vẫn nằm trong JSON. `papers/` chứa corpus và bản ghi mô tả, `tmp/` chứa archive trung gian, còn JSONL phục vụ theo dõi thực thi. Mặc định Extract giữ archive sau xử lý; khi bật `delete_archive_after_extract`, archive chỉ bị xóa nếu extraction `ok` và nguồn đã công bố vượt qua kiểm tra cache.
+| Thành phần | Nội dung |
+|:---|:---|
+| `run.json` | Cấu hình, danh sách ID, môi trường và trạng thái lần chạy |
+| `events.jsonl` | Nhật ký các công đoạn xử lý |
+| `metrics_events.jsonl` | Số đo thời gian, bộ nhớ và dung lượng đĩa |
+| `metadata.json`, `references.json`, `validation.json` | Siêu dữ liệu, tài liệu tham khảo và báo cáo kiểm định cấp bài báo |
+| `manifest.json` | Định danh, trạng thái và danh sách tệp của phiên bản |
+| `source_assets_audit.json` | Danh mục tài nguyên, quyết định lọc, chuyển đổi và mã kiểm tra toàn vẹn |
+| `m1_source/` | Kho dữ liệu M1 gồm TeX, BibTeX và dữ liệu BBL theo kết quả chuyển đổi |
+| `original_assets/` | Tài nguyên văn bản gốc được bảo toàn |
+| `recovery_provenance.json` | Thông tin nguồn gốc và quyết định chuyển đổi |
+| `recovery_compilation.json` | Thông tin tệp biên dịch gốc khi xác định được |
+| `source/` | Tệp dẫn xuất phục vụ phân tích M2 |
+| `source.archive` | Tệp nén nguồn được tải về |
 
-### Thiết kế schema và hợp đồng dữ liệu
+Đây là cấu trúc minh họa khi bảo toàn tài nguyên nguồn; các tệp phục hồi và thông tin biên dịch chỉ xuất hiện khi công đoạn tương ứng tạo ra chúng. Tên tệp nguồn bên trong mỗi thư mục phụ thuộc bài báo.
 
-Pipeline nhiều module cần thống nhất tên trường, kiểu dữ liệu và ý nghĩa trạng thái để một công đoạn có thể đọc kết quả của công đoạn trước. Trong bản triển khai, hợp đồng dữ liệu (*Data Contract*) được thể hiện qua [`schema.py`][schema-code] và [các hàm validation][validation-records-code]: Discovery cung cấp ID và danh sách version; Download khởi tạo manifest; Extract bổ sung danh sách tệp và số đo vào manifest; References tạo các bản ghi cùng ID bài trích dẫn; Storage đối chiếu các thành phần đó. Không phải mọi điểm ghi đều gọi validator trước khi ghi, nên hợp đồng còn được kiểm tra ở bước cuối.
+Thư mục đầu ra được xác định theo cấu hình; tên tệp trong sơ đồ chỉ minh họa cách tổ chức, không yêu cầu mỗi version có `main.tex` hoặc `.bib`. Hàm `paper_key()` đổi `.` thành `-` và `/` thành `__`, chẳng hạn `hep-th/9901001` thành `hep-th__9901001`; ID gốc vẫn nằm trong JSON. `papers/` chứa corpus và bản ghi mô tả, `tmp/` chứa archive trung gian, còn JSONL phục vụ theo dõi thực thi. Mặc định Extract giữ archive sau xử lý; khi bật `delete_archive_after_extract`, archive chỉ bị xóa nếu extraction `ok` và nguồn đã công bố vượt qua kiểm tra cache.
+
+### Thiết kế lược đồ và hợp đồng dữ liệu
+
+Pipeline nhiều module cần thống nhất tên trường, kiểu dữ liệu và ý nghĩa trạng thái để một công đoạn có thể đọc kết quả của công đoạn trước. Trong bản triển khai, hợp đồng dữ liệu (*Data Contract*) được thể hiện qua các quy định về lược đồ dữ liệu và các hàm validation: Discovery cung cấp ID và danh sách version; Download khởi tạo manifest; Extract bổ sung danh sách tệp và số đo vào manifest; References tạo các bản ghi cùng ID bài trích dẫn; Storage đối chiếu các thành phần đó. Không phải mọi điểm ghi đều gọi validator trước khi ghi, nên hợp đồng còn được kiểm tra ở bước cuối.
 
 Về mặt kỹ thuật, ba cấp lưu trữ phân tách ba loại ngữ cảnh: `run` lưu cấu hình, đầu vào và môi trường; `paper` giữ metadata cùng references của một bài; `version` giữ archive, nguồn và trạng thái riêng của từng bản nộp. Base ID nhận diện bài xuyên suốt pipeline, còn `versioned_id = <arxiv_id>v<N>` xác định chính xác bản được tải. Cấu trúc này hỗ trợ đối chiếu nhiều phiên bản mà không trộn tệp nguồn của chúng.
 
@@ -446,11 +461,11 @@ Về mặt kỹ thuật, ba cấp lưu trữ phân tách ba loại ngữ cảnh:
 | `pending` | Công đoạn chưa hoàn tất; chưa thể kết luận kết quả rỗng |
 | `failed` | Công đoạn thất bại; mã lỗi và báo cáo kiểm định hỗ trợ truy nguyên |
 
-Các quy ước này cho phép validator phân biệt thiếu dữ liệu với kết quả rỗng, giúp các module quyết định tái sử dụng kết quả, đồng thời hỗ trợ gỡ lỗi qua ID/version. [Ngữ cảnh trong `run.json`][run-record-code] hỗ trợ truy vết điều kiện thực nghiệm; các điều kiện resume cụ thể thuộc [mục 4.5](04_fault_tolerance.md).
+Các quy ước này cho phép validator phân biệt thiếu dữ liệu với kết quả rỗng, giúp các module quyết định tái sử dụng kết quả, đồng thời hỗ trợ gỡ lỗi qua ID/version. Ngữ cảnh trong `run.json` hỗ trợ truy vết điều kiện thực nghiệm; các điều kiện resume cụ thể thuộc [mục 4.5](04_fault_tolerance.md).
 
 Bản triển khai hiện sử dụng JSON cho bản ghi và JSONL cho nhật ký. Xét về kỹ thuật, cách tổ chức này thuận tiện để kiểm tra từng bài và trao đổi dữ liệu mà chưa cần dịch vụ cơ sở dữ liệu; đổi lại, truy vấn tổng hợp cần quét nhiều tệp và chưa có giao dịch chung giữa các bản ghi.
 
-### Schema nội bộ phục vụ Milestone 1
+### Lược đồ nội bộ phục vụ M1
 
 Metadata, manifest và references lưu kết quả thu thập; validation lưu kết quả kiểm tra. `run.json` cùng các nhật ký lưu ngữ cảnh vận hành. Chúng phục vụ pipeline M1, chưa phải bộ bảng bàn giao cuối. Các bảng dưới mô tả field nội bộ; một trường phải hiện diện không đồng nghĩa giá trị luôn khác `null`.
 
@@ -510,13 +525,13 @@ Việc lưu metadata vận hành bên cạnh corpus giúp hệ thống kiểm đ
 | `ref_submission_date` | Ngày từ `publicationDate` của S2 theo ISO-8601 hoặc `null`; không mặc định là ngày nộp arXiv |
 | `ref_s2_id` | ID Semantic Scholar của bài được trích dẫn hoặc `null` |
 
-References đã chuẩn hóa không bị loại chỉ vì thiếu arXiv ID. Trong [hàm chuẩn hóa hiện tại][references-normalize-code], `ref_submission_date` nhận `publicationDate` nếu S2 cung cấp, nếu không giữ `null`; ngày này không mặc định là ngày nộp arXiv; mục có `citedPaper = null` bị loại trước khi đến Storage. Storage kiểm tra những bản ghi đã nhận, không bổ sung lại các mục đó.
+References đã chuẩn hóa không bị loại chỉ vì thiếu arXiv ID. Trong hàm chuẩn hóa hiện tại, `ref_submission_date` nhận `publicationDate` nếu S2 cung cấp, nếu không giữ `null`; ngày này không mặc định là ngày nộp arXiv; mục có `citedPaper = null` bị loại trước khi đến Storage. Storage kiểm tra những bản ghi đã nhận, không bổ sung lại các mục đó.
 
-**Báo cáo kiểm định — `validation.json`.** Báo cáo gồm `arxiv_id`, `status` và `issues`; mỗi issue có `code`, `path`, `message`, `severity`. Đây là kết quả kiểm tra dữ liệu tại thời điểm thực hiện, không thay thế metadata hoặc manifest. `schema_version` được lưu ở [cấp cấu hình/run][run-record-code]; hiện chưa có cơ chế chuyển đổi giữa các phiên bản schema cho các bản ghi này.
+**Báo cáo kiểm định — `validation.json`.** Báo cáo gồm `arxiv_id`, `status` và `issues`; mỗi issue có `code`, `path`, `message`, `severity`. Đây là kết quả kiểm tra dữ liệu tại thời điểm thực hiện, không thay thế metadata hoặc manifest. `schema_version` được lưu ở cấp cấu hình/run; hiện chưa có cơ chế chuyển đổi giữa các phiên bản schema cho các bản ghi này.
 
 ### Luồng dữ liệu và kiểm định
 
-Sơ đồ phân định module tạo dữ liệu và bước Storage đọc, kiểm định dữ liệu. [`download_version()`][download-manifest-code] tạo manifest/archive, Extract cập nhật manifest và source, còn [hàm tích hợp References][references-hook-code] ghi references:
+Sơ đồ phân định module tạo dữ liệu và bước Storage đọc, kiểm định dữ liệu. `download_version()` tạo manifest/archive, Extract cập nhật manifest và source, còn hàm tích hợp References ghi references:
 
 ```text
 Discovery  ── ghi ──> metadata.json
@@ -536,13 +551,13 @@ store_paper() ── gọi ──> validate_paper() [chỉ đọc]
     └── ghi validation.json + log → báo kết quả cho pipeline
 ```
 
-[`validate_paper()`][validation-paper-code] chỉ đọc: kiểm tra định danh/schema, đối chiếu version, manifest, tệp nguồn, kích thước khi có số đo và references. Báo cáo ưu tiên `failed` khi có lỗi; nếu không, còn công đoạn đang chạy thì `running`, còn dữ liệu chưa thu thập thì `pending`, còn lại là `ok`. Cảnh báo và kết quả rỗng hợp lệ không tự làm báo cáo thất bại. Riêng extraction `partial`, dù manifest có thể hợp lệ kèm warning, kiểm tra trạng thái thu thập ở cấp publication còn tạo error `CORE_ASSETS_SKIPPED`, nên validation publication là `failed`. [`store_paper()`][storage-hook-code] ghi báo cáo và nhật ký, trả báo cáo khi `ok`, còn trạng thái khác ném `CrawlError` với mã `SCHEMA_ERROR`. Tiêu chí và mã issue chi tiết nằm ở [mục 4.6](04_fault_tolerance.md#m1-04-validation).
+`validate_paper()` chỉ đọc: kiểm tra định danh/schema, đối chiếu version, manifest, tệp nguồn, kích thước khi có số đo và references. Báo cáo ưu tiên `failed` khi có lỗi; nếu không, còn công đoạn đang chạy thì `running`, còn dữ liệu chưa thu thập thì `pending`, còn lại là `ok`. Cảnh báo và kết quả rỗng hợp lệ không tự làm báo cáo thất bại. Riêng extraction `partial`, dù manifest có thể hợp lệ kèm warning, kiểm tra trạng thái thu thập ở cấp publication còn tạo error `CORE_ASSETS_SKIPPED`, nên validation publication là `failed`. `store_paper()` ghi báo cáo và nhật ký, trả báo cáo khi `ok`, còn trạng thái khác ném `CrawlError` với mã `SCHEMA_ERROR`. Tiêu chí và mã issue chi tiết nằm ở [mục 4.6](04_fault_tolerance.md#m1-04-validation).
 
-[API đọc Storage][storage-api-code] còn cung cấp `load_metadata()`, `load_references()`, `load_manifest()` và `load_paper()` để nạp dữ liệu; hàm cuối trả các manifest theo khóa version nguyên. Các API `save_*` có kiểm tra và bảo vệ riêng, nhưng những điểm ghi của pipeline chính gọi trực tiếp `write_json_atomic()`, chưa dùng chúng làm chính sách ghi chung.
+API đọc Storage còn cung cấp `load_metadata()`, `load_references()`, `load_manifest()` và `load_paper()` để nạp dữ liệu; hàm cuối trả các manifest theo khóa version nguyên. Các API `save_*` có kiểm tra và bảo vệ riêng, nhưng những điểm ghi của pipeline chính gọi trực tiếp `write_json_atomic()`, chưa dùng chúng làm chính sách ghi chung.
 
-[`write_json_atomic()`][common-io-code] ghi JSON UTF-8 qua tệp tạm rồi `os.replace()` theo từng tệp; đây chưa phải giao dịch nhiều tệp hoặc bảo đảm bền vững tuyệt đối khi mất điện. [Nhật ký nghiệp vụ][business-log-code] dùng `stage`/`status`, còn [nhật ký phép đo][metrics-log-code] dùng `stage`/`event`; cả hai ghi nối tiếp từng đối tượng JSON UTF-8 trên một dòng. Chi tiết ghi nguyên tử, chống ghi đè và phục hồi được dẫn sang [mục 4.3–4.5](04_fault_tolerance.md).
+`write_json_atomic()` ghi JSON UTF-8 qua tệp tạm rồi `os.replace()` theo từng tệp; đây chưa phải giao dịch nhiều tệp hoặc bảo đảm bền vững tuyệt đối khi mất điện. Nhật ký nghiệp vụ dùng `stage`/`status`, còn nhật ký phép đo dùng `stage`/`event`; cả hai ghi nối tiếp từng đối tượng JSON UTF-8 trên một dòng. Chi tiết ghi nguyên tử, chống ghi đè và phục hồi được dẫn sang [mục 4.3–4.5](04_fault_tolerance.md).
 
-### Phân biệt với schema bàn giao toàn dự án
+### Phân biệt với lược đồ bàn giao toàn dự án
 
 Theo [yêu cầu chung của đồ án][course-project], dữ liệu được bàn giao cuối ở Milestone 3. Bộ bảng được xác định theo từng milestone:
 
@@ -559,22 +574,6 @@ Theo [yêu cầu chung của đồ án][course-project], dữ liệu được b�
 
 [Yêu cầu M2][course-parsing] quy định đầu ra phân tích cấu trúc; [M3][course-matching] quy định đối sánh và bàn giao dữ liệu dưới dạng Parquet phân mảnh. Pipeline M1 đang khảo sát chưa tạo `elements`, `hierarchy`, `bibtex`, `predictions` hoặc xuất sáu bảng Parquet. Manifest và báo cáo validation hỗ trợ chuẩn bị đầu vào cho các bước đó; `parse_status = pending` không làm M1 chưa hoàn tất, nhưng `ok` ở M1 cũng chưa chứng minh TeX/BibTeX phân tích được hoặc references đầy đủ. Giới hạn kiểm định được trình bày tại [mục 4.6](04_fault_tolerance.md#m1-04-validation).
 
-[extract-pipeline-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
-[extract-source-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
-[extract-tar-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
-[extract-cache-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/extract.py
-[schema-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/schema.py
-[storage-hook-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/storage.py
-[storage-api-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/storage.py
-[validation-records-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/validation.py
-[validation-paper-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/validation.py
-[common-io-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/utils/common.py
-[references-normalize-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/stages/references.py
-[download-manifest-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/downloader/http.py
-[references-hook-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py
-[business-log-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/utils/common.py
-[metrics-log-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/metrics.py
-[run-record-code]: https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m1/src/main.py
 [course-project]: https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/
 [course-crawling]: https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/crawling/
 [course-parsing]: https://hcmus-cs-ta.github.io/lab-book/intro-ds/statement/parsing/

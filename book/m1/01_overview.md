@@ -88,27 +88,45 @@ flowchart LR
 
 ## 1.4. Cấu trúc dữ liệu đầu ra
 
-Mỗi lần chạy ghi toàn bộ kết quả vào `experiments/<run_id>/`. Tên thư mục của một bài (`paper_key`) được tạo từ ID gốc bằng cách đổi `.` thành `-` và `/` thành `__`.
+Mỗi lần chạy ghi kết quả vào thư mục được xác định bởi `output_root` và `run_id`. Tên thư mục của một bài (`paper_key`) được tạo từ ID gốc bằng cách đổi `.` thành `-` và `/` thành `__`.
 
 ```text
-experiments/<run_id>/
-├── run.json                           # cấu hình, thời điểm chạy, run_status, cache_mode
-├── events.jsonl                       # nhật ký từng stage, mỗi bài kết thúc bằng một event "paper"
-├── metrics_events.jsonl               # số đo thời gian và tài nguyên
-├── tmp/<paper_key>/v<N>/source.archive  # tệp nén tạm của từng version
-└── papers/<paper_key>/
-    ├── metadata.json                  # kết quả discovery: tiêu đề, tác giả, danh sách version
-    ├── references.json                # trích dẫn thu thập từ Semantic Scholar
-    ├── validation.json                # báo cáo kiểm định của bài
-    └── versions/v<N>/
-        ├── manifest.json              # trạng thái tải/trích xuất, dung lượng, danh sách tệp giữ lại
-        ├── source_assets_audit.json   # inventory, quyết định lọc/chuyển đổi, checksum
-        ├── m1_source/                 # corpus M1: TeX/BibTeX gốc, kết quả BBL và BBL cần review
-        ├── original_assets/           # tài nguyên văn bản gốc được chọn
-        ├── recovery_provenance.json  # nguồn gốc và quyết định chuyển đổi
-        ├── recovery_compilation.json # thông tin compilation root khi có
-        └── source/                    # .tex/.bib dẫn xuất cho parser M2
+<output_root>/<run_id>/
+├── run.json
+├── events.jsonl
+├── metrics_events.jsonl
+├── papers/<paper_key>/
+│   ├── metadata.json
+│   ├── references.json
+│   ├── validation.json
+│   └── versions/v<N>/
+│       ├── manifest.json
+│       ├── source_assets_audit.json
+│       ├── m1_source/
+│       ├── original_assets/
+│       ├── recovery_provenance.json
+│       ├── recovery_compilation.json
+│       └── source/
+└── tmp/<paper_key>/v<N>/
+    └── source.archive
 ```
+
+| Thành phần | Nội dung |
+|:---|:---|
+| `run.json` | Cấu hình, danh sách ID, môi trường và trạng thái lần chạy |
+| `events.jsonl` | Nhật ký các công đoạn xử lý |
+| `metrics_events.jsonl` | Số đo thời gian, bộ nhớ và dung lượng đĩa |
+| `metadata.json`, `references.json`, `validation.json` | Siêu dữ liệu, tài liệu tham khảo và báo cáo kiểm định cấp bài báo |
+| `manifest.json` | Định danh, trạng thái và danh sách tệp của phiên bản |
+| `source_assets_audit.json` | Danh mục tài nguyên, quyết định lọc, chuyển đổi và mã kiểm tra toàn vẹn |
+| `m1_source/` | Kho dữ liệu M1 gồm TeX, BibTeX và dữ liệu BBL theo kết quả chuyển đổi |
+| `original_assets/` | Tài nguyên văn bản gốc được bảo toàn |
+| `recovery_provenance.json` | Thông tin nguồn gốc và quyết định chuyển đổi |
+| `recovery_compilation.json` | Thông tin tệp biên dịch gốc khi xác định được |
+| `source/` | Tệp dẫn xuất phục vụ phân tích M2 |
+| `source.archive` | Tệp nén nguồn được tải về |
+
+Đây là cấu trúc minh họa khi bảo toàn tài nguyên nguồn; các tệp phục hồi và thông tin biên dịch chỉ xuất hiện khi công đoạn tương ứng tạo ra chúng. Tên tệp nguồn bên trong mỗi thư mục phụ thuộc bài báo.
 
 `original_assets/` giữ tài nguyên văn bản được chọn với nội dung gốc; `m1_source/` là corpus để lưu trữ/thống kê M1; `source/` là đầu vào parser. Các tệp provenance/compilation chỉ hiện diện khi bước xử lý tương ứng tạo chúng.
 

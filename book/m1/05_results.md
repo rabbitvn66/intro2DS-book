@@ -15,8 +15,17 @@ kernelspec:
 
 # 5. Kết quả thu thập dữ liệu
 
-Thống kê được tính khi build từ JSON/CSV của từng range trong `data/corpus_results/`.
-Kết quả bao phủ bốn tập 5.000 ID; các tổng được tính từ cùng phạm vi dữ liệu của từng tập.
+Các thống kê được tổng hợp từ dữ liệu JSON và CSV của bốn thành viên. Phạm vi đánh giá gồm 20.000 ID được giao, chia thành bốn tập như sau:
+
+| MSSV | ID bắt đầu | ID kết thúc | Số ID |
+|:---|:---|:---|---:|
+| 24120027 | 2507.21659 | 2508.02871 | 5.000 |
+| 24120046 | 2507.11659 | 2507.16658 | 5.000 |
+| 24120058 | 2507.01659 | 2507.06658 | 5.000 |
+| 24120085 | 2505.15666 | 2505.20665 | 5.000 |
+| **Tổng cộng** | | | **20.000** |
+
+Các tổng được tính theo cùng phạm vi dữ liệu của từng tập; số ID được giao không đồng nghĩa với số bài thu thập thành công.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -31,9 +40,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from IPython.display import display
 ranges, pending = cr.load_ranges()
-print("Range có số liệu: " + ", ".join(r["member"] for r in ranges))
 if pending:
-    print("Range chưa có nguồn thống kê, không đưa vào tổng: " + ", ".join(pending))
+    print("Dải ID chưa có nguồn thống kê, không đưa vào tổng: " + ", ".join(pending))
 ```
 
 ## 5.1. Số bài và tỷ lệ hoàn tất thu thập nguồn

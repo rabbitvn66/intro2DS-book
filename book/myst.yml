@@ -10,7 +10,7 @@ project:
   github: https://github.com/qaztyhn/intro2DS
   toc:
     - file: index.md
-    - title: M1 — Thu thập dữ liệu
+    - title: Milestone 1 — Thu thập dữ liệu
       children:
         - file: m1/01_overview.md
         - file: m1/02_bounded_pipeline.md
@@ -19,7 +19,7 @@ project:
         - file: m1/05_results.md
         - file: m1/06_evaluation.md
         - file: m1/07_conclusion.md
-    - title: M2 — Phân tích và chuẩn hóa
+    - title: Milestone 2 — Phân tích và chuẩn hóa
       children:
         - file: m2/index.md
         - file: m2/07_profiling.md
@@ -31,7 +31,7 @@ project:
         - file: m2/08_results_qa.md
         - file: m2/09_performance.md
         - file: m2/10_conclusion.md
-    - title: M3 — Đối sánh tài liệu tham khảo
+    - title: Milestone 3 — Đối sánh tài liệu tham khảo
       children:
         - file: m3/index.md
         - file: m3/02_preprocessing.md

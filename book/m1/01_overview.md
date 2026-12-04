@@ -132,14 +132,12 @@ Mỗi lần chạy ghi kết quả vào thư mục được xác định bởi `
 
 Các trạng thái chung là `pending`, `running`, `ok`, `empty`, `failed`, `skipped`. Extraction còn có `partial` khi phải loại đường dẫn core không an toàn (`CORE_ASSETS_SKIPPED`); giữ diagnostics để M2 đánh giá phần nguồn còn dùng được. `empty` với `NO_TEX_SOURCE` biểu thị kết quả không có TeX, khác với tải lỗi hoặc chưa xử lý. `source_files` và `kept_source_bytes` trong manifest mô tả đầu vào parser ở `source/`, không phải tổng dung lượng của cả ba nhóm tài nguyên.
 
-## 1.5. Cấu trúc của báo cáo
+## 1.5. Bố cục báo cáo
 
-Báo cáo M1 gồm bảy chương:
-
-1. Tổng quan thu thập dữ liệu: mục tiêu, phạm vi, kiến trúc và cấu trúc dữ liệu đầu ra.
-2. Điều phối quy trình có giới hạn: chiến lược Three-Lane Bounded Concurrency.
-3. Các bước trong quy trình: xác định phiên bản, tải nguồn, trích xuất, thu thập tài liệu tham khảo và lưu trữ.
-4. Xử lý lỗi và tính nhất quán dữ liệu: thử lại, phân loại lỗi, ghi tệp nguyên tử, tiếp tục lần chạy và kiểm định.
-5. Kết quả thu thập dữ liệu: độ bao phủ, dung lượng, phân bố phiên bản và tài liệu tham khảo.
-6. Kiểm nghiệm và lựa chọn cấu hình thu thập: so sánh thời gian, bộ nhớ và chất lượng đầu ra.
-7. Kết luận và phạm vi sử dụng kho dữ liệu: tổng kết, giới hạn và điều kiện bàn giao.
+1. Tổng quan thu thập dữ liệu
+2. Điều phối quy trình có giới hạn
+3. Các bước xử lý
+4. Xử lý lỗi và tính nhất quán dữ liệu
+5. Kết quả thu thập dữ liệu
+6. Kiểm nghiệm và lựa chọn cấu hình thu thập
+7. Kết luận và phạm vi sử dụng kho dữ liệu

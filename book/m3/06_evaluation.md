@@ -256,7 +256,7 @@ tập dữ liệu. Tỷ lệ pair còn ID khác null dùng mẫu số là toàn 
 paper test, khác tỷ lệ entry được chọn che và khác Q có GT.
 
 (m3-06-robustness-post-train)=
-### 6.5.2. Robustness sau huấn luyện, 6 nhánh
+### 6.5.2. Độ bền sau huấn luyện với sáu nhánh che
 
 Khác với mục 6.5.1, thí nghiệm này **không huấn luyện lại**. Logistic Regression và
 LightGBM được fit **một lần** trên dữ liệu đủ đặc trưng, với cấu hình đã chọn ở
@@ -278,7 +278,7 @@ kết quả không phụ thuộc nhánh. Vì vậy, với seed 2026, mọi nhán
 đến từ lập luận trên code, không phải từ một phép so sánh danh sách. Đặt cột null trên
 bảng pairs tương đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`:
 test đi kèm script (`test_robustness_eval.py`) kiểm chứng điều này, và 27 ca test đều
-qua khi chạy lại trên code ở commit 222d1a4. GT, split, query, ứng viên và nhãn không
+qua khi chạy lại trên phiên bản mã nguồn đã kiểm định. GT, split, query, ứng viên và nhãn không
 đổi, và entry bị che vẫn nằm trong mẫu số MRR.
 
 ```{code-cell} python
@@ -432,7 +432,6 @@ fig.show()
 
 ```{code-cell} python
 :tags: [remove-input]
-from IPython.display import Markdown
 T = lambda branch, level, model: rb_results[branch][str(level)]["models"][model]["test"]["all"]["mrr_at_5"]
 LR, LG, TB = "logistic_regression", "lightgbm_ranker", "title_baseline"
 entries_q = rb_results["title"]["0.0"]["test_entries_in_Q"]
@@ -475,59 +474,20 @@ retrain_drop = min(retrained[k][m]["test"]["mrr_at_5"] - retrained[base_key][m][
                    for k in retrained for m in experiments["mask"]["models"])
 assert retrain_drop >= -1e-12, "retrained ID masking now lowers test MRR: rewrite the comparison with 6.5.1"
 assert rb["design"]["title_baseline_note"].count("ref_arxiv_id") == 1
-
-paragraphs = [
-    f"**Đọc kết quả.** Che sau huấn luyện: model fit một lần trên dữ liệu đủ, chỉ che entry valid/test, "
-    f"cùng tập entry cho mọi nhánh, seed {rb['metadata']['mask_seed']}. Che riêng tác giả hoặc arXiv ID "
-    f"gần như không đổi MRR@5 của hai model: |Δ| lớn nhất là {vn(biggest[0])} "
-    f"({mr.MODELS[biggest[3]]}, che {biggest[1]} ở mức {100*biggest[2]:.0f}%), tương đương khoảng "
-    f"{vn(biggest[0]/one_entry, 1)} entry tụt từ hạng 1 xuống hạng 2 (mỗi entry là 0,5/{entries_q} = "
-    f"{vn(one_entry)}). Title baseline không dùng hai nhóm này nên điểm không đổi.",
-
-    f"Che title thì hai model bền hơn title baseline nhiều. Ở mức {top*100:.0f}%, title baseline giảm từ "
-    f"{vn(T('title', 0.0, TB))} xuống {vn(T('title', top, TB))}, trong khi LR và LightGBM còn "
-    f"{vn(T('title', top, LR))} và {vn(T('title', top, LG))}, vì hai model còn các nhóm author, ID và year.",
-
-    f"Che kết hợp cho thấy các nhóm đặc trưng bù cho nhau. Ở mức {top*100:.0f}%, thiếu cả title và ID thì MRR@5 còn "
-    f"{vn(T('title+id', top, LR))} (LR) và {vn(T('title+id', top, LG))} (LightGBM), giảm thêm "
-    f"{vn(T('title', top, LR) - T('title+id', top, LR))} và {vn(T('title', top, LG) - T('title+id', top, LG))} so với "
-    f"chỉ che title. Thiếu cả title và author thì còn {vn(T('title+author', top, LR))} và "
-    f"{vn(T('title+author', top, LG))}. Thiếu cả ba nhóm, chỉ còn `year_diff`, `year_missing`, `candidate_count`, "
-    f"MRR@5 còn {vn(T('title+author+id', top, LR))} và {vn(T('title+author+id', top, LG))}. Trong dữ liệu này author "
-    f"là tín hiệu dự phòng lớn của title; ID là tín hiệu dự phòng nhỏ hơn và chỉ có ở một phần entry "
-    f"([mục 6.6](#m3-06-candidate-pool)).",
-
-    f"Thứ hạng của hai model đảo chiều theo loại thông tin bị mất. Khi chỉ mất title (nhánh title và title+id), "
-    f"LightGBM cao hơn LR ở cả {len(masked_levels)} mức che; khi mất cả title và author (nhánh title+author và "
-    f"title+author+id), LR cao hơn LightGBM ở cả {len(masked_levels)} mức. Tuy nhiên CI95 của hai model chồng nhau ở "
-    f"{sum(overlaps)}/{len(overlaps)} dòng của bảng và báo cáo không có CI cho hiệu cặp giữa hai model, nên chênh lệch "
-    f"này chưa có ý nghĩa thống kê (chưa kiểm định); hướng đảo chiều chỉ là quan sát. Giả thuyết, chưa kiểm chứng: "
-    f"LightGBM học các tương tác dựa vào title và author, nên khi cả hai là NaN cây đi theo nhánh mặc định mà model "
-    f"hầu như chưa gặp lúc train; LR thay giá trị thiếu bằng median "
-    f"([`SimpleImputer(strategy=\"median\")`](https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/model.py#L153)), "
-    f"nên trọng số tuyến tính của year và ID ổn định hơn.",
-
-    f"Ở mức 0, LR đạt {vn(T('id', 0.0, LR))}, nhỉnh hơn LightGBM {vn(T('id', 0.0, LG))}, dù LightGBM có CV cao hơn "
-    f"({vn(lg_cv)} so với {vn(lr_cv)}). Chênh lệch {vn(gap0)} nhỏ hơn mức một entry tụt từ hạng 1 xuống hạng 2 "
-    f"({vn(one_entry)}), nằm trong nhiễu; model được chọn theo CV vẫn giữ nguyên.",
-
-    f"Title baseline ở mức che {top*100:.0f}% đạt {vn(T('title', top, TB))}. Đây không phải tín hiệu học được: khi "
-    f"`title_similarity` là null, mọi ứng viên của entry đồng điểm và thứ hạng do quy tắc phá hòa theo "
-    f"`ref_arxiv_id` tăng dần quyết định. Điểm này gần kỳ vọng ngẫu nhiên giải tích {vn(random_all)} "
-    f"(đường nét đứt ở biểu đồ), chênh {vn(T('title', top, TB) - random_all)}; chênh lệch này chưa được kiểm định.",
-
-    f"So với mục 6.5.1, che ID có huấn luyện lại cũng không làm giảm test MRR của hai model (Δ nhỏ nhất so với không "
-    f"che là {vn(retrain_drop)}). Hai kiểu che cùng chỉ ra rằng ID không phải nguồn chính của điểm cao, nhưng trả lời "
-    f"hai câu hỏi khác nhau: mục 6.5.1 hỏi model tốt đến đâu nếu cả quy trình train được làm trên dữ liệu thiếu ID, "
-    f"còn mục 6.5.2 hỏi một model đã train với ID chịu được bao nhiêu khi suy luận thiếu ID.",
-
-    f"**Giới hạn.** Test chỉ có {summary['test_papers']} paper và {entries_q} entry, nên các CI ở trên rộng khi che "
-    f"nhiều. Nhãn auto được sinh bằng luật dùng chính title, author, ID và năm ([chương 3](03_labelling.md)), nên điểm "
-    f"của entry auto vừa phản ánh độ bền của model vừa phản ánh mức khớp với luật. Mỗi ô là một lần chạy với một seed "
-    f"che. Chưa làm thí nghiệm train lại khi che title hoặc author; nhóm không chạy thí nghiệm này vì thời gian.",
-]
-display(Markdown("\n\n".join(paragraphs)))
 ```
+
+**Đọc kết quả:** Trong phép che sau huấn luyện, mỗi mô hình được huấn luyện một lần trên dữ liệu đủ đặc trưng, sau đó che thông tin của cùng tập mục tài liệu tham khảo ở tập kiểm định và kiểm tra cho mọi nhánh, với hạt giống ngẫu nhiên 2026. Che riêng tác giả hoặc arXiv ID gần như không làm thay đổi MRR@5 của hai mô hình; độ lệch tuyệt đối lớn nhất là 0,0042 (Logistic Regression, che tác giả ở mức 100%). Phương pháp cơ sở dựa trên tiêu đề không sử dụng hai nhóm thông tin này nên điểm không đổi.
+
+Khi che tiêu đề ở mức 100%, điểm của phương pháp cơ sở giảm từ 0,9938 xuống 0,0443, trong khi Logistic Regression và LightGBM Ranker lần lượt đạt 0,9419 và 0,9698 nhờ các thông tin còn lại về tác giả, ID và năm.
+
+Che kết hợp cho thấy các nhóm đặc trưng có thể bù đắp cho nhau. Ở mức 100%, khi thiếu cả tiêu đề và ID, MRR@5 còn 0,9218 và 0,9606, giảm thêm 0,0201 và 0,0092 so với chỉ che tiêu đề. Khi thiếu cả tiêu đề và tác giả, điểm còn 0,4679 và 0,4247. Khi thiếu cả ba nhóm, chỉ còn `year_diff`, `year_missing` và `candidate_count`; điểm còn 0,3018 và 0,2586. Tác giả là nguồn thông tin dự phòng quan trọng hơn ID trong dữ liệu này; xem [mục 6.6](#m3-06-candidate-pool).
+
+LightGBM Ranker có điểm cao hơn Logistic Regression khi che tiêu đề hoặc tiêu đề kết hợp ID, còn Logistic Regression có điểm cao hơn khi đồng thời che tiêu đề và tác giả. Tuy nhiên, các khoảng tin cậy 95% chồng lấp; chưa có kiểm định cho chênh lệch giữa hai mô hình, nên đây chỉ là quan sát trên tập kiểm tra. Một giả thuyết chưa được kiểm chứng là cách xử lý giá trị thiếu và tương tác giữa các đặc trưng của hai mô hình dẫn đến khác biệt này. Khi không che, Logistic Regression có điểm kiểm tra nhỉnh hơn LightGBM Ranker, nhưng LightGBM Ranker có điểm kiểm định chéo cao hơn; quyết định chọn mô hình vẫn dựa trên kiểm định chéo, không dựa vào điểm kiểm tra.
+
+Khi che hoàn toàn tiêu đề, các ứng viên đồng điểm của phương pháp cơ sở được sắp theo `ref_arxiv_id` tăng dần. Điểm 0,0443 gần kỳ vọng ngẫu nhiên giải tích thể hiện trên biểu đồ, không phải tín hiệu đã học. So với mục 6.5.1, cả hai cách che ID (huấn luyện lại và che sau huấn luyện) đều cho thấy ID không phải nguồn chính của điểm cao, nhưng trả lời hai câu hỏi khác nhau về độ bền.
+
+**Giới hạn:** Tập kiểm tra chỉ gồm tám bài báo và 399 mục có nhãn đúng. Khoảng tin cậy rộng hơn khi che nhiều nhóm thông tin. Nhãn tự động được sinh từ luật dùng tiêu đề, tác giả, ID và năm, nên điểm trên nhóm nhãn tự động còn phản ánh mức độ phù hợp với luật. Mỗi ô kết quả ứng với một hạt giống ngẫu nhiên; chưa thực hiện huấn luyện lại khi che tiêu đề hoặc tác giả.
+
 
 (m3-06-candidate-pool)=
 ## 6.6. Candidate pool và các entry chưa đứng đầu
@@ -600,16 +560,8 @@ trừ từ báo cáo, không phải một lần chạy lại không có thí ngh
 Ablation LightGBM ở mục 6.4 là lần chạy riêng ngoài gói `model_r2`, mất 9,8 phút
 (589,2 s, gồm 79,5 s fit tham chiếu); thời gian này không cộng vào wall của gói.
 
-```{code-cell} python
-:tags: [remove-input]
-rb_seconds = rb["metadata"]["total_seconds"]
-rb_fit = {name: rb["models"][name]["fit_seconds"] for name in ("logistic_regression", "lightgbm_ranker")}
-display(Markdown(
-    f"Robustness sau huấn luyện ([mục 6.5.2](#m3-06-robustness-post-train)) cũng là lần chạy riêng ngoài gói "
-    f"`model_r2`, mất khoảng {vn(rb_seconds/60, 1)} phút ({vn(rb_seconds, 1)} s theo `metadata.total_seconds`, tính từ "
-    f"lúc bắt đầu fit lại, chưa gồm đọc input; trong đó fit lại LR {vn(rb_fit['logistic_regression'], 1)} s và LightGBM "
-    f"{vn(rb_fit['lightgbm_ranker'], 1)} s). Thời gian này không cộng vào wall của gói."))
-```
+Thí nghiệm độ bền sau huấn luyện ([mục 6.5.2](#m3-06-robustness-post-train)) là một lần chạy riêng ngoài gói `model_r2`, mất khoảng 0,8 phút (46,9 giây theo `metadata.total_seconds`, tính từ lúc bắt đầu huấn luyện lại, chưa gồm đọc đầu vào). Trong đó, Logistic Regression mất 11,0 giây và LightGBM Ranker mất 14,5 giây để huấn luyện lại. Thời gian này không được cộng vào tổng thời gian thực chạy của gói.
+
 
 Report ghi môi trường Linux trên WSL2; RAM trong
 bảng là dung lượng hệ điều hành của môi trường chạy nhìn thấy. Số đo này có

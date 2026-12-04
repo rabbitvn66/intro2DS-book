@@ -193,6 +193,26 @@ for r in ranges:
                  f"({dots(result['sum_pass_before'])}) trừ {len(overlap['publications'])} bài trùng giữa các lượt "
                  f"({dots(result['dropped_before'])}); số của {len(overlap['publications'])} bài này lấy từ lần chạy lại "
                  f"ở cùng commit <code>{html.escape(next(iter(commits))[:7])}</code>.")
+for r in ranges:
+    volume_file = r["m2"].get("bibtex_volume_file")
+    if not volume_file:
+        continue
+    volume = json.loads((cr.DATA / volume_file).read_text(encoding="utf-8"))
+    above, top = volume["above_threshold"], volume["top_publications"]
+    others = [x["m2"]["bibtex_after"] for x in ranges if x is not r]
+    ratios = [r["m2"]["bibtex_after"] / n for n in others]
+    comma = lambda x, d=1: f"{x:.{d}f}".replace(".", ",")
+    assert volume["rows"] == r["m2"]["bibtex_after"] and volume["duplicate_key_rows"] == 0
+    assert all((t["largest_source_bib_bytes"] or 0) > 10e6 for t in top), "top publications no longer ship a very large .bib"
+    sizes = [t["largest_source_bib_bytes"] / 1e6 for t in top]
+    notes.append(f"Số BibTeX sau dedup của range {html.escape(r['member'])} ({dots(volume['rows'])}) gấp khoảng "
+                 f"{comma(min(ratios))}–{comma(max(ratios))} lần các range khác vì phần lớn dòng đến từ một nhóm nhỏ bài: "
+                 f"{above['publications']} bài ({comma(100*above['share_of_publications_with_rows'])}% số bài có dòng BibTeX) "
+                 f"có hơn {dots(volume['threshold'])} entry và chiếm {comma(100*above['share_of_rows'])}% số dòng, trong khi "
+                 f"trung vị là {comma(volume['entries_per_publication']['median'], 0)} entry mỗi bài. {len(top)} bài lớn nhất "
+                 f"có {dots(top[-1]['entries'])}–{dots(top[0]['entries'])} entry và đều đi kèm file <code>.bib</code> khoảng "
+                 f"{comma(min(sizes), 0)} MB trong nguồn. Đây là dữ liệu theo đúng code M2, không phải lỗi gộp: "
+                 f"có {volume['duplicate_key_rows']} dòng trùng khóa (arxiv_id, citation_key).")
 display(HTML("".join(f"<p>{note}</p>" for note in notes)))
 ```
 

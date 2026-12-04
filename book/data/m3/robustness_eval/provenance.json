@@ -17,13 +17,19 @@
   "seed": 2026,
   "mask_seed": 2026,
   "source_experiments_sha256": "e935411df20f25c2adf5ad19a1b262d736f46f3654e315884b9ff94f30efc438",
-  "source_experiments_note": "the run read experiments.json of package model_r1; the Book publishes model_r2, identical after removing metadata.run_at",
+  "source_experiments_note": "the SHA-256 above is that of the experiments.json the run read; it need not equal the SHA-256 of the Book's experiments.json. What the export verified is that the reference numbers match the Book's file: level-0 valid and test MRR@5, test CI95 and the chosen configuration of each model (see checks_before_export)",
   "checks_before_export": {
     "status": "ok",
     "level0_equals_book_experiments_json": [
       "title_baseline",
       "logistic_regression",
       "lightgbm_ranker"
+    ],
+    "compared_with_book_experiments_json": [
+      "valid_mrr_at_5",
+      "test_mrr_at_5",
+      "test_ci95",
+      "chosen configuration"
     ],
     "masked_entries_per_level": {
       "0.0": 0,

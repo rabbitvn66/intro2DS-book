@@ -147,7 +147,8 @@
       "scope": "Read-only QA of unchanged checksum-verified merged Parquet and publication/version diagnostics; no parser rerun or semantic full-text manual audit.",
       "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc"
     },
-    "bibtex_before_file": "evidence/24120085_bibtex_before.json"
+    "bibtex_before_file": "evidence/24120085_bibtex_before.json",
+    "bibtex_volume_file": "evidence/24120085_bibtex_volume.json"
   },
   "coverage_file": "24120085_papers.csv",
   "versions_file": "24120085_versions.csv",

@@ -47,6 +47,16 @@ def validate(root):
             assert not m2.get("unavailable_measurements", {}).get("bibtex_before")
             evidence = next(e for e in d["evidence"]["m2"] if e.get("file") == m2["bibtex_before_file"])
             assert evidence["sha256"] == hashlib.sha256((root / m2["bibtex_before_file"]).read_bytes()).hexdigest()
+        if m2.get("bibtex_volume_file"):
+            volume = json.loads((root / m2["bibtex_volume_file"]).read_text(encoding="utf-8"))
+            assert volume["member"] == d["member"] and volume["rows"] == m2["bibtex_after"]
+            published = {e["name"]: e["sha256"] for e in d["evidence"]["m2"] if e.get("name") == "bibtex.parquet"}
+            assert volume["source"]["sha256"] == published["bibtex.parquet"], "volume evidence read another bibtex table"
+            above = volume["above_threshold"]
+            assert above["rows"] <= volume["rows"] and above["publications"] <= volume["publications_with_rows"]
+            assert volume["publications_with_rows"] + volume["publications_without_rows"] == d["expected_publications"]
+            assert [t["entries"] for t in volume["top_publications"]] == sorted((t["entries"] for t in volume["top_publications"]), reverse=True)
+            assert volume["top_publications"][0]["entries"] == volume["entries_per_publication"]["max"]
         assert 0 <= m2["citation_found"] <= m2["citation_total"]
         if m2.get("version_status_file"):
             with (root / m2["version_status_file"]).open(encoding="utf-8") as stream:

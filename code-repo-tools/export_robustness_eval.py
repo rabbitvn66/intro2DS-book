@@ -12,7 +12,7 @@ failed condition:
 
 * unmasked (level 0) test MRR@5 of the title baseline, Logistic Regression and
   LightGBM equals the Book's ``experiments.json`` (and, rounded to four decimals,
-  0.9938 / 0.9958 / 0.9954); level-0 valid MRR@5 as well;
+  0.9938 / 0.9958 / 0.9954); level-0 valid MRR@5 and the test CI95 as well;
 * the number of masked test entries is 0 / 109 / 200 / 399 out of 399 at levels
   0 / 0.25 / 0.5 / 1 in every branch, and the title baseline gives the same MRR in
   every branch that masks the title (same entries masked);
@@ -87,8 +87,11 @@ inference. It does not measure what a model would learn if it were trained on ma
 `provenance.json` lists the SHA-256 of the source file, of the published file and of the
 two scripts. The published file differs from the source only in that
 `source.experiments_json` and `source.model_input` (local absolute paths) are set to null.
-The run read `experiments.json` of package `model_r1`; the Book publishes `model_r2`, whose
-`experiments.json` is identical after removing `metadata.run_at`.
+The export script checked the run against the Book's `experiments.json` before writing: level-0
+valid and test MRR@5 and the test CI95 of the title baseline, Logistic Regression and LightGBM, and
+the chosen configuration of both models (LR `C=1`; LightGBM `n_estimators=100`, `num_leaves=8`,
+`min_child_samples=5`) all match. The SHA-256 of the `experiments.json` the run read is kept in
+`provenance.json` (`source_experiments_sha256`) and need not equal that of the Book's file.
 Files are kept with LF line endings (`.gitattributes`) so the checksums are stable.
 """
 
@@ -132,6 +135,10 @@ def check(run: dict, experiments: dict) -> dict:
                 got = results[branch]["0.0"]["models"][model][part]["all"]["mrr_at_5"]
                 if not close(got, want):
                     problems.append(f"{branch} level 0 {model} {part}: {got} != experiments.json {want}")
+        ci = results["id"]["0.0"]["models"][model]["test"]["all"]["ci95"]
+        for edge in ("low", "high"):
+            if not close(ci[edge], book["test"]["ci95"][edge]):
+                problems.append(f"level 0 test ci95 {edge} {model}: {ci[edge]} != experiments.json {book['test']['ci95'][edge]}")
         got = results["id"]["0.0"]["models"][model]["test"]["all"]["mrr_at_5"]
         if round(got, 4) != EXPECTED_UNMASKED_4DP[model]:
             problems.append(f"level 0 test {model}: {got:.4f} != expected {EXPECTED_UNMASKED_4DP[model]}")
@@ -193,6 +200,7 @@ def check(run: dict, experiments: dict) -> dict:
     return {
         "status": "ok",
         "level0_equals_book_experiments_json": ["title_baseline", "logistic_regression", "lightgbm_ranker"],
+        "compared_with_book_experiments_json": ["valid_mrr_at_5", "test_mrr_at_5", "test_ci95", "chosen configuration"],
         "masked_entries_per_level": EXPECTED_MASKED,
         "masked_columns_per_branch": EXPECTED_COLUMNS,
         "same_masked_entries_argument": ("masking.is_masked hashes (arxiv_id, citation_key, seed) and compares it with a "
@@ -247,8 +255,10 @@ def main() -> None:
         "seed": run["metadata"]["seed"],
         "mask_seed": run["metadata"]["mask_seed"],
         "source_experiments_sha256": run["source"]["experiments_sha256"],
-        "source_experiments_note": ("the run read experiments.json of package model_r1; the Book publishes model_r2, "
-                                    "identical after removing metadata.run_at"),
+        "source_experiments_note": ("the SHA-256 above is that of the experiments.json the run read; it need not equal the "
+                                    "SHA-256 of the Book's experiments.json. What the export verified is that the reference numbers "
+                                    "match the Book's file: level-0 valid and test MRR@5, test CI95 and the chosen configuration of "
+                                    "each model (see checks_before_export)"),
         "checks_before_export": checks,
     }
     (args.out / "provenance.json").write_text(json.dumps(provenance, indent=2, ensure_ascii=False) + "\n",

@@ -195,8 +195,6 @@ storage và validation. Các range được đối chiếu với cùng phạm vi
 chính sách cache. Ô chưa có phép đo được giữ trống trong bảng và biểu đồ.
 Dấu **≈** nhận diện giá trị ước lượng theo tỷ lệ, được phân biệt với số đo độc lập.
 
-Range 24120085 được đo trên WSL2 (máy cá nhân, 16 CPU, 9,7 GiB RAM). Đĩa cực đại là chặn dưới, không tính file tạm.
-
 ### 5.5.1. Thời gian toàn range, discovery và theo bài
 
 Trung bình giây/bài bằng wall time chia 5.000 ID được giao, gồm cả các ID kết

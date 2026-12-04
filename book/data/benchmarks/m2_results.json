@@ -83,7 +83,7 @@
    "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
    "measurement_scope": "processing_export_merge_validation_checksum",
    "configuration": {
-    "runtime": "WSL2",
+    "runtime": "Google Colab",
     "accelerator": "CPU"
    },
    "reported_values": {

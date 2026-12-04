@@ -116,7 +116,7 @@
    "discovery_scope": "sum_of_completed_discovery_operations_including_retries",
    "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
    "configuration": {
-    "runtime": "WSL2",
+    "runtime": "Google Colab",
     "accelerator": "CPU"
    },
    "reported_values": {

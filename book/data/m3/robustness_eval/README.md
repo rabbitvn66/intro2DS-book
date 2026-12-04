@@ -31,6 +31,9 @@ inference. It does not measure what a model would learn if it were trained on ma
 `provenance.json` lists the SHA-256 of the source file, of the published file and of the
 two scripts. The published file differs from the source only in that
 `source.experiments_json` and `source.model_input` (local absolute paths) are set to null.
-The run read `experiments.json` of package `model_r1`; the Book publishes `model_r2`, whose
-`experiments.json` is identical after removing `metadata.run_at` (see `reproducibility.json`).
+The export script checked the run against the Book's `experiments.json` before writing: level-0
+valid and test MRR@5 and the test CI95 of the title baseline, Logistic Regression and LightGBM, and
+the chosen configuration of both models (LR `C=1`; LightGBM `n_estimators=100`, `num_leaves=8`,
+`min_child_samples=5`) all match. The SHA-256 of the `experiments.json` the run read is kept in
+`provenance.json` (`source_experiments_sha256`) and need not equal that of the Book's file.
 Files are kept with LF line endings (`.gitattributes`) so the checksums are stable.

@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "member": "24120085",
+  "method": "BibTeX entries before cross-version dedup = sum of the five pass totals minus the before-dedup counts of the 7 publications that two passes both parsed, taken from the pass that the merged table does not keep. Those counts come from re-running M2 for these publications only, at the code commit of the original pass and on the same M1 run directory; the re-run was accepted only after its per-publication rows after dedup, version counts and statuses matched the original pass, and after the same subtraction on the after-dedup totals reproduced the row count of the merged table.",
+  "formula": {
+    "before": "7270779 - 579 = 7270200",
+    "after_cross_check": "4339220 - 348 = 4338872 = merged bibtex rows (4338872)"
+  },
+  "passes": [
+    {
+      "label": "selected_r1",
+      "directory": "m2_selected/selected_r1",
+      "publications": 507,
+      "bibtex_before": 40541,
+      "bibtex_after": 28284,
+      "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+      "git_dirty": false,
+      "m1_run_dir_name": "M1_selected_24120085_b",
+      "qa_report_sha256": "cdaa207bfbd6c807fb92f5d9d93c8d6e4beaebed4df4b7606d25621dd974ff12",
+      "benchmark_sha256": "4e918d7d96baca7bf6bdbcd82caf608958154b9be52e339f6b9f854f84301efe"
+    },
+    {
+      "label": "autoreserve_r1",
+      "directory": "m2_autoreserve/autoreserve_r1",
+      "publications": 100,
+      "bibtex_before": 6778,
+      "bibtex_after": 5207,
+      "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+      "git_dirty": false,
+      "m1_run_dir_name": "M1_autoreserve_24120085",
+      "qa_report_sha256": "be51651dbe5bafcb775e80d9d35d3aa586577e23ed2d01ae1e4c7d12290e9b35",
+      "benchmark_sha256": "594e29d68f4d0007fc8b4ed46002307b66cf4cfb19af517697e6af283626aa29"
+    },
+    {
+      "label": "manual15_r2",
+      "directory": "m2_manual15/manual15_r2",
+      "publications": 15,
+      "bibtex_before": 1095,
+      "bibtex_after": 769,
+      "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+      "git_dirty": false,
+      "m1_run_dir_name": "M1_manual15_24120085_v2",
+      "qa_report_sha256": "331fad9f1b0466a2e714b2ec25bf87a27687f5c9d30924c3aa63a51a7291372a",
+      "benchmark_sha256": "878ab24721cf89e68c8e21f36d653392dd31dc356ecc2db11f37a88ae2ff31ac"
+    },
+    {
+      "label": "rest_r1",
+      "directory": "m2_rest/rest_r1",
+      "publications": 3001,
+      "bibtex_before": 5361498,
+      "bibtex_after": 3013359,
+      "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+      "git_dirty": false,
+      "m1_run_dir_name": "M1_rest_24120085",
+      "qa_report_sha256": "986763fd7e6a5554f91b25e105092c02c627918aa959938e4a3b90cd0dcfea11",
+      "benchmark_sha256": "0729bc95a62198b70470e50c4b5ecb4de90e28cffe947c968faebecb30416fd4"
+    },
+    {
+      "label": "rest_d1_r1",
+      "directory": "m2_rest_d1/rest_d1_r1",
+      "publications": 1384,
+      "bibtex_before": 1860867,
+      "bibtex_after": 1291601,
+      "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+      "git_dirty": false,
+      "m1_run_dir_name": "M1_rest_d1_24120085",
+      "qa_report_sha256": "da619a1935d027577f3bb5cec5508c8a3719c098ff5efd7b6d01e00b407bd599",
+      "benchmark_sha256": "32f9ac23fb24e8f23b3097ea1b15871e7dd52b46b49c6aa77719083a6985be5b"
+    }
+  ],
+  "overlap": {
+    "publications": [
+      "2505.16154",
+      "2505.16220",
+      "2505.16539",
+      "2505.17828",
+      "2505.19584",
+      "2505.19595",
+      "2505.20441"
+    ],
+    "kept_run": [
+      "manual15_r2"
+    ],
+    "dropped_runs": [
+      "selected_r1"
+    ],
+    "per_publication": [
+      {
+        "arxiv_id": "2505.16154",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 38,
+        "bibtex_after": 38,
+        "versions": 1,
+        "version_statuses": [
+          "ok"
+        ],
+        "rows_in_dropped_run_table": 38,
+        "rows_in_merged_table": 38,
+        "same_versions_and_statuses_as_kept_run": true
+      },
+      {
+        "arxiv_id": "2505.16220",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 36,
+        "bibtex_after": 35,
+        "versions": 1,
+        "version_statuses": [
+          "ok"
+        ],
+        "rows_in_dropped_run_table": 35,
+        "rows_in_merged_table": 35,
+        "same_versions_and_statuses_as_kept_run": true
+      },
+      {
+        "arxiv_id": "2505.16539",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 61,
+        "bibtex_after": 61,
+        "versions": 1,
+        "version_statuses": [
+          "partial"
+        ],
+        "rows_in_dropped_run_table": 61,
+        "rows_in_merged_table": 61,
+        "same_versions_and_statuses_as_kept_run": true
+      },
+      {
+        "arxiv_id": "2505.17828",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 130,
+        "bibtex_after": 66,
+        "versions": 2,
+        "version_statuses": [
+          "ok",
+          "ok"
+        ],
+        "rows_in_dropped_run_table": 66,
+        "rows_in_merged_table": 66,
+        "same_versions_and_statuses_as_kept_run": true
+      },
+      {
+        "arxiv_id": "2505.19584",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 132,
+        "bibtex_after": 69,
+        "versions": 2,
+        "version_statuses": [
+          "partial",
+          "partial"
+        ],
+        "rows_in_dropped_run_table": 69,
+        "rows_in_merged_table": 69,
+        "same_versions_and_statuses_as_kept_run": true
+      },
+      {
+        "arxiv_id": "2505.19595",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 76,
+        "bibtex_after": 38,
+        "versions": 2,
+        "version_statuses": [
+          "ok",
+          "ok"
+        ],
+        "rows_in_dropped_run_table": 38,
+        "rows_in_merged_table": 38,
+        "same_versions_and_statuses_as_kept_run": true
+      },
+      {
+        "arxiv_id": "2505.20441",
+        "dropped_run": "selected_r1",
+        "kept_run": "manual15_r2",
+        "bibtex_before": 106,
+        "bibtex_after": 41,
+        "versions": 3,
+        "version_statuses": [
+          "partial",
+          "partial",
+          "ok"
+        ],
+        "rows_in_dropped_run_table": 41,
+        "rows_in_merged_table": 41,
+        "same_versions_and_statuses_as_kept_run": true
+      }
+    ],
+    "reruns": [
+      {
+        "dropped_run": "selected_r1",
+        "git_sha": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
+        "git_dirty": false,
+        "m1_run_dir_name": "M1_selected_24120085_b",
+        "ids_sha256": "6a851dcd7d2b614ffe7f9336407dca98c752f22650f794611fc26f76cdb453e6",
+        "publications": 7,
+        "qa_report_sha256": "d6ec256813a503e768780336e91517a46208255bc6065869423646e82f35c946",
+        "benchmark_sha256": "ccef2cdc1a8cef1165690f6a6d2063556852017b6b14017e1ffd2e5e53eede95",
+        "record_sha256": "ab5fd7c7a39cd08e4ddcaec1dde1207887ddd133facfd5a25913b533a6cca15e"
+      }
+    ]
+  },
+  "result": {
+    "bibtex_before": 7270200,
+    "bibtex_after_merged": 4338872,
+    "sum_pass_before": 7270779,
+    "sum_pass_after": 4339220,
+    "dropped_before": 579,
+    "dropped_after": 348
+  },
+  "inputs_sha256": {
+    "merge_report.json": "06fce8704168c688d39b7676642bb1e05dcaf57651c1777d0f58f6f4f2cb95c0"
+  },
+  "scope": "Counts only; no publication text. The re-run outputs are not kept."
+}

@@ -3,11 +3,11 @@
   "milestone": "m1",
   "environment": "Google Colab CPU",
   "runs": [
-    {
+        {
       "member": "24120027",
       "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null
+      "wall_seconds": 41400,
+      "rss_peak_bytes": 62914560
     },
     {
       "member": "24120046",

@@ -6,9 +6,9 @@
     {
       "member": "24120027",
       "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null,
-      "output_bytes": null
+      "wall_seconds": 7747.447258064517,
+      "rss_peak_bytes": 2684354560,
+      "output_bytes": 578780021
     },
     {
       "member": "24120046",

@@ -195,6 +195,8 @@ storage và validation. Các range được đối chiếu với cùng phạm vi
 chính sách cache. Ô chưa có phép đo được giữ trống trong bảng và biểu đồ.
 Dấu **≈** nhận diện giá trị ước lượng theo tỷ lệ, được phân biệt với số đo độc lập.
 
+Riêng range 24120085 được đo trên WSL2 (máy cá nhân, 16 CPU, 9,7 GiB RAM), không phải Colab. Range này được thu thập qua nhiều lượt chạy nối tiếp; mỗi ID tính một lần theo lượt có dữ liệu trong corpus cuối. Wall time và discovery là tổng thời gian các stage của các lượt đó, nên được đánh dấu ≈. RAM chỉ lấy từ các lượt có ghi tổng kết tài nguyên, và đĩa cực đại là chặn dưới.
+
 ### 5.5.1. Thời gian toàn range, discovery và theo bài
 
 Trung bình giây/bài bằng wall time chia 5.000 ID được giao, gồm cả các ID kết

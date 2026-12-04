@@ -1,85 +1,146 @@
 {
-  "schema_version": 2,
-  "milestone": "m2",
-  "environment": "Google Colab CPU",
-  "runs": [
-    {
-      "member": "24120027",
-      "input_count": 5000,
-      "wall_seconds": 7747.447258064517,
-      "rss_peak_bytes": 2684354560,
-      "output_bytes": 531977026,
-      "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
-      "output_provenance": {
-        "source_file": "data/benchmarks/m2_output_sizes.json",
-        "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
-      }
-    },
-    {
-      "member": "24120046",
-      "input_count": 5000,
-      "wall_seconds": 9568,
-      "rss_peak_bytes": 2974264852,
-      "output_bytes": 510164952,
-      "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
-      "output_provenance": {
-        "source_file": "data/benchmarks/m2_output_sizes.json",
-        "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
-      },
-      "measurement_scope": "processing_export_merge_validation_checksum",
-      "configuration": {
-        "runtime": "Google Colab",
-        "accelerator": "CPU"
-      },
-      "reported_values": {
-        "source": "user_confirmation",
-        "wall_time_hms": "02:39:28",
-        "rss_peak_value": 2.77,
-        "rss_peak_unit": "GiB"
-      },
-      "stages": {
-        "end_to_end": {
-          "scope": "processing_export_merge",
-          "wall_seconds": 9518,
-          "rss_peak_bytes": 1857573356,
-          "reported_values": {
-            "wall_time_hms": "02:38:38",
-            "rss_peak_value": 1.73,
-            "rss_peak_unit": "GiB"
-          }
-        }
-      }
-    },
-    {
-      "member": "24120058",
-      "input_count": 5000,
-      "wall_seconds": 7884,
-      "rss_peak_bytes": 2899102925,
-      "output_bytes": 503751147,
-      "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
-      "output_provenance": {
-        "source_file": "data/benchmarks/m2_output_sizes.json",
-        "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
-      },
-      "configuration": {
-        "runtime": "Google Colab",
-        "accelerator": "CPU"
-      },
-      "reported_values": {
-        "source": "user_confirmation",
-        "wall_time_value": 2.19,
-        "wall_time_unit": "hours",
-        "approximate": true,
-        "rss_peak_value": 2.7,
-        "rss_peak_unit": "GiB"
-      }
-    },
-    {
-      "member": "24120085",
-      "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null,
-      "output_bytes": null
+ "schema_version": 2,
+ "milestone": "m2",
+ "environment": "Google Colab CPU",
+ "runs": [
+  {
+   "member": "24120027",
+   "input_count": 5000,
+   "wall_seconds": 7747.447258064517,
+   "rss_peak_bytes": 2684354560,
+   "output_bytes": 531977026,
+   "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+   "output_provenance": {
+    "source_file": "data/benchmarks/m2_output_sizes.json",
+    "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
+   }
+  },
+  {
+   "member": "24120046",
+   "input_count": 5000,
+   "wall_seconds": 9568,
+   "rss_peak_bytes": 2974264852,
+   "output_bytes": 510164952,
+   "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+   "output_provenance": {
+    "source_file": "data/benchmarks/m2_output_sizes.json",
+    "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
+   },
+   "measurement_scope": "processing_export_merge_validation_checksum",
+   "configuration": {
+    "runtime": "Google Colab",
+    "accelerator": "CPU"
+   },
+   "reported_values": {
+    "source": "user_confirmation",
+    "wall_time_hms": "02:39:28",
+    "rss_peak_value": 2.77,
+    "rss_peak_unit": "GiB"
+   },
+   "stages": {
+    "end_to_end": {
+     "scope": "processing_export_merge",
+     "wall_seconds": 9518,
+     "rss_peak_bytes": 1857573356,
+     "reported_values": {
+      "wall_time_hms": "02:38:38",
+      "rss_peak_value": 1.73,
+      "rss_peak_unit": "GiB"
+     }
     }
-  ]
+   }
+  },
+  {
+   "member": "24120058",
+   "input_count": 5000,
+   "wall_seconds": 7884,
+   "rss_peak_bytes": 2899102925,
+   "output_bytes": 503751147,
+   "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+   "output_provenance": {
+    "source_file": "data/benchmarks/m2_output_sizes.json",
+    "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
+   },
+   "configuration": {
+    "runtime": "Google Colab",
+    "accelerator": "CPU"
+   },
+   "reported_values": {
+    "source": "user_confirmation",
+    "wall_time_value": 2.19,
+    "wall_time_unit": "hours",
+    "approximate": true,
+    "rss_peak_value": 2.7,
+    "rss_peak_unit": "GiB"
+   }
+  },
+  {
+   "member": "24120085",
+   "input_count": 5000,
+   "wall_seconds": 3296.6,
+   "rss_peak_bytes": 3264925696,
+   "output_bytes": 801139569,
+   "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+   "measurement_scope": "processing_export_merge_validation_checksum",
+   "configuration": {
+    "runtime": "WSL2 (local machine), not Google Colab",
+    "accelerator": "CPU",
+    "cpu_count": 16,
+    "total_ram_bytes": 10426675200,
+    "python_version": "3.12.16"
+   },
+   "estimated_fields": [
+    "wall_seconds"
+   ],
+   "reported_values": {
+    "source": "user_confirmation",
+    "measurement_environment": "WSL2",
+    "reference_basis": "wsl_passes_scaled_to_5000_ids",
+    "basis_note": "Measured on WSL2, not Colab. The range was processed in five sequential passes (5007 attempts, 7 IDs processed twice); wall time is the sum of their processing, export, merge, validation and checksum stages scaled to 5000 IDs. RSS peak is the largest whole-run peak of the passes.",
+    "colab_reference_only": {
+     "publications": 622,
+     "colab_end_to_end_seconds": 436.7,
+     "wsl_end_to_end_seconds": 138.2,
+     "colab_over_wsl": 3.16,
+     "colab_peak_rss_gib": 0.231,
+     "outputs_byte_identical_to_wsl": true,
+     "colab_estimate_5000_ids_seconds": 10416.6,
+     "colab_python": "3.13.18",
+     "colab_cpu_count": 2,
+     "colab_total_ram_bytes": 13605818368,
+     "code_commit": "222d1a4"
+    },
+    "wsl_reference": {
+     "attempted": 5007,
+     "scaled_to": 5000,
+     "end_to_end_seconds": 3270.0,
+     "validate_seconds": 30.7,
+     "checksum_seconds": 0.5,
+     "code_commit": "7b378f4"
+    },
+    "wall_time_hours": 0.92,
+    "rss_peak_value": 3.04,
+    "rss_peak_unit": "GiB",
+    "output_table_bytes": {
+     "elements.parquet": 321426758,
+     "hierarchy.parquet": 34790419,
+     "bibtex.parquet": 444922392
+    }
+   },
+   "stages": {
+    "end_to_end": {
+     "scope": "processing_export_merge",
+     "wall_seconds": 3265.4,
+     "rss_peak_bytes": 3264925696,
+     "reported_values": {
+      "measurement_environment": "WSL2",
+      "estimated": true,
+      "wall_time_hours": 0.91,
+      "rss_peak_value": 3.04,
+      "rss_peak_unit": "GiB"
+     }
+    }
+   }
+  }
+ ]
 }

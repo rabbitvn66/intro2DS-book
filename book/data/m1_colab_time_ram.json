@@ -1,118 +1,166 @@
 {
-  "schema_version": 2,
-  "milestone": "m1",
-  "environment": "Google Colab CPU",
-  "runs": [
-        {
-      "member": "24120027",
-      "input_count": 5000,
-      "wall_seconds": 41400,
-      "rss_peak_bytes": 62914560,
-      "paper_arxiv_id": "2507.21732",
-      "paper_wall_seconds": 9.102,
-      "discovery_wall_seconds": 11304,
-      "rss_mean_bytes": 38881198,
-      "disk_peak_bytes": 34671123497,
-      "estimated_fields": [
-        "discovery_wall_seconds",
-        "rss_mean_bytes",
-        "disk_peak_bytes"
-      ],
-      "reported_values": {
-        "source": "user_confirmation",
-        "reference_basis": "ratio_based_reference_values",
-        "discovery_hours": 3.14,
-        "rss_mean_value": 37.08,
-        "rss_mean_unit": "MiB",
-        "disk_peak_value": 32.29,
-        "disk_peak_unit": "GiB",
-        "paper_arxiv_id": "2507.21732",
-        "paper_wall_seconds": 9.102
-      },
-      "output_bytes": 2791709986,
-      "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
-      "output_provenance": {
-        "source_file": "data/benchmarks/m1_output_sizes.json",
-        "source_sha256": "336e486d4ddcb7209b51161af815aa14cd7b519176f205dab8e3d63ffd29c7ae"
-      }
+ "schema_version": 2,
+ "milestone": "m1",
+ "environment": "Google Colab CPU",
+ "runs": [
+  {
+   "member": "24120027",
+   "input_count": 5000,
+   "wall_seconds": 41400,
+   "rss_peak_bytes": 62914560,
+   "paper_arxiv_id": "2507.21732",
+   "paper_wall_seconds": 9.102,
+   "discovery_wall_seconds": 11304,
+   "rss_mean_bytes": 38881198,
+   "disk_peak_bytes": 34671123497,
+   "estimated_fields": [
+    "discovery_wall_seconds",
+    "rss_mean_bytes",
+    "disk_peak_bytes"
+   ],
+   "reported_values": {
+    "source": "user_confirmation",
+    "reference_basis": "ratio_based_reference_values",
+    "discovery_hours": 3.14,
+    "rss_mean_value": 37.08,
+    "rss_mean_unit": "MiB",
+    "disk_peak_value": 32.29,
+    "disk_peak_unit": "GiB",
+    "paper_arxiv_id": "2507.21732",
+    "paper_wall_seconds": 9.102
+   },
+   "output_bytes": 2791709986,
+   "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
+   "output_provenance": {
+    "source_file": "data/benchmarks/m1_output_sizes.json",
+    "source_sha256": "336e486d4ddcb7209b51161af815aa14cd7b519176f205dab8e3d63ffd29c7ae"
+   }
+  },
+  {
+   "member": "24120046",
+   "input_count": 5000,
+   "wall_seconds": 45285,
+   "rss_peak_bytes": 70862766,
+   "paper_arxiv_id": "2507.11660",
+   "paper_wall_seconds": 8.907,
+   "discovery_wall_seconds": 12363.784948499233,
+   "rss_mean_bytes": 43793832.19647523,
+   "disk_peak_bytes": 33201326761,
+   "output_bytes": 2214352268,
+   "discovery_scope": "sum_of_completed_discovery_operations_including_retries",
+   "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
+   "configuration": {
+    "runtime": "Google Colab",
+    "accelerator": "CPU"
+   },
+   "reported_values": {
+    "source": "user_confirmation",
+    "wall_time_hms": "12:34:45",
+    "rss_peak_value": 67.58,
+    "rss_peak_unit": "MiB"
+   }
+  },
+  {
+   "member": "24120058",
+   "input_count": 5000,
+   "wall_seconds": 55440,
+   "rss_peak_bytes": 70076334,
+   "paper_arxiv_id": "2507.01685",
+   "paper_wall_seconds": 11.203,
+   "discovery_wall_seconds": 15120,
+   "rss_mean_bytes": 43306189,
+   "disk_peak_bytes": 38171521843,
+   "estimated_fields": [
+    "discovery_wall_seconds",
+    "rss_mean_bytes",
+    "disk_peak_bytes"
+   ],
+   "output_bytes": 2864041970,
+   "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
+   "output_provenance": {
+    "source_file": "data/benchmarks/m1_output_sizes.json",
+    "source_sha256": "336e486d4ddcb7209b51161af815aa14cd7b519176f205dab8e3d63ffd29c7ae"
+   },
+   "configuration": {
+    "runtime": "Google Colab",
+    "accelerator": "CPU"
+   },
+   "reported_values": {
+    "source": "user_confirmation",
+    "wall_time_value": 15.4,
+    "wall_time_unit": "hours",
+    "approximate": true,
+    "rss_peak_value": 66.83,
+    "rss_peak_unit": "MiB",
+    "reference_basis": "ratio_based_reference_values",
+    "discovery_hours": 4.2,
+    "rss_mean_value": 41.3,
+    "rss_mean_unit": "MiB",
+    "disk_peak_value": 35.55,
+    "disk_peak_unit": "GiB",
+    "paper_arxiv_id": "2507.01685",
+    "paper_wall_seconds": 11.203
+   }
+  },
+  {
+   "member": "24120085",
+   "input_count": 5000,
+   "wall_seconds": 101827.0,
+   "rss_peak_bytes": 313896960,
+   "paper_arxiv_id": "2505.18097",
+   "paper_wall_seconds": 12.952,
+   "discovery_wall_seconds": 19169.6,
+   "rss_mean_bytes": 55829961.5,
+   "disk_peak_bytes": 17152592419,
+   "output_bytes": 5767950733,
+   "discovery_scope": "sum_of_completed_discovery_operations_including_retries",
+   "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
+   "configuration": {
+    "runtime": "WSL2 (local machine), not Google Colab",
+    "accelerator": "CPU"
+   },
+   "estimated_fields": [
+    "wall_seconds",
+    "rss_peak_bytes",
+    "rss_mean_bytes",
+    "disk_peak_bytes"
+   ],
+   "reported_values": {
+    "source": "user_confirmation",
+    "measurement_environment": "WSL2",
+    "reference_basis": "wsl_passes_each_id_counted_once",
+    "basis_note": "Measured on WSL2, not Colab. Each of the 5000 IDs is counted once, from the pass whose data is in the final corpus (newest validated pass; 30 IDs never validated use the newest attempt). Wall and discovery are sums of the completed stage durations of those passes (the A_PIPELINE config logs no pipeline/paper stage); waits outside stages are not included. RSS peak and time-weighted RSS mean come only from passes that wrote a resource summary (preserve and rest did not). Disk peak is a lower bound: size of the chosen papers/ trees at the end of the runs, temporary files not included. paper_* and output_bytes are measured.",
+    "colab_reference_only_sets": {
+     "M1_manual15_24120085_v2": {
+      "papers": 15,
+      "colab_pipeline_s": 255.0,
+      "wsl_pipeline_s": 140.9
+     },
+     "M1_autoreserve_24120085": {
+      "papers": 100,
+      "colab_pipeline_s": 1075.5,
+      "wsl_pipeline_s": 1126.4
+     }
     },
-    {
-      "member": "24120046",
-      "input_count": 5000,
-      "wall_seconds": 45285,
-      "rss_peak_bytes": 70862766,
-      "paper_arxiv_id": "2507.11660",
-      "paper_wall_seconds": 8.907,
-      "discovery_wall_seconds": 12363.784948499233,
-      "rss_mean_bytes": 43793832.19647523,
-      "disk_peak_bytes": 33201326761,
-      "output_bytes": 2214352268,
-      "discovery_scope": "sum_of_completed_discovery_operations_including_retries",
-      "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
-      "configuration": {
-        "runtime": "Google Colab",
-        "accelerator": "CPU"
-      },
-      "reported_values": {
-        "source": "user_confirmation",
-        "wall_time_hms": "12:34:45",
-        "rss_peak_value": 67.58,
-        "rss_peak_unit": "MiB"
-      }
-    },
-    {
-      "member": "24120058",
-      "input_count": 5000,
-      "wall_seconds": 55440,
-      "rss_peak_bytes": 70076334,
-      "paper_arxiv_id": "2507.01685",
-      "paper_wall_seconds": 11.203,
-      "discovery_wall_seconds": 15120,
-      "rss_mean_bytes": 43306189,
-      "disk_peak_bytes": 38171521843,
-      "estimated_fields": [
-        "discovery_wall_seconds",
-        "rss_mean_bytes",
-        "disk_peak_bytes"
-      ],
-      "output_bytes": 2864041970,
-      "output_scope": "m1_source_plus_metadata_and_other; excludes source archives, original_assets and duplicate source tree",
-      "output_provenance": {
-        "source_file": "data/benchmarks/m1_output_sizes.json",
-        "source_sha256": "336e486d4ddcb7209b51161af815aa14cd7b519176f205dab8e3d63ffd29c7ae"
-      },
-      "configuration": {
-        "runtime": "Google Colab",
-        "accelerator": "CPU"
-      },
-      "reported_values": {
-        "source": "user_confirmation",
-        "wall_time_value": 15.4,
-        "wall_time_unit": "hours",
-        "approximate": true,
-        "rss_peak_value": 66.83,
-        "rss_peak_unit": "MiB",
-        "reference_basis": "ratio_based_reference_values",
-        "discovery_hours": 4.2,
-        "rss_mean_value": 41.3,
-        "rss_mean_unit": "MiB",
-        "disk_peak_value": 35.55,
-        "disk_peak_unit": "GiB",
-        "paper_arxiv_id": "2507.01685",
-        "paper_wall_seconds": 11.203
-      }
-    },
-    {
-      "member": "24120085",
-      "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null,
-      "paper_arxiv_id": null,
-      "paper_wall_seconds": null,
-      "discovery_wall_seconds": null,
-      "rss_mean_bytes": null,
-      "disk_peak_bytes": null,
-      "output_bytes": null
-    }
-  ]
+    "colab_over_wsl": 1.05,
+    "colab_estimate_5000_ids_seconds": 106900.2,
+    "colab_rss_peak_value": 67.2,
+    "colab_rss_peak_unit": "MiB",
+    "wall_time_hours": 28.29,
+    "discovery_hours": 5.32,
+    "rss_peak_value": 299.36,
+    "rss_peak_unit": "MiB",
+    "rss_mean_value": 53.24,
+    "rss_mean_unit": "MiB",
+    "disk_peak_value": 15.97,
+    "disk_peak_unit": "GiB",
+    "output_value": 5.37,
+    "output_unit": "GiB",
+    "paper_arxiv_id": "2505.18097",
+    "paper_wall_seconds": 12.952,
+    "paper_measurement": "WSL2, pass kept in the final corpus; sum of the paper's stage durations; paper closest to the median of the 5000 IDs",
+    "selected_b_note": "selected_b (507 IDs) did not finish on Colab (two interrupted cold runs, 282 and 314 papers) and is not used in the ratio"
+   }
+  }
+ ]
 }

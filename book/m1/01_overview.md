@@ -61,20 +61,33 @@ Ngoài ra, Kaggle snapshot (`m1/src/alternative_methods/kaggle.py`) được tri
 
 ## 1.3. Sơ đồ kiến trúc pipeline
 
-Đơn vị xử lý là **từng bài báo**: mỗi bài đi qua chuỗi stage dưới đây, lỗi của một bài không làm dừng toàn bộ lần chạy. Ở cấu hình baseline `B` (và `D1`), các stage chạy tuần tự theo thứ tự này trong `m1/src/main.py`:
+Hệ thống sử dụng kiến trúc **Bounded Pipeline** để thực hiện đồng thời các công đoạn thu thập và xử lý dữ liệu. Thay vì chờ một bài báo hoàn thành toàn bộ các công đoạn mới chuyển sang bài tiếp theo, pipeline cho phép các công đoạn của nhiều bài báo hoạt động gối đầu.
 
-```{mermaid}
-flowchart LR
-  A[Danh sách ID<br/>ids_file] --> B[Discovery<br/>metadata.json]
-  B --> C[Download từng version<br/>export.arxiv.org/src/]
-  C --> D[Extract<br/>giữ nguồn và tạo đầu vào M2]
-  D --> E[References<br/>Semantic Scholar]
-  E --> F[Storage và Validation<br/>validation.json]
-  M[ResourceMonitor<br/>psutil] -.-> A
-  M -.-> F
-```
+Kiến trúc gồm ba luồng chức năng chính:
 
-Ở cấu hình `A_PIPELINE`, Extract và References là hai nhánh xử lý độc lập, chồng lấp với khâu tải của luồng chính. Cấu hình sử dụng hai Extract worker (`pipeline_extract_workers: 2`) và một References worker. Storage và Validation chỉ chạy khi cả hai nhánh đã xử lý xong publication. Chiến lược này được trình bày ở [](02_bounded_pipeline.md). Cả hai kiến trúc dùng chung các module stage và cùng định dạng dữ liệu đầu ra.
+- **arXiv Lane:** Luồng chính thực hiện Discovery theo batch và Download mã nguồn của từng phiên bản bài báo.
+- **Extract Lane:** Hai Extract Worker thực hiện giải nén, trích xuất và xử lý mã nguồn.
+- **References Lane:** Một Reference Worker thu thập thông tin tài liệu tham khảo thông qua Semantic Scholar API.
+
+Sau khi hoàn thành Discovery, luồng chính đưa tác vụ References của bài báo vào hàng đợi và bắt đầu Download mã nguồn. Khi Download hoàn tất, tác vụ Extract được chuyển vào hàng đợi chung của hai Extract Worker. Luồng chính có thể tiếp tục xử lý bài báo tiếp theo mà không cần chờ các worker hoàn thành.
+
+Nhờ đó, tại cùng một thời điểm, luồng chính có thể đang tải mã nguồn bài n+2, trong khi hai Extract Worker đang xử lý bài n và bài n+1, còn Reference Worker tiếp tục thu thập tài liệu tham khảo.
+
+Để kiểm soát lượng công việc đồng thời, hệ thống sử dụng Semaphore và Bounded Queue:
+
+| Thành phần | Giá trị |
+|:---|:---:|
+| Số bài báo đang xử lý tối đa | 5 |
+| Số Extract Worker | 2 |
+| Số Reference Worker | 1 |
+| Kích thước Extract Queue | 2 |
+| Kích thước References Queue | 4 |
+
+Storage và Validation không được tổ chức thành một worker độc lập. Worker hoàn thành sau cùng của mỗi bài báo sẽ thực hiện lưu trữ, kiểm định kết quả và giải phóng slot sau khi cả hai nhánh Extract và References đã kết thúc.
+
+Kiến trúc này cho phép tận dụng thời gian chờ phản hồi từ các dịch vụ bên ngoài để thực hiện những công việc xử lý cục bộ, đồng thời kiểm soát số lượng tác vụ chưa hoàn thành trong hệ thống.
+
+Chi tiết về cơ chế điều phối, đồng bộ worker, Backpressure và Prefetch được trình bày tại [](02_bounded_pipeline.md). Quá trình thực nghiệm và lựa chọn cấu hình được trình bày tại [](06_evaluation.md).
 
 ## 1.4. Cấu trúc dữ liệu đầu ra
 

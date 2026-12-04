@@ -98,18 +98,9 @@ incomplete_rows.append({"MSSV": "Tổng", **{
 display(cr.table(incomplete_rows))
 ```
 
-Đối với dải 24120058, hồ sơ kiểm tra 44 ID không có bản ghi bàn giao xác
-nhận cả 5.000 ID đã được thử thu thập. Trong lần thu thập ban đầu, 43 ID
-có mã `NOT_FOUND` và một ID có mã `HTTP_429`. Đợt thử lại 44 ID ghi
-nhận bốn lượt xử lý cấp bài cho mỗi ID, nhưng không bổ sung được bản ghi
-thành công nào. Mã lỗi cuối ở cấp bài là 41 `NOT_FOUND` và ba `HTTP_429`.
+Đối với dải 24120058, cả 5.000 ID đều đã được thử thu thập. Có 4.956 bài được đưa vào bộ dữ liệu bàn giao và 44 bài thu thập thất bại. Nhật ký ngày 01/12/2026 ghi nhận bốn lượt xử lý cho mỗi ID lỗi (176 lượt); cả 44 ID đều từng nhận mã `NOT_FOUND`. Ba ID có mã `HTTP_429` ở lượt cuối cũng đã nhận `NOT_FOUND` trong các lượt trước. Phản hồi giới hạn tần suất không chứng minh lỗi không tìm thấy trước đó đã được khắc phục.
 
-Để thống nhất bảng phân loại giữa bốn thành viên, các lỗi của dải
-24120058 được phân nhóm theo công đoạn chính dựa trên hồ sơ kiểm tra
-từng ID. Nếu một bài lỗi cả tải nguồn và thu thập tài liệu tham khảo,
-bài đó được xếp vào nhóm tải nguồn. Mã lỗi của dải này là mã lỗi cuối
-cấp bài; số phiên bản tải lỗi được lấy từ danh sách phiên bản ghi trong
-hồ sơ thử lại, không suy ra từ số bài lỗi.
+Bảng phân loại sử dụng lịch sử lỗi đối với dải 24120058, thay vì chỉ dựa trên mã lỗi cuối cùng. Mỗi bài được xếp vào công đoạn chính; nếu lỗi cả tải nguồn và thu thập tài liệu tham khảo, bài được xếp vào nhóm tải nguồn. Số phiên bản tải lỗi được lấy từ hồ sơ từng ID, không suy ra từ số bài lỗi. Mã lỗi cuối và lịch sử từng lượt vẫn được giữ riêng trong dữ liệu kiểm tra.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -131,6 +122,18 @@ for r in ranges:
         assert details["arxiv_id"].is_unique
         assert len(details) == audit["remaining"]
         assert details["retry_error_code"].value_counts().to_dict() == audit["retry_error_counts"]
+        details["report_error_code"] = details["retry_error_code"].str.removeprefix("paper:")
+        if audit.get("retry_history_file"):
+            history = pd.read_csv(audit_path.parent / audit["retry_history_file"], dtype={"arxiv_id": str})
+            history = history.sort_values(["arxiv_id", "attempt"])
+            assert set(history["arxiv_id"]) == set(details["arxiv_id"])
+            assert not history.duplicated(["arxiv_id", "attempt"]).any()
+            assert (history.groupby("arxiv_id").size() == 4).all()
+            last_codes = history.groupby("arxiv_id")["error_code"].last()
+            assert details.set_index("arxiv_id")["report_error_code"].to_dict() == last_codes.to_dict()
+            had_not_found = set(history.loc[history["error_code"] == "NOT_FOUND", "arxiv_id"])
+            assert len(had_not_found) == audit["retry_history_summary"]["ids_with_not_found_history"]
+            details.loc[details["arxiv_id"].isin(had_not_found), "report_error_code"] = "NOT_FOUND"
         details["n_failed_versions"] = details["failed_download_versions"].map(
             lambda value: len(value.split(";")) if value else 0)
         details["Công đoạn"] = details["failure_group"].map({
@@ -139,9 +142,9 @@ for r in ranges:
             "references_only": "Tài liệu tham khảo"})
         assert details["Công đoạn"].notna().all()
         assert int(details["n_failed_versions"].sum()) == audit["failed_download_versions"]
-        for (stage, code), group in details.groupby(["Công đoạn", "retry_error_code"], sort=False):
+        for (stage, code), group in details.groupby(["Công đoạn", "report_error_code"], sort=False):
             failure_rows.append({"MSSV": r["member"], "Công đoạn": stage,
-                "Mã lỗi": code.removeprefix("paper:"),
+                "Mã lỗi": code,
                 "Số phiên bản lỗi": int(group["n_failed_versions"].sum()) if stage == "Tải nguồn" else None,
                 "Số bài bị ảnh hưởng": len(group)})
     else:

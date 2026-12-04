@@ -224,41 +224,36 @@ for figure in cb.figures(runs):
 
 ### 5.5.3. Đối chiếu nguồn số liệu của các range
 
-Bảng tham chiếu sử dụng cùng cột cho mọi thành viên; dữ liệu khác phạm vi
-được ghi chú ngay trong hàng tương ứng. Số đo RSS của retry44 chỉ đại diện
-đợt retry đó. File trạng thái batch hoặc số publication hoàn tất không tự
-chứng minh thời gian/RAM. Không xếp hạng hiệu năng từ bảng này.
+Bảng tham chiếu sử dụng cùng cột cho bốn thành viên. Chỉ điền artifact đã
+được người phụ trách range cung cấp và đối chiếu; dấu — là ô chờ thành viên
+bổ sung, không phải số 0. Số đo RSS của một đợt retry chỉ đại diện đợt đó,
+không phải peak toàn range. Không xếp hạng hiệu năng từ bảng này.
 
 ```{code-cell} python
 :tags: [remove-input]
 display(cb.reference_table("m1"))
 ```
 
-Nguồn chi tiết từng range, log và provenance được giữ tại
-`data/benchmarks/group_reference.json` và các artifact evidence liên kết
-trong file; không trình bày thành báo cáo riêng của từng thành viên.
+Nguồn của mỗi hàng được ghi trong `data/benchmarks/group_reference.json`.
+Đối với 24120058, nguồn chi tiết là `24120058_evidence.json`, gồm log
+crawl/retry và 36 resource summary của đợt retry44. RSS cực đại của đợt
+retry này là 51,7 MiB; môi trường Colab và peak của lượt toàn range chưa
+được xác minh. Các thành viên còn lại tự bổ sung nguồn và số liệu của mình.
 
-### 5.5.4. Dự toán cùng phương pháp cho toàn nhóm
+### 5.5.4. Dự toán hiệu năng (nếu chưa có phép đo chuẩn)
 
-**Kịch bản giả định, không phải kết quả benchmark Colab đã đo.** Để có
-ước lượng ban đầu cho cả bốn range, dùng cùng một mốc lịch sử: ngoại suy
-theo nhóm log crawl/retry từ 24120058 cho 8.056 version, được khoảng
-35,4 giờ hoạt động. Mốc này được suy từ mẫu log của cấu hình B, không phải
-cấu hình bounded pipeline mới. Chi tiết công thức và mẫu log lưu trong
-`24120058_evidence.json`.
+**Các giá trị trong bảng này là dự toán, không phải số đo Colab cuối.**
+Mỗi thành viên có thể bổ sung dự toán của range mình kèm công thức, nguồn
+và giới hạn riêng; không lấy mốc của một thành viên để ngoại suy cho các
+range khác. Ưu tiên số đo thật ở mục 5.5.2.
 
-Giả định các range có cùng chi phí trung bình trên một version, tính
-
-$$
-\widehat T_i = T_{ref}\frac{V_i}{V_{ref}},
-\qquad \widehat t_i=\frac{\widehat T_i}{5000}.
-$$
-
-Trong đó V_i là số version quan sát trong corpus của range i. RAM 128 MiB
-là **mức dự trù RSS chung** trong kịch bản, không phải peak đã đo hoặc dự
-đoán có kiểm chứng cho từng range. Không tính thời gian staging, upload,
-gián đoạn hoặc thời gian lịch giữa các phiên. Retry và độ trễ mạng thực
-tế có thể khiến kết quả khác xa giả định.
+Dự toán của 24120058 dựa trên 100 file log crawl và 36 file log retry của
+cấu hình B trước đây: ước lượng tổng thời gian theo số file trong mỗi
+đợt nhân với thời gian trung bình mẫu, cộng các đợt đã đọc đầy đủ. Kết quả
+là khoảng 30,7 giờ crawl và 4,7 giờ retry, tổng 35,4 giờ hoạt động trên
+5.000 ID. Không bao gồm staging, upload, gián đoạn và đợt retry44 riêng.
+Mức RAM dự trù 128 MiB là giả định tham khảo từ peak retry44, không phải
+RSS đã đo toàn range. Chi tiết phép tính được giữ trong artifact evidence.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -269,10 +264,8 @@ for figure in cb.planning_figures("m1"):
 
 ### 5.5.5. Nhận xét và giới hạn
 
-Bốn range có cùng số ID được giao nhưng khác số version, kích thước nguồn
-và kết quả crawl. Mô hình đơn giản trên chỉ thể hiện ảnh hưởng giả định
-của số version; chưa tách được kích thước archive, số request, rate limit
-và retry. Không kết luận thành viên/range nào chạy nhanh hơn dựa trên
-dự toán. Các số đo thật sẽ cập nhật chung trong bảng 5.5.2 theo cùng
-định nghĩa, không cần sửa bố cục chương. Hướng dẫn chạy và lưu metric:
-[Benchmark Colab](../data/benchmarks/README.md).
+Cùng 5.000 ID không đồng nghĩa cùng workload; số version, dung lượng
+archive, tốc độ mạng, rate limit và retry đều ảnh hưởng wall time.
+Chưa tổng hợp thời gian toàn nhóm hoặc xếp hạng giữa các range khi thiếu
+số liệu của thành viên. Khi có artifact đo thật, mỗi thành viên cập nhật
+hàng tương ứng theo [hướng dẫn benchmark Colab](../data/benchmarks/README.md).

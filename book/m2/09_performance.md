@@ -57,52 +57,44 @@ for figure in cb.figures(runs):
 
 ## 9.3. Đối chiếu nguồn số liệu của các range
 
-Các artifact hiện có không cùng phương pháp/môi trường: một bản tổng hợp
-có timing ước tính và thiếu thông tin đo RSS; một báo cáo Colab lịch sử
-gồm nhiều phiên notebook có rerun; một bộ native benchmark nhiều lượt
-trên WSL2; và một range chưa có artifact hiệu năng xác minh. Trạng thái,
-phạm vi, môi trường và số tham chiếu được trình bày chung dưới đây.
+Bảng tham chiếu giữ bốn hàng theo cùng cấu trúc: môi trường, phạm vi,
+thời gian, RAM, dung lượng và trạng thái số liệu. Chỉ ghi dữ liệu được
+thành viên phụ trách cung cấp; dấu — là ô chờ bổ sung. Các artifact có
+khác biệt về môi trường hoặc cửa sổ đo không được coi là cùng benchmark.
 
 ```{code-cell} python
 :tags: [remove-input]
 display(cb.reference_table("m2"))
 ```
 
-Các số thời gian/RSS/dung lượng trong bảng tham chiếu không nhất thiết
-thuộc cùng cửa sổ đo. Đặc biệt, 5 lượt WSL2 có 5.007 lượt ID, trong đó
-7 publication trùng, chưa gồm thời gian merge cuối; dung lượng của
-snapshot hợp nhất được lấy độc lập từ ba Parquet đã kiểm checksum.
-Báo cáo Colab lịch sử có 5.615 lượt ID, 6 phiên, gồm rerun và RSS notebook,
-không tương đương native end_to_end. Bản tổng hợp 5.000 ID còn lại có
-trường thời gian estimated, chưa đủ provenance môi trường/RSS để coi là
-số đo Colab. Dữ liệu chi tiết và checksum xem
-`data/benchmarks/group_reference.json`. Không tính speedup giữa các hàng.
+Số liệu đã có của 24120058 là sáu phiên Colab CPU ngày 22–23/11/2026:
+10.159,5 giây (2,82 giờ), 5.615 lượt ID gồm rerun, RSS notebook lớn nhất
+1,90 GiB và khoảng 480,3 MB của ba bảng công khai. Đây là số thực đo
+lịch sử từ [báo cáo M2](../../m2_report.md), không phải một cold run
+toàn range theo phạm vi native end_to_end của code hiện tại. Chi tiết
+được lưu trong `24120058_evidence.json`. Không tính speedup từ các
+số liệu chưa đồng nhất.
 
-## 9.4. Dự toán cùng phương pháp cho toàn nhóm
+## 9.4. Dự toán hiệu năng (nếu chưa có phép đo chuẩn)
 
-**Kịch bản giả định, không phải số đo Colab của code hiện tại.** Dùng
-hai phiên Colab lịch sử lớn nhất của 24120058 (5.151 lượt ID trong
-9.598,7 giây), chuẩn hóa về 5.000 ID để có mốc 2,59 giờ ứng với 7.552
-version có TeX. Áp dụng một giả định chi phí/version có TeX cho cả bốn range:
+**Dự toán không phải kết quả thực nghiệm cuối.** Thành viên tự bổ sung
+giá trị dự toán (nếu cần) và nguồn của range mình; không dùng số liệu
+của thành viên khác để suy ra kết quả.
 
-$$
-\widehat T_i=T_{ref}\frac{V_{i,tex}}{V_{ref,tex}},
-\qquad \widehat t_i=\frac{\widehat T_i}{5000}.
-$$
-
-Dung lượng dự toán sử dụng MB/dòng của ba bảng lịch sử nhân số dòng
-tương ứng của snapshot hiện tại, rồi cộng lại:
+Với 24120058, hai phiên Colab lịch sử lớn nhất xử lý 5.151 lượt ID trong
+9.598,7 giây. Dự toán wall time được chuẩn hóa về 5.000 ID:
 
 $$
-\widehat S_i=\sum_{b\in\{elements,hierarchy,bibtex\}}
-\frac{S_{ref,b}}{N_{ref,b}}N_{i,b}.
+\widehat T=\frac{9598.7}{5151}\times 5000
+\approx 9317.3\ \text{giây}.
 $$
 
-Đây là MB theo quy ước báo cáo cũ, không phải byte chính xác của file.
-RAM 4 GiB là mức dự trù RSS chung (được chọn cao hơn đỉnh khoảng 3,04 GiB
-đã quan sát trong lượt WSL2), không phải số đo hoặc bảo đảm peak của mỗi
-range. Dùng cùng giả định cho mọi thành viên để tránh tạo khác biệt
-không có bằng chứng.
+Tương ứng khoảng 2,59 giờ và 1,86 giây/ID. RAM dự trù 3 GiB là giả định
+dựa trên peak RSS notebook cũ 1,90 GiB và nhu cầu hợp nhất toàn range,
+không phải số đo của cây tiến trình. Dung lượng dự toán khoảng 505 MB,
+tính từ MB/dòng của từng bảng lịch sử nhân với số dòng của snapshot
+hiện tại rồi cộng ba bảng; không phải kích thước file đã đo. Căn cứ
+và số liệu từng bảng được lưu trong artifact evidence.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -113,14 +105,10 @@ for figure in cb.planning_figures("m2"):
 
 ## 9.5. Nhận xét và giới hạn
 
-Cùng 5.000 ID không đồng nghĩa cùng khối lượng parsing: số version có
-TeX, độ dài văn bản, số entry và mức độ phức tạp cấu trúc LaTeX khác nhau.
-Dự toán thời gian theo số version và dung lượng theo số dòng là mô hình
-đơn giản, chưa mô tả khác biệt độ dài nội dung, compression, tốc độ I/O,
-bộ nhớ merge hoặc thay đổi implementation. Khi có byte thực của file,
-ưu tiên dùng số thực trong phạm vi phù hợp; không coi dự toán là số đã đo.
+Số version có TeX, độ dài văn bản, số entry và độ phức tạp LaTeX ảnh
+hưởng parsing; I/O và compression ảnh hưởng thời gian merge và dung
+lượng Parquet. Không suy ra hiệu năng của range khác từ dự toán của
+một thành viên, không tổng hợp hay xếp hạng khi chưa có đủ số liệu.
 
-Kết quả chất lượng và coverage xem [Chương 08](08_results_qa.md). Sau khi
-đo đủ bốn range bằng cùng protocol, cập nhật bảng 9.2 và biểu đồ tự động
-từ JSON; quy trình thu số đo native và provenance xem
-[Benchmark Colab](../data/benchmarks/README.md).
+Kết quả chất lượng xem [Chương 08](08_results_qa.md). Các thành viên
+cập nhật đúng hàng của mình trong JSON theo [hướng dẫn benchmark Colab](../data/benchmarks/README.md).

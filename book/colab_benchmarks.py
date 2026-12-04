@@ -82,6 +82,9 @@ def load_group_reference():
     records = {row["member"]: row for row in data["members"]}
     if len(data["members"]) != len(MEMBERS) or set(records) != set(MEMBERS):
         raise ValueError("Dữ liệu tham chiếu phải có đủ bốn thành viên")
+    plans = {row['member']: row for row in data['planning']['members']}
+    if len(data['planning']['members']) != len(MEMBERS) or set(plans) != set(MEMBERS):
+        raise ValueError('Dữ liệu dự toán phải có đủ bốn thành viên')
     return data, records
 
 
@@ -100,38 +103,27 @@ def reference_table(milestone):
         rows.append(row)
     df = pd.DataFrame(rows)
     formats = {col: "{:,.2f}" for col in df.columns if col.startswith(("Giờ", "RSS", "Đầu ra"))}
-    return df.style.hide(axis="index").format(formats, na_rep="Chưa xác minh")
+    return df.style.hide(axis="index").format(formats, na_rep="—")
 
 
 def planning_rows(milestone):
     data, _ = load_group_reference()
-    scenario = data["planning"][milestone]
+    plans = {record["member"]: record[milestone] for record in data["planning"]["members"]}
     rows = []
     for member in MEMBERS:
-        corpus = json.loads((DATA / "corpus_results" / f"{member}.json").read_text(encoding="utf-8"))
-        if corpus["member"] != member or corpus["m1"]["assigned"] != 5000:
-            raise ValueError(f"Sai phạm vi corpus: {member}")
-        row = {"Range": member, "ID được giao": corpus["m1"]["assigned"],
-               "Version": corpus["m1"]["versions"]}
-        if milestone == "m1":
-            workload = corpus["m1"]["versions"]
-            denominator = scenario["reference_versions"]
-        else:
-            workload = corpus["m2"]["versions_with_tex"]
-            denominator = scenario["reference_tex_versions"]
-            row["Version có TeX"] = workload
-        wall = scenario["reference_wall_seconds"] * workload / denominator
-        row["Giờ ước tính"] = wall / 3600
-        row["Giây/ID ước tính"] = wall / row["ID được giao"]
-        row["RAM dự trù (MiB)"] = scenario["rss_budget_mib"]
+        plan = plans[member]
+        wall = plan["wall_seconds"]
+        if plan["status"] not in (None, "ESTIMATED_NOT_MEASURED"):
+            raise ValueError(f"Sai trạng thái dự toán: {member}")
+        row = {"Range": member, "ID được giao": 5000,
+               "Version": plan["versions"]}
         if milestone == "m2":
-            table_rows = corpus["m2"].get("partial_qa", {}).get("table_rows")
-            if not table_rows:
-                table_rows = {"elements": corpus["m2"]["elements_after"] + corpus["m2"]["output_root_versions"],
-                              "hierarchy": corpus["m2"]["elements_before"], "bibtex": corpus["m2"]["bibtex_after"]}
-            row["Đầu ra ước tính (MB)"] = sum(
-                item["historical_reported_mb"] * table_rows[item["table"]] / item["historical_rows"]
-                for item in scenario["output_rows"])
+            row["Version có TeX"] = plan["tex_versions"]
+        row["Giờ ước tính"] = wall / 3600 if wall is not None else None
+        row["Giây/ID ước tính"] = wall / 5000 if wall is not None else None
+        row["RAM dự trù (MiB)"] = plan["rss_budget_mib"]
+        if milestone == "m2":
+            row["Đầu ra ước tính (MB)"] = plan["output_mb"]
         rows.append(row)
     return rows
 
@@ -142,12 +134,13 @@ def planning_table(milestone):
     for col in ("ID được giao", "Version", "Version có TeX", "RAM dự trù (MiB)"):
         if col in df.columns:
             formats[col] = "{:,.0f}"
-    return df.style.hide(axis="index").format(formats)
+    return df.style.hide(axis="index").format(formats, na_rep="—")
 
 
 def planning_figures(milestone):
     rows = planning_rows(milestone)
-    axes = [("Giờ ước tính", "Wall time dự toán (giờ)")]
+    axes = [("Giờ ước tính", "Wall time dự toán (giờ)"),
+            ("RAM dự trù (MiB)", "RAM dự trù (MiB)")]
     if milestone == "m2":
         axes.append(("Đầu ra ước tính (MB)", "Dung lượng dự toán (MB)"))
     for key, label in axes:
@@ -159,4 +152,11 @@ def planning_figures(milestone):
                           yaxis_title=label, xaxis=dict(title="Range", type="category",
                           categoryorder="array", categoryarray=list(MEMBERS)),
                           showlegend=False, height=390)
+        for row in rows:
+            if row[key] is None:
+                fig.add_annotation(x=row["Range"], y=.08, yref="paper",
+                                   text="Chờ bổ sung", showarrow=False,
+                                   font=dict(size=11, color="#666666"))
+        if all(row[key] is None for row in rows):
+            fig.update_yaxes(range=[0, 1], showticklabels=False)
         yield fig

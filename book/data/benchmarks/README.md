@@ -3,7 +3,7 @@
 Các số đo chính thức dùng schema 2 tại `book/data/m1_colab_time_ram.json`
 và `book/data/benchmarks/m2_results.json`. Giữ bốn range, mỗi range
 5.000 ID. Giá trị chưa đo là null; **không điền dự toán vào bảng số đo**.
-File `group_reference.json` lưu bảng tham chiếu đủ bốn range và một phương pháp dự toán chung, trạng thái ESTIMATED_NOT_MEASURED. Các nguồn chi tiết (trong đó có `24120058_evidence.json`) được giữ tách biệt. M1/05 và M2/09 dùng cùng bố cục: phương pháp, số đo chuẩn hóa, nguồn tham chiếu, dự toán và giới hạn.
+File `group_reference.json` giữ mẫu chung cho bốn range. Mỗi thành viên tự cập nhật đúng hàng MSSV của mình. Chỉ 24120058 đã bổ sung số tham chiếu và dự toán trên nhánh này; các trường của ba thành viên còn lại là null. Nguồn chi tiết giữ trong artifact riêng của từng thành viên. M1/05 và M2/09 dùng cùng bố cục.
 
 ## Đo bằng CLI chuẩn
 
@@ -72,17 +72,17 @@ cho thiếu dữ liệu, không nội suy từ máy khác. Giữ provenance về
 environment, input ID hash, cache mode và phạm vi đo. Helper
 colab_benchmarks.py đổi đơn vị khi hiển thị.
 
-## Phân biệt dữ liệu và giả định
+## Điền dữ liệu tham chiếu và dự toán
 
-- `group_reference.json`: đủ bốn range, mỗi milestone cùng các trường
-  môi trường, phạm vi, status và số tham chiếu. 027 M2 là bản tổng hợp có
-  estimated timing; 058 M2 là Colab lịch sử nhiều phiên; 085 M2 là WSL2
-  nhiều lượt; 046 chưa có benchmark xác minh. Không so sánh như các phép
-  đo cùng điều kiện. Nguồn dữ liệu được ghi theo MSSV.
-- Dự toán chung dùng cùng reference lịch sử, tỷ lệ version M1/TeX version
-  M2, MB/dòng cho dung lượng, và RAM budget chung (128 MiB / 4 GiB).
-  `colab_benchmarks.py` đọc trực tiếp workload từ corpus_results và
-  tính bảng/biểu đồ dự toán khi build. Không đưa dự toán vào schema 2.
-- Khi có số liệu trực tiếp, bổ sung artifact, xác minh phạm vi/môi trường
-  và điền record tương ứng. Cùng một cách trình bày cho mọi thành viên,
-  không thêm tiểu chương riêng theo MSSV.
+- Trong `group_reference.json`, `members` chứa số liệu tham chiếu và
+  provenance; `planning.members` chứa dự toán riêng của từng MSSV.
+  Dùng null cho dữ liệu chưa cung cấp. Không điền hộ thành viên khác.
+- Nếu bổ sung dự toán, ghi status ESTIMATED_NOT_MEASURED, versions,
+  wall_seconds, rss_budget_mib, nguồn/căn cứ; M2 có thêm tex_versions
+  và output_mb. Chỉ ghi giá trị có căn cứ do thành viên cung cấp.
+- Helper chỉ hiển thị giá trị được khai báo trong từng record; không tự
+  đọc corpus để ngoại suy, không tự điền RAM của range khác. Hàng trống
+  vẫn được hiển thị, không xuất hiện cột giả bằng 0.
+- Bảng số đo chuẩn hóa và bảng tham chiếu/dự toán tách biệt. Không đưa
+  số dự toán vào schema 2. Khi có số đo đúng phạm vi, điền JSON chính
+  thức và cập nhật provenance. Không sửa phần của người khác.

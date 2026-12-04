@@ -1,42 +1,42 @@
 {
   "schema_version": 1,
-  "description": "Reference artifacts with different scope/environment, not certified full-range Colab measurements. Null means unavailable/unverified.",
+  "description": "Four-member report template. Only member 24120058 has supplied reference and planning values on this branch. Other members fill their own records. Reference and planning values are not certified Colab measurements.",
   "source_book_commit": "0b91d6565aae440caf51ef08fb3c2cfc3b0a9135",
   "members": [
     {
       "member": "24120027",
       "m1": {
-        "status": "Chưa có thời gian/RSS",
+        "status": null,
         "environment": null,
-        "scope": "50 batch × 100 ID; file trạng thái, không có metric thời gian/RSS",
-        "wall_seconds": null,
-        "rss_peak_bytes": null,
-        "source": "M1_batch_status.csv"
-      },
-      "m2": {
-        "status": "Ước tính trong artifact; RSS chưa rõ phương pháp",
-        "environment": "Chưa xác minh",
-        "scope": "5.000 ID; timing.estimated_total_processing_seconds và end_to_end trong bản tổng hợp",
-        "wall_seconds": 7747.447258064517,
-        "rss_peak_bytes": 2684354560,
-        "output_mb": 578.780021,
-        "source": "M2_benchmark.json; phạm vi parquet_bytes chưa xác minh chỉ gồm ba bảng công khai"
-      }
-    },
-    {
-      "member": "24120046",
-      "m1": {
-        "status": "Chưa có artifact benchmark",
-        "environment": null,
-        "scope": "Corpus đã tổng hợp; chưa có log đo xác minh",
+        "scope": null,
         "wall_seconds": null,
         "rss_peak_bytes": null,
         "source": null
       },
       "m2": {
-        "status": "Chưa có artifact benchmark",
+        "status": null,
         "environment": null,
-        "scope": "Có QA/processing report trong nguồn corpus; chưa có metric thời gian/RSS",
+        "scope": null,
+        "wall_seconds": null,
+        "rss_peak_bytes": null,
+        "output_mb": null,
+        "source": null
+      }
+    },
+    {
+      "member": "24120046",
+      "m1": {
+        "status": null,
+        "environment": null,
+        "scope": null,
+        "wall_seconds": null,
+        "rss_peak_bytes": null,
+        "source": null
+      },
+      "m2": {
+        "status": null,
+        "environment": null,
+        "scope": null,
         "wall_seconds": null,
         "rss_peak_bytes": null,
         "output_mb": null,
@@ -66,137 +66,109 @@
     {
       "member": "24120085",
       "m1": {
-        "status": "Chưa có artifact benchmark",
+        "status": null,
         "environment": null,
-        "scope": "Corpus hợp nhất từ nhiều snapshot; chưa có metric toàn range xác minh",
+        "scope": null,
         "wall_seconds": null,
         "rss_peak_bytes": null,
         "source": null
       },
       "m2": {
-        "status": "Thực đo local, nhiều lượt",
-        "environment": "WSL2, không phải Colab",
-        "scope": "5 lượt native end_to_end, 5.007 lượt ID (7 trùng); chưa gồm merge cuối",
-        "wall_seconds": 3269.9984750799995,
-        "rss_peak_bytes": 3264925696,
-        "output_mb": 801.139569,
-        "source": "m2_reports.tar.gz; dung lượng ba bảng hợp nhất từ evidence corpus"
+        "status": null,
+        "environment": null,
+        "scope": null,
+        "wall_seconds": null,
+        "rss_peak_bytes": null,
+        "output_mb": null,
+        "source": null
       }
     }
   ],
   "sources": {
-    "24120027": {
-      "m1_batch_status": "M1_batch_status.csv (50 batch, status only)",
-      "m2": {
-        "file": "M2_benchmark.json",
-        "drive_file_id": "15k7Pmjr3Nsy7LPiagzqkJlGiDotVNonI",
-        "sha256": "17727f3a32c28813afc8e6ae76d3652d414d3dd8dedb92900f82dccfb6d0f7fc",
-        "publications_attempted": 5000,
-        "timing": {
-          "mean_seconds_per_measured_publication": 1.4086267741935485,
-          "estimated_total_processing_seconds": 7043.133870967743,
-          "end_to_end_wall_seconds": 7747.447258064517,
-          "peak_rss_bytes": 2684354560
-        },
-        "output": {
-          "parquet_bytes": 578780021,
-          "zip_bytes": 535329491
-        },
-        "note": "Source labels processing time as estimated; no verified runtime/environment/RSS sampling details, so do not classify as measured Colab."
-      }
-    },
-    "24120046": {
-      "note": "Corpus summary records local source paths; accessible member Drive folder returned no children. No verified benchmark artifact."
-    },
     "24120058": {
       "file": "24120058_evidence.json",
       "note": "Historical/source artifacts and original planning scenario retained separately."
-    },
-    "24120085": {
-      "file": "m2_reports.tar.gz",
-      "drive_file_id": "1KTC72YJxSoeXL66xH7J2lc_au5GcvJDA",
-      "sha256": "424d4745ca6a5ad95ec8fd0284c3bf8e59cce9cfd725b873720ba2b1e728889d",
-      "environment": "WSL2",
-      "commit": "7b378f4528135b8518c3b525e68956ff2e6d88cb",
-      "passes": [
-        {
-          "label": "autoreserve_r1",
-          "attempted": 100,
-          "wall_seconds": 19.397722196998075,
-          "peak_rss_bytes": 287576064,
-          "sha256": "594e29d68f4d0007fc8b4ed46002307b66cf4cfb19af517697e6af283626aa29"
-        },
-        {
-          "label": "manual15_r2",
-          "attempted": 15,
-          "wall_seconds": 3.843755711997801,
-          "peak_rss_bytes": 202174464,
-          "sha256": "878ab24721cf89e68c8e21f36d653392dd31dc356ecc2db11f37a88ae2ff31ac"
-        },
-        {
-          "label": "rest_r1",
-          "attempted": 3001,
-          "wall_seconds": 2247.631127766006,
-          "peak_rss_bytes": 3264925696,
-          "sha256": "0729bc95a62198b70470e50c4b5ecb4de90e28cffe947c968faebecb30416fd4"
-        },
-        {
-          "label": "rest_d1_r1",
-          "attempted": 1384,
-          "wall_seconds": 884.1716769310005,
-          "peak_rss_bytes": 2011734016,
-          "sha256": "32f9ac23fb24e8f23b3097ea1b15871e7dd52b46b49c6aa77719083a6985be5b"
-        },
-        {
-          "label": "selected_r1",
-          "attempted": 507,
-          "wall_seconds": 114.95419247399695,
-          "peak_rss_bytes": 344449024,
-          "sha256": "4e918d7d96baca7bf6bdbcd82caf608958154b9be52e339f6b9f854f84301efe"
-        }
-      ],
-      "rss_source": "psutil_sampling",
-      "merged_public_output_bytes": 801139569,
-      "output_source": "data/corpus_results/24120085.json evidence.m2; three verified public Parquet files, not sum of overlapping passes",
-      "note": "Exclude superseded manual15_r1; total 5007 attempts, 7 overlap removed in merge; no timing for final merge."
     }
   },
   "planning": {
     "status": "ESTIMATED_NOT_MEASURED",
-    "reference_member": "24120058",
-    "m1": {
-      "formula": "Reference active wall seconds × observed version count / reference version count",
-      "reference_wall_seconds": 127413.63333333333,
-      "reference_versions": 8056,
-      "rss_budget_mib": 128,
-      "notes": "Same version-normalized historical B crawl/retry scenario for all ranges; not A_PIPELINE or measured Colab time. RAM is a common budget assumption, not a per-range peak prediction."
-    },
-    "m2": {
-      "formula": "Reference normalized historical wall seconds × TeX version count / reference TeX version count",
-      "reference_wall_seconds": 9317.31702582023,
-      "reference_tex_versions": 7552,
-      "rss_budget_mib": 4096,
-      "output_rows": [
-        {
-          "table": "bibtex",
-          "historical_rows": 1388479,
-          "current_rows": 1557130,
-          "historical_reported_mb": 153.1
+    "members": [
+      {
+        "member": "24120027",
+        "m1": {
+          "status": null,
+          "versions": null,
+          "wall_seconds": null,
+          "rss_budget_mib": null,
+          "source": null
         },
-        {
-          "table": "elements",
-          "historical_rows": 2875825,
-          "current_rows": 2935250,
-          "historical_reported_mb": 295.8
-        },
-        {
-          "table": "hierarchy",
-          "historical_rows": 4289537,
-          "current_rows": 4312777,
-          "historical_reported_mb": 31.4
+        "m2": {
+          "status": null,
+          "versions": null,
+          "tex_versions": null,
+          "wall_seconds": null,
+          "rss_budget_mib": null,
+          "output_mb": null,
+          "source": null
         }
-      ],
-      "notes": "Same historical Colab cost per TeX version; 4 GiB common process RSS planning budget (not measured or guarantee), chosen above 3.04 GiB local peak of 085. Output projection applies same historical MB/row per table to all ranges, not actual file bytes."
-    }
+      },
+      {
+        "member": "24120046",
+        "m1": {
+          "status": null,
+          "versions": null,
+          "wall_seconds": null,
+          "rss_budget_mib": null,
+          "source": null
+        },
+        "m2": {
+          "status": null,
+          "versions": null,
+          "tex_versions": null,
+          "wall_seconds": null,
+          "rss_budget_mib": null,
+          "output_mb": null,
+          "source": null
+        }
+      },
+      {
+        "member": "24120058",
+        "m1": {
+          "status": "ESTIMATED_NOT_MEASURED",
+          "versions": 8056,
+          "wall_seconds": 127413.63333333333,
+          "rss_budget_mib": 128,
+          "source": "24120058_evidence.json; sampled historical B crawl/retry logs"
+        },
+        "m2": {
+          "status": "ESTIMATED_NOT_MEASURED",
+          "versions": 8056,
+          "tex_versions": 7552,
+          "wall_seconds": 9317.31702582023,
+          "rss_budget_mib": 3072,
+          "output_mb": 505.17864856791084,
+          "source": "24120058_evidence.json; historical Colab sessions and table row counts"
+        }
+      },
+      {
+        "member": "24120085",
+        "m1": {
+          "status": null,
+          "versions": null,
+          "wall_seconds": null,
+          "rss_budget_mib": null,
+          "source": null
+        },
+        "m2": {
+          "status": null,
+          "versions": null,
+          "tex_versions": null,
+          "wall_seconds": null,
+          "rss_budget_mib": null,
+          "output_mb": null,
+          "source": null
+        }
+      }
+    ]
   }
 }

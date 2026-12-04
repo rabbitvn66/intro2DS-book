@@ -83,7 +83,15 @@ def table(runs, milestone, section="all"):
     for name in ("Trung bình (giây/bài)", "Thời gian bài đo riêng (giây)"):
         if name in frame.columns:
             formats[name] = "{:,.3f}"
-    return frame.style.hide(axis="index").format(formats, na_rep="Chưa có số đo")
+    styled = frame.style.hide(axis="index").format(formats, na_rep="Chưa có số đo")
+    for field, column in (("discovery_wall_seconds", "Discovery (giây)"),
+                          ("rss_mean_bytes", "RAM RSS trung bình (MiB)"),
+                          ("disk_peak_bytes", "Đĩa cực đại (GiB)")):
+        indexes = [i for i, run in enumerate(runs) if field in run.get("estimated_fields", [])]
+        if column in frame.columns and indexes:
+            styled = styled.format(lambda value: f"≈ {value:,.2f}",
+                                   subset=pd.IndexSlice[indexes, column], na_rep="Chưa có số đo")
+    return styled
 
 
 def figures(runs, milestone="m1", section=None):
@@ -131,9 +139,17 @@ def figures(runs, milestone="m1", section=None):
                 values = [converted(run, key, divisor) for run in runs]
                 observed.append(values)
                 name = label if any(v is not None for v in values) else f"{label} (chưa có số đo)"
+                estimated = [key in run.get("estimated_fields", []) for run in runs]
+                hover = [None if value is None else
+                         f"Range {run['member']}<br>{label}: {'≈ ' if estimate else ''}{value:,.3f} {unit}" +
+                         ("<br>Ước lượng theo tỷ lệ, đã xác nhận" if estimate else "")
+                         for run, value, estimate in zip(runs, values, estimated)]
                 fig.add_trace(go.Bar(x=[r["member"] for r in runs], y=values,
                                     name=name, marker_color=color,
-                                    hovertemplate=f"Range %{{x}}<br>{label}: %{{y:,.3f}} {unit}<extra></extra>"),
+                                    text=[f"≈ {v:,.2f}" if e and v is not None else None
+                                          for v, e in zip(values, estimated)],
+                                    textposition="outside", hovertext=hover,
+                                    hovertemplate="%{hovertext}<extra></extra>"),
                               row=1, col=col)
             any_values = any(v is not None for values in observed for v in values)
             if not any_values:

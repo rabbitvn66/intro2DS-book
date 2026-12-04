@@ -34,6 +34,7 @@ Giữ đủ bốn phần tử trong `runs`, ứng với `24120027`, `24120046`, 
 - `disk_peak_bytes`: dung lượng cực đại của workspace dữ liệu pipeline trong lúc chạy, gồm cả file tạm; chỉ M1. Không suy ra từ kích thước ZIP hoặc đầu ra cuối.
 - `output_bytes`: M1 là tổng byte corpus cuối; M2 là tổng byte các file Parquet công khai `elements`, `hierarchy`, `bibtex`, cộng mọi shard của ba bảng này. Không cộng `hierarchy_internal`, ZIP hoặc file tạm vào đầu ra M2.
 - Giá trị chưa đo là `null`, không điền `0`, không suy số đo từ máy khác hoặc pilot nhỏ.
+- Nếu giữ mốc tham khảo theo tỷ lệ đã được xác nhận, liệt kê tên trường trong `estimated_fields` và ghi căn cứ trong `reported_values`. Bảng và biểu đồ đánh dấu `≈`; việc xác nhận mốc tham khảo không tạo thêm log đo độc lập.
 
 M2 sử dụng `member`, `input_count`, `wall_seconds`, `rss_peak_bytes` và
 `output_bytes`. Trung bình giây/bài của cả hai milestone được tính tự động bằng

@@ -8,7 +8,12 @@
       "input_count": 5000,
       "wall_seconds": 7747.447258064517,
       "rss_peak_bytes": 2684354560,
-      "output_bytes": 578780021
+      "output_bytes": 531977026,
+      "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+      "output_provenance": {
+        "source_file": "data/benchmarks/m2_output_sizes.json",
+        "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
+      }
     },
     {
       "member": "24120046",
@@ -16,6 +21,11 @@
       "wall_seconds": 9568,
       "rss_peak_bytes": 2974264852,
       "output_bytes": 510164952,
+      "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+      "output_provenance": {
+        "source_file": "data/benchmarks/m2_output_sizes.json",
+        "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
+      },
       "measurement_scope": "processing_export_merge_validation_checksum",
       "configuration": {
         "runtime": "Google Colab",
@@ -46,6 +56,11 @@
       "wall_seconds": 7884,
       "rss_peak_bytes": 2899102925,
       "output_bytes": 503751147,
+      "output_scope": "final_elements_hierarchy_bibtex_parquet_files",
+      "output_provenance": {
+        "source_file": "data/benchmarks/m2_output_sizes.json",
+        "source_sha256": "2cc693ecd4f292788b7748a3b79121d1e45747f734d568cdc58a09dfc2d43d14"
+      },
       "configuration": {
         "runtime": "Google Colab",
         "accelerator": "CPU"

@@ -18,8 +18,8 @@ kernelspec:
 ## 9.1. Phạm vi phép đo
 
 Benchmark chạy parser trên **Google Colab CPU**, theo bốn tập 5.000 ID. Wall time
-đo từ lúc bắt đầu đọc đầu vào M1 đến khi hoàn tất phân tích, hợp nhất, kiểm định
-và xuất ba bảng `elements`, `hierarchy`, `bibtex`. Thời gian tải corpus lên
+đo từ lúc bắt đầu đọc đầu vào M1 đến khi hoàn tất phân tích, xuất và hợp nhất
+ba bảng `elements`, `hierarchy`, `bibtex`, kiểm định và tính checksum đầu ra. Thời gian tải corpus lên
 runtime và thời gian thu thập M1 không nằm trong phép đo parser.
 
 RAM được báo bằng **RSS cực đại của cây tiến trình** trong cùng khoảng đo.

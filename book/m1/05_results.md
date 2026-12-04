@@ -193,6 +193,7 @@ Benchmark dùng Google Colab CPU trên bốn tập 5.000 ID. Wall time tính t�
 bắt đầu discovery đến khi các ID kết thúc download, extraction, references,
 storage và validation. Các range được đối chiếu với cùng phạm vi công đoạn và
 chính sách cache. Ô chưa có phép đo được giữ trống trong bảng và biểu đồ.
+Dấu **≈** nhận diện giá trị ước lượng theo tỷ lệ, được phân biệt với số đo độc lập.
 
 ### 5.5.1. Thời gian toàn range, discovery và theo bài
 

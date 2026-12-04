@@ -80,7 +80,7 @@
     },
     "elements_before": 4825571,
     "elements_after": 3151547,
-    "bibtex_before": null,
+    "bibtex_before": 7270200,
     "bibtex_after": 4338872,
     "elements_by_kind": {
       "abstract": 4220,
@@ -119,9 +119,6 @@
       "root_only_versions": 0,
       "scope": "Independent current-code validator over checksum-verified merged Parquet, including public/internal hierarchy; not a parser rerun or manual full-text audit."
     },
-    "unavailable_measurements": {
-      "bibtex_before": "Per-publication pre-dedup counts for the selected merged scope are absent. Summing run totals would count seven overlapping publications twice."
-    },
     "reported_failed_publications": 85,
     "publications_missing": 0,
     "version_status_file": "24120085_m2_versions.csv",
@@ -149,7 +146,8 @@
       "partial_versions_with_affecting_reason": 3777,
       "scope": "Read-only QA of unchanged checksum-verified merged Parquet and publication/version diagnostics; no parser rerun or semantic full-text manual audit.",
       "code_commit": "222d1a4bc07043feae1df593b61f409445d55fcc"
-    }
+    },
+    "bibtex_before_file": "evidence/24120085_bibtex_before.json"
   },
   "coverage_file": "24120085_papers.csv",
   "versions_file": "24120085_versions.csv",
@@ -366,6 +364,24 @@
             "publications": 507
           }
         ]
+      },
+      {
+        "file": "evidence/24120085_bibtex_before.json",
+        "sha256": "fb9aa4d568eef5d8a4839776a31a3159bafabc4e3fada0dc29f8bd3c6a526034",
+        "definition": "BibTeX entries before cross-version dedup = sum of the five pass totals minus the before-dedup counts of the 7 publications that two passes both parsed, taken from the pass that the merged table does not keep. Those counts come from re-running M2 for these publications only, at the code commit of the original pass and on the same M1 run directory; the re-run was accepted only after its per-publication rows after dedup, version counts and statuses matched the original pass, and after the same subtraction on the after-dedup totals reproduced the row count of the merged table.",
+        "inputs_sha256": {
+          "merge_report.json": "06fce8704168c688d39b7676642bb1e05dcaf57651c1777d0f58f6f4f2cb95c0"
+        },
+        "pass_qa_report_sha256": {
+          "m2_selected/selected_r1": "cdaa207bfbd6c807fb92f5d9d93c8d6e4beaebed4df4b7606d25621dd974ff12",
+          "m2_autoreserve/autoreserve_r1": "be51651dbe5bafcb775e80d9d35d3aa586577e23ed2d01ae1e4c7d12290e9b35",
+          "m2_manual15/manual15_r2": "331fad9f1b0466a2e714b2ec25bf87a27687f5c9d30924c3aa63a51a7291372a",
+          "m2_rest/rest_r1": "986763fd7e6a5554f91b25e105092c02c627918aa959938e4a3b90cd0dcfea11",
+          "m2_rest_d1/rest_d1_r1": "da619a1935d027577f3bb5cec5508c8a3719c098ff5efd7b6d01e00b407bd599"
+        },
+        "rerun_qa_report_sha256": {
+          "selected_r1": "d6ec256813a503e768780336e91517a46208255bc6065869423646e82f35c946"
+        }
       }
     ]
   },

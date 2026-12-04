@@ -175,6 +175,29 @@ Các chỉ số trước/sau dedup sử dụng cùng phạm vi publication. Ô k
 
 ```{code-cell} python
 :tags: [remove-input]
+import html
+import json
+from IPython.display import HTML
+dots = lambda x: f"{x:,}".replace(",", ".")
+notes = []
+for r in ranges:
+    derived_file = r["m2"].get("bibtex_before_file")
+    if not derived_file:
+        continue
+    derived = json.loads((cr.DATA / derived_file).read_text(encoding="utf-8"))
+    result, overlap = derived["result"], derived["overlap"]
+    assert result["bibtex_before"] == r["m2"]["bibtex_before"] and result["bibtex_after_merged"] == r["m2"]["bibtex_after"]
+    commits = {x["git_sha"] for x in overlap["reruns"]}
+    assert len(commits) == 1 and commits == {x["git_sha"] for x in derived["passes"]}, "re-run commit differs from the original passes"
+    notes.append(f"Với range {html.escape(r['member'])}, BibTeX trước dedup là tổng {len(derived['passes'])} lượt M2 "
+                 f"({dots(result['sum_pass_before'])}) trừ {len(overlap['publications'])} bài trùng giữa các lượt "
+                 f"({dots(result['dropped_before'])}); số của {len(overlap['publications'])} bài này lấy từ lần chạy lại "
+                 f"ở cùng commit <code>{html.escape(next(iter(commits))[:7])}</code>.")
+display(HTML("".join(f"<p>{note}</p>" for note in notes)))
+```
+
+```{code-cell} python
+:tags: [remove-input]
 dedup_rows = []
 for r in ranges:
     m = r["m2"]

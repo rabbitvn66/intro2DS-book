@@ -1,5 +1,6 @@
 """Check exported counts and denominators against coverage CSVs (offline)."""
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -35,6 +36,17 @@ def validate(root):
             assert m2["bibtex_after"] <= m2["bibtex_before"]
         else:
             assert m2.get("unavailable_measurements", {}).get("bibtex_before")
+        if m2.get("bibtex_before_file"):
+            derived = json.loads((root / m2["bibtex_before_file"]).read_text(encoding="utf-8"))
+            r = derived["result"]
+            assert derived["member"] == d["member"]
+            assert sum(p["bibtex_before"] for p in derived["passes"]) - sum(p["bibtex_before"] for p in derived["overlap"]["per_publication"]) == r["bibtex_before"] == m2["bibtex_before"]
+            assert sum(p["bibtex_after"] for p in derived["passes"]) - sum(p["bibtex_after"] for p in derived["overlap"]["per_publication"]) == r["bibtex_after_merged"] == m2["bibtex_after"]
+            assert len({p["arxiv_id"] for p in derived["overlap"]["per_publication"]}) == len(derived["overlap"]["publications"])
+            assert all(p["rows_in_dropped_run_table"] == p["rows_in_merged_table"] == p["bibtex_after"] for p in derived["overlap"]["per_publication"])
+            assert not m2.get("unavailable_measurements", {}).get("bibtex_before")
+            evidence = next(e for e in d["evidence"]["m2"] if e.get("file") == m2["bibtex_before_file"])
+            assert evidence["sha256"] == hashlib.sha256((root / m2["bibtex_before_file"]).read_bytes()).hexdigest()
         assert 0 <= m2["citation_found"] <= m2["citation_total"]
         if m2.get("version_status_file"):
             with (root / m2["version_status_file"]).open(encoding="utf-8") as stream:

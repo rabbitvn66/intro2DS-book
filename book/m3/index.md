@@ -100,8 +100,19 @@ Nhóm giữ bài toán chính arXiv-only và sử dụng dữ liệu cục bộ 
 
 Đầu ra của bài toán là danh sách tối đa năm reference được xếp hạng cho mỗi entry. Tiêu chí chính là MRR@5 trên tập entry test có nhãn; kết quả cần phân biệt manual và auto vì pseudo-label không thay thế kiểm chứng bằng nhãn người. Công thức chi tiết, mẫu số, ví dụ tính điểm, các baseline và kết quả thực nghiệm được trình bày tập trung tại [6. Thí nghiệm và đánh giá](06_evaluation.md).
 
-## 1.5. Liên hệ giữa các ràng buộc dữ liệu và labeling
+## 1.5. Liên hệ giữa các ràng buộc dữ liệu và gán nhãn
 
 Manual và auto được đăng ký thành hai pool không giao nhau trước khi chia tập. Các paper valid/test được giữ ngoài quá trình chọn cấu hình. Fingerprint title và khóa entry được đối chiếu khi nạp nhãn để phát hiện metadata không còn khớp.
 
 Chi tiết quy trình review manual, luật auto, quota, registry và chia tập được trình bày tại [3. Gán nhãn dữ liệu và chia tập](03_labelling.md). Phạm vi snapshot của lần train, MRR@5 và các phân tích theo nhóm được đối chiếu tại [6. Thí nghiệm và đánh giá](06_evaluation.md).
+
+## 1.6. Bố cục báo cáo
+
+1. Bài toán và tổng quan quy trình đối sánh
+2. Chuẩn bị dữ liệu và sinh ứng viên
+3. Gán nhãn dữ liệu và chia tập
+4. Xây dựng và phân tích đặc trưng
+5. Thiết kế và huấn luyện mô hình
+6. Thí nghiệm và đánh giá
+7. Bộ dữ liệu công bố và khả năng tái lập
+8. Kết luận và kết quả chính

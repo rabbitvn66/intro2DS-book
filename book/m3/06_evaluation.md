@@ -337,12 +337,12 @@ show_html(f"Chỉ {id_rate['numerator']}/{id_rate['denominator']} entry test ({h
      + ". Vì vậy, trên dữ liệu này, model không cần ID để đạt điểm cao.",
      f"CV chọn cấu hình khác khi thiếu ID: {change_text}. Do đó chênh lệch giữa hai mức gồm cả thay đổi feature lẫn "
      "thay đổi cấu hình, và không tách riêng được hai phần này từ các số trên.",
-     f"<strong>Giới hạn.</strong> Test chỉ có {summary['test_papers']} paper ({n_test_q} entry), nên các CI rộng và "
+     f"<strong>Giới hạn:</strong> Test chỉ có {summary['test_papers']} paper ({n_test_q} entry), nên các CI rộng và "
      "một chênh lệch nhỏ giữa hai mức chưa đủ để kết luận ID có ích hay không ở dữ liệu khác.")
 ```
 
 (m3-06-robustness-post-train)=
-### 6.5.2. Robustness sau huấn luyện, 6 nhánh
+### 6.5.2. Độ bền sau huấn luyện với sáu nhánh che
 
 Khác với mục 6.5.1, thí nghiệm này **không huấn luyện lại**. Logistic Regression và
 LightGBM được fit **một lần** trên dữ liệu đủ đặc trưng, với cấu hình đã chọn ở
@@ -363,7 +363,7 @@ kết quả không phụ thuộc nhánh. Vì vậy, với seed 2026, mọi nhán
 `fraction`). JSON chỉ lưu số entry bị che, không lưu danh sách; kết luận về tập entry
 đến từ lập luận trên code, không phải từ một phép so sánh danh sách. Đặt cột null trên
 bảng pairs tương đương với xóa trường ở entry BibTeX rồi gọi `build_pair_batch`:
-test đi kèm script (`test_robustness_eval.py`) kiểm chứng điều này. GT, split, query, ứng viên và nhãn không
+Các kiểm thử đi kèm xác nhận tính tương đương này. GT, split, query, ứng viên và nhãn không
 đổi, và entry bị che vẫn nằm trong mẫu số MRR.
 
 ```{code-cell} python
@@ -557,12 +557,11 @@ retrain_drop = min(retrained[k][m]["test"]["mrr_at_5"] - retrained[base_key][m][
 assert retrain_drop >= -1e-12, "retrained ID masking now lowers test MRR: rewrite the comparison with 6.5.1"
 assert rb["design"]["title_baseline_note"].count("ref_arxiv_id") == 1
 
-IMPUTER_URL = "https://github.com/qaztyhn/intro2DS/blob/222d1a4bc07043feae1df593b61f409445d55fcc/m3/src/model.py#L153"
 IMPUTER_CODE = code('SimpleImputer(strategy="median")')
 POOL_LINK = '<a href="#m3-06-candidate-pool">mục 6.6</a>'
 LABEL_LINK = f'<a href="{h(page_url("labelling"))}">chương 3</a>'
 show_html(
-    f"<strong>Đọc kết quả.</strong> Che sau huấn luyện: model fit một lần trên dữ liệu đủ, chỉ che entry valid/test, "
+    f"<strong>Đọc kết quả:</strong> Che sau huấn luyện: model fit một lần trên dữ liệu đủ, chỉ che entry valid/test, "
     f"cùng tập entry cho mọi nhánh, seed {h(rb['metadata']['mask_seed'])}. Che riêng tác giả hoặc arXiv ID "
     f"gần như không đổi MRR@5 của hai model: |Δ| lớn nhất là {h(vn(biggest[0]))} "
     f"({h(mr.MODELS[biggest[3]])}, che {h(biggest[1])} ở mức {100*biggest[2]:.0f}%), tương đương khoảng "
@@ -589,7 +588,7 @@ show_html(
     f"này chưa có ý nghĩa thống kê (chưa kiểm định); hướng đảo chiều chỉ là quan sát. Giả thuyết, chưa kiểm chứng: "
     f"LightGBM học các tương tác dựa vào title và author, nên khi cả hai là NaN cây đi theo nhánh mặc định mà model "
     f"hầu như chưa gặp lúc train; LR thay giá trị thiếu bằng median "
-    f'(<a href="{h(IMPUTER_URL)}">{IMPUTER_CODE}</a>), '
+    f"({IMPUTER_CODE}), "
     f"nên trọng số tuyến tính của year và ID ổn định hơn.",
 
     f"Ở mức 0, LR đạt {h(vn(T('id', 0.0, LR)))}, nhỉnh hơn LightGBM {h(vn(T('id', 0.0, LG)))}, dù LightGBM có CV cao hơn "

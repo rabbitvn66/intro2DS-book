@@ -67,12 +67,13 @@ Lỗi thu thập M1 khiến parser không có đầu vào được tính là l�
 
 ## 1.5. Bố cục báo cáo
 
-- [2. Khảo sát dữ liệu đầu vào](07_profiling.md).
-- [3. Thu gom nguồn nhiều tệp](02_gathering.md).
-- [4. Xây dựng cây cấu trúc](03_hierarchy.md).
-- [5. Chuẩn hóa dữ liệu](04_standardization.md).
-- [6. Trích xuất và hợp nhất tài liệu tham khảo](05_bibliography.md).
-- [7. Khử trùng phần tử và lược đồ dữ liệu](06_element_dedup.md).
-- [8. Kết quả phân tích và chất lượng dữ liệu](08_results_qa.md).
-- [9. Đánh giá hiệu năng](09_performance.md).
-- [10. Kết luận và giới hạn](10_conclusion.md).
+1. Tổng quan phân tích và chuẩn hóa dữ liệu
+2. Khảo sát dữ liệu đầu vào
+3. Thu gom nguồn nhiều tệp
+4. Xây dựng cây cấu trúc
+5. Chuẩn hóa dữ liệu
+6. Trích xuất và hợp nhất tài liệu tham khảo
+7. Khử trùng phần tử và lược đồ dữ liệu
+8. Kết quả phân tích và chất lượng dữ liệu
+9. Đánh giá hiệu năng
+10. Kết luận và giới hạn

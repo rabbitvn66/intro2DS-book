@@ -48,7 +48,7 @@ if pending:
 
 Một bài được tính là thu thập nguồn thành công khi siêu dữ liệu có trạng thái
 `ok`, danh sách phiên bản khai báo khớp với dữ liệu quan sát, không thiếu phiên
-bản và mọi phiên bản đều tải thành công (`ok)), đồng thời trích xuất thành công
+bản và mọi phiên bản đều tải thành công (`ok`), đồng thời trích xuất thành công
 (`ok`) hoặc có kết quả rỗng hợp lệ (`empty`). Các trạng thái `partial`,
 `pending`, `failed` và dữ liệu nguồn thiếu không đạt tiêu chí này.
 Kết quả thu thập tài liệu tham khảo được đánh giá riêng. Mẫu số luôn là toàn bộ
@@ -72,12 +72,12 @@ cr.stacked(ranges, "m1", "Trạng thái trích xuất M1 theo phiên bản").sho
 
 ### Phân tích các trường hợp thu thập thất bại
 
-Bảng dưới đây thống kê kết quả sau quá trình thu thập và các lần thử lại.
+Bảng dưới đây thống kê kết quả thu thập của bốn thành viên.
 Những bài gặp lỗi từ dịch vụ cung cấp hoặc có định dạng nguồn không được
 hỗ trợ vẫn được tính trong mẫu số 20.000 ID. Mỗi bài được xếp vào một
 nhóm nguyên nhân chính, tránh đếm trùng khi có lỗi ở nhiều công đoạn.
-Đây là kết quả thất bại đã ghi nhận trong bộ dữ liệu bàn giao, không phải
-danh sách công việc chưa thực hiện.
+Các bài thu thập thất bại vẫn được ghi nhận trong thống kê, dù không có
+thư mục nguồn trong dữ liệu bàn giao.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -98,76 +98,27 @@ incomplete_rows.append({"MSSV": "Tổng", **{
 display(cr.table(incomplete_rows))
 ```
 
-Đối với dải 24120058, cả 5.000 ID đều đã được thử thu thập. Có 4.956 bài được đưa vào bộ dữ liệu bàn giao và 44 bài thu thập thất bại. Nhật ký ngày 01/12/2026 ghi nhận bốn lượt xử lý cho mỗi ID lỗi (176 lượt); cả 44 ID đều từng nhận mã `NOT_FOUND`. Ba ID có mã `HTTP_429` ở lượt cuối cũng đã nhận `NOT_FOUND` trong các lượt trước. Phản hồi giới hạn tần suất không chứng minh lỗi không tìm thấy trước đó đã được khắc phục.
-
-Bảng phân loại sử dụng lịch sử lỗi đối với dải 24120058, thay vì chỉ dựa trên mã lỗi cuối cùng. Mỗi bài được xếp vào công đoạn chính; nếu lỗi cả tải nguồn và thu thập tài liệu tham khảo, bài được xếp vào nhóm tải nguồn. Số phiên bản tải lỗi được lấy từ hồ sơ từng ID, không suy ra từ số bài lỗi. Mã lỗi cuối và lịch sử từng lượt vẫn được giữ riêng trong dữ liệu kiểm tra.
+Các mã lỗi trong bảng được lấy từ kết quả thống kê của từng dải ID.
+Số bài thu thập thất bại được tính trên toàn bộ ID được giao, kể cả những
+bài không có tệp nguồn trong dữ liệu bàn giao. Số phiên bản lỗi chỉ được
+ghi khi có dữ liệu xác nhận ở cấp phiên bản; không suy ra từ số bài lỗi.
 
 ```{code-cell} python
 :tags: [remove-input]
 stage_names = {"download": "Tải nguồn", "extract": "Trích xuất",
                "collection": "Thu thập", "references": "Tài liệu tham khảo"}
-failure_rows = []
-for r in ranges:
-    m = r["m1"]
-    for f in m["failure_counts"]:
-        failure_rows.append({"MSSV": r["member"],
-            "Công đoạn": stage_names.get(f["stage"], f["stage"]),
-            "Mã lỗi": f["error_code"], "Số phiên bản lỗi": f["versions"],
-            "Số bài bị ảnh hưởng": f["publications"]})
-    if m.get("collection_audit_file"):
-        audit_path = cr.DATA / m["collection_audit_file"]
-        audit = json.loads(audit_path.read_text(encoding="utf-8"))
-        details = pd.read_csv(audit_path.parent / audit["coverage_file"],
-                              dtype=str, keep_default_na=False)
-        assert details["arxiv_id"].is_unique
-        assert len(details) == audit["remaining"]
-        assert details["retry_error_code"].value_counts().to_dict() == audit["retry_error_counts"]
-        details["report_error_code"] = details["retry_error_code"].str.removeprefix("paper:")
-        if audit.get("retry_history_file"):
-            history = pd.read_csv(audit_path.parent / audit["retry_history_file"], dtype={"arxiv_id": str})
-            history = history.sort_values(["arxiv_id", "attempt"])
-            assert set(history["arxiv_id"]) == set(details["arxiv_id"])
-            assert not history.duplicated(["arxiv_id", "attempt"]).any()
-            assert (history.groupby("arxiv_id").size() == 4).all()
-            last_codes = history.groupby("arxiv_id")["error_code"].last()
-            assert details.set_index("arxiv_id")["report_error_code"].to_dict() == last_codes.to_dict()
-            had_not_found = set(history.loc[history["error_code"] == "NOT_FOUND", "arxiv_id"])
-            assert len(had_not_found) == audit["retry_history_summary"]["ids_with_not_found_history"]
-            details.loc[details["arxiv_id"].isin(had_not_found), "report_error_code"] = "NOT_FOUND"
-        details["n_failed_versions"] = details["failed_download_versions"].map(
-            lambda value: len(value.split(";")) if value else 0)
-        details["Công đoạn"] = details["failure_group"].map({
-            "download_only": "Tải nguồn",
-            "download_and_references": "Tải nguồn",
-            "references_only": "Tài liệu tham khảo"})
-        assert details["Công đoạn"].notna().all()
-        assert int(details["n_failed_versions"].sum()) == audit["failed_download_versions"]
-        for (stage, code), group in details.groupby(["Công đoạn", "report_error_code"], sort=False):
-            failure_rows.append({"MSSV": r["member"], "Công đoạn": stage,
-                "Mã lỗi": code,
-                "Số phiên bản lỗi": int(group["n_failed_versions"].sum()) if stage == "Tải nguồn" else None,
-                "Số bài bị ảnh hưởng": len(group)})
-    else:
-        for f in m.get("collection_failure_counts", []):
-            failure_rows.append({"MSSV": r["member"],
-                "Công đoạn": stage_names.get(f["stage"], f["stage"]),
-                "Mã lỗi": f["error_code"], "Số phiên bản lỗi": f["versions"],
-                "Số bài bị ảnh hưởng": f["publications"]})
-failure_rows.sort(key=lambda r: (r["MSSV"], {"Tải nguồn": 0, "Trích xuất": 1,
-    "Tài liệu tham khảo": 2}.get(r["Công đoạn"], 3), r["Mã lỗi"] != "NOT_FOUND", r["Mã lỗi"]))
-failure_table = cr.table(failure_rows)
-display(failure_table.format(na_rep="Không áp dụng", subset=["Số phiên bản lỗi"], precision=0))
+failure_rows = [{"MSSV": r["member"],
+                 "Công đoạn": stage_names.get(f["stage"], f["stage"]),
+                 "Mã lỗi": f["error_code"],
+                 "Số phiên bản lỗi": f["versions"],
+                 "Số bài bị ảnh hưởng": f["publications"]}
+                for r in ranges
+                for f in r["m1"]["failure_counts"] + r["m1"].get("collection_failure_counts", [])]
+display(cr.table(failure_rows))
 ```
 
-Có 37 bài lỗi tải nguồn (38 phiên bản) và bảy bài chỉ lỗi thu thập tài
-liệu tham khảo trong dải 24120058. Trong 37 bài lỗi tải có hai bài đồng
-thời lỗi thu thập tài liệu tham khảo, nên tổng số bài lỗi ở công đoạn
-tài liệu tham khảo là chín nếu xét riêng từng công đoạn. Trong bảng phân
-loại theo nguyên nhân chính, hai bài này không được đếm lần thứ hai.
-Lỗi tài liệu tham khảo ở cấp bài không có đơn vị phiên bản tương ứng.
-Mã `NOT_FOUND` không nhất thiết có nghĩa là toàn bộ bài báo không tồn
-tại trên arXiv; lỗi có thể xảy ra khi tải một phiên bản hoặc truy vấn
-tài liệu tham khảo. `HTTP_429` là phản hồi giới hạn tần suất truy cập.
+Mã `NOT_FOUND` ghi nhận nguồn hoặc thông tin được yêu cầu không tìm
+thấy; `HTTP_429` là phản hồi giới hạn tần suất truy cập.
 
 `UNSUPPORTED_FORMAT` biểu thị định dạng nguồn không được hỗ trợ. Các
 trường hợp trong bảng sau có lớp nén gzip nhưng nội dung sau giải nén

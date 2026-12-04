@@ -119,22 +119,5 @@
       "bytes": 18100,
       "sha256": "df2b5fd3da23f77c8c805354f7c42621c19d346b5799fc22e26f094f8b8e9fcf"
     }
-  ],
-  "retry_history_file": "24120058_retry_paper_history.csv",
-  "retry_history_summary": {
-    "paper_events": 176,
-    "distinct_ids": 44,
-    "ids_with_not_found_history": 44,
-    "ids_with_not_found_then_http_429_at_final": 3,
-    "last_error_counts": {
-      "paper:HTTP_429": 3,
-      "paper:NOT_FOUND": 41
-    },
-    "event_error_counts": {
-      "HTTP_429": 7,
-      "NOT_FOUND": 169
-    },
-    "classification_rule": "For this failure-history table, classify a publication with any observed NOT_FOUND in the four retry paper events as NOT_FOUND; retain the last observed error separately. This is a historical observation, not a claim about current availability.",
-    "source": "events.jsonl from M1_retry44_24120058, 2026-12-01, identified in sources; source_line is the one-based line number."
-  }
+  ]
 }

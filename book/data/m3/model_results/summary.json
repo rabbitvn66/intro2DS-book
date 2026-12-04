@@ -4,25 +4,8 @@
   "publications": 2020,
   "labeled_entries": 39459,
   "manual_gt": 1262,
-  "replay_manual_gt": 1264,
-  "label_snapshot_differences": [
-    {
-      "member_id": "24120046",
-      "arxiv_id": "2507.12511",
-      "citation_key": "ott2025decision",
-      "replay_gt": "2502.16408",
-      "model_gt": null,
-      "partition": "train"
-    },
-    {
-      "member_id": "24120046",
-      "arxiv_id": "2507.13046",
-      "citation_key": "Cunha:2019dwb",
-      "replay_gt": "1904.09997",
-      "model_gt": null,
-      "partition": "train"
-    }
-  ],
+  "replay_manual_gt": 1262,
+  "label_snapshot_differences": [],
   "inputs": {
     "auto_publications": {
       "path": "/home/thuylinh/m3work/merged/model_input/auto_publications.parquet",

@@ -131,8 +131,7 @@ cr.stacked(ranges, "m2", "Trạng thái parsing M2 theo version").show()
 
 CSV coverage từng range lưu ID, số version M1 khai báo/quan sát, trạng thái M2
 publication và số version M2 có output/hierarchy khi có bằng chứng chi tiết. Giá trị
-không có số đo được để trống, không thay bằng 0. Bảng sau minh họa lỗi xử lý M2,
-lỗi thu thập upstream và các dạng thiếu coverage của output `partial` trên bốn
+không có số đo được để trống, không thay bằng 0. Bảng sau minh họa lỗi xử lý M2 và các dạng thiếu coverage của output `partial` trên bốn
 range. Mỗi dạng có một ví dụ trong từng range có ghi nhận; `no_tex` được thống kê
 riêng trong bảng trạng thái. Các ví dụ không được dùng để suy ra tỷ lệ toàn corpus.
 

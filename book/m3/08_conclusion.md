@@ -33,7 +33,7 @@ Ba milestone giải quyết ba tầng vấn đề phụ thuộc lẫn nhau: đ�
 
 Số liệu thu thập xem [5. Kết quả thu thập dữ liệu](../m1/05_results.md). Kết quả parsing, dedup và kiểm thử chất lượng xem [8. Kết quả phân tích và chất lượng dữ liệu](../m2/08_results_qa.md), hiệu năng xem [9. Đánh giá hiệu năng](../m2/09_performance.md). Các kết quả baseline, so sánh model, ablation, mask ID và MRR@5 theo từng nhóm được tập trung tại [6. Thí nghiệm và đánh giá](06_evaluation.md). Tình trạng dataset công bố xem [7. Bộ dữ liệu công bố và khả năng tái lập](07_dataset.md).
 
-Kết quả replay rule trên manual ở [chương gán nhãn](03_labelling.md) chỉ đánh giá rule trên phạm vi manual đó. MRR dưới đây thuộc snapshot nhãn của gói model; mẫu số đánh giá được định nghĩa tại chương 6.
+Tập manual dùng chung cho model và đối chiếu rule có 1.262 GT trên 20 paper. Precision/recall của rule ở [chương gán nhãn](03_labelling.md) được tính trong phạm vi đối chiếu đã xác định. MRR dưới đây dùng các entry có GT của split đánh giá; mẫu số được định nghĩa tại chương 6.
 
 ```{code-cell} python
 :tags: [remove-input]

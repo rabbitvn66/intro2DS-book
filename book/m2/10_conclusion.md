@@ -71,6 +71,6 @@ profiling và benchmark giữ artifact, mẫu số và điều kiện đo riêng
 
 M3 cần snapshot BibTeX nhất quán với nhãn manual và candidate catalog M1. Vì vậy mỗi bản bàn giao cần giữ checksum, phạm vi ID, trạng thái version và kết quả QA. Khi citation key/title thay đổi, phải đối chiếu nhãn theo nội dung thay vì ghép lại chỉ bằng key. BibTeX entry chưa tìm được candidate không tự trở thành nhãn âm.
 
-Thống kê corpus ở chương 8 bao phủ các range được giao. Gói model ở [M3 chương 5](../m3/05_modeling.md) dùng các publication trong registry manual/auto và snapshot input riêng. Số entry của model không phải tổng số BibTeX entry của corpus; checksum input được ghi trong manifest không thay thế việc đối chiếu byte nguồn. Phạm vi nhãn model và replay rule được giữ riêng ở [M3 chương 6](../m3/06_evaluation.md).
+Thống kê corpus ở chương 8 bao phủ các range được giao. Gói model ở [M3 chương 5](../m3/05_modeling.md) dùng các publication trong registry manual/auto; số entry của model không phải tổng số BibTeX entry của corpus. Tập GT manual được dùng thống nhất cho model và đối chiếu rule tại [M3 chương 3](../m3/03_labelling.md). Precision/recall của rule và MRR của model đo hai nhiệm vụ khác nhau, với mẫu số được trình bày tại [M3 chương 6](../m3/06_evaluation.md).
 
 Lỗi thu thập upstream, lỗi parser và nguồn không có TeX đều nằm trong mẫu số thống kê toàn nhóm ở [chương 8](08_results_qa.md). Phần Time/RAM của parser được đo thống nhất trên Colab CPU tại [chương 9](09_performance.md).

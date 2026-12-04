@@ -1,6 +1,6 @@
-﻿member_id,manual_entries_evaluated,manual_matches,auto_matches_total,auto_correct_on_manual_gt,auto_wrong_target_on_manual_gt,auto_abstained_on_manual_gt,auto_assigned_on_blank_gt,verified_false_positive_on_blank_gt,auto_on_blank_gt_unverified,incomparable_manual_matches
+member_id,manual_entries_evaluated,manual_matches,auto_matches_total,auto_correct_on_manual_gt,auto_wrong_target_on_manual_gt,auto_abstained_on_manual_gt,auto_assigned_on_blank_gt,verified_false_positive_on_blank_gt,auto_on_blank_gt_not_scored,incomparable_manual_matches
 24120027,492,261,260,260,0,1,0,0,0,0
-24120046,462,335,321,321,0,14,0,0,0,0
+24120046,462,333,321,319,0,14,2,0,2,0
 24120058,732,483,462,461,0,22,1,1,0,0
 24120085,252,185,184,184,0,1,0,0,0,0
-TOTAL,1938,1264,1227,1226,0,38,1,1,0,0
+TOTAL,1938,1262,1227,1224,0,38,3,1,2,0

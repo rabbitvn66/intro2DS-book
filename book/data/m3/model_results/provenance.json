@@ -31,22 +31,27 @@
   "original_input_bytes_reverified": false,
   "files_sha256": {
     "experiments.json": "333bb902d81f7b89cf4d1244b2a882a757b3ce29c4f4519d3097cb7e6bbc016f",
-    "label_snapshot_comparison.csv": "a6d6b96a61995c7ff1ac29754f9695a66ac1fe6ca45968b79c023d5775e7f14a",
-    "label_snapshot_differences.csv": "259b838096bf2c50b6a97772c7a751bff7317129e9b4a1bc85fd768e627171c8",
+    "label_snapshot_comparison.csv": "2e5d8ac421eae847bb1b90c21abdc2c4deb75b5776c113a286815bab823fdf77",
+    "label_snapshot_differences.csv": "2fa701558583a76bd82c5ff614856a1a1d8c5d0a0a57a3148cb06302dd17fa03",
     "manifest.json": "22bc217999a7a272802c2e7a789c56c04cc18d68d3d1d8749a637d7e5bbc78e2",
     "metrics.json": "0e8899dc6f7c156eb5e888d0ff0f3cf0771281d84bb9bd7d84af120beef2d063",
     "split_summary.csv": "7fdcc2b342fc33d2f4c681ac0da1c811860db237ac317e589acecdf4244acfde",
-    "summary.json": "5ff539dc86600a9c28426e8e7e73e59b161336354357b20d88c4bfc0f734adb9",
+    "summary.json": "c23b65a3097b2da7a4e0e0b0b9ef8be2a904649eec9c189fbae1ff65ec5b243b",
     "test_entries.csv": "9be62447c014720ebc6f6d664bbde0a7d373100d556a9c48054cd932d1fbd083",
     "timing.json": "88879c8e1ae6fb59ca301930647ca239589a037019c688e77f3c63bf45207682"
   },
   "source_audit_files_sha256_lf": {
-    "book/data/label_audit/summary_manual_papers.csv": "342f522769c7bf88a15824ab543b2c9dc894401f62f558c6582e142ad97eccb9",
-    "book/data/label_audit/summary_manual_normalized.csv": "95ed189fbb235a48a8da0f7a045ea790f971eb0a973ae4b250e8d5fb4a49164e"
+    "book/data/label_audit/summary_manual_papers.csv": "8d7bf66c90646f8ea7c885dd3e85c096bdaec207f2441b7664cec67b7f8f66ed",
+    "book/data/label_audit/summary_manual_normalized.csv": "91bd7c02281ef3a3f7527e7305ee07d31e35b297cedded73284d6b535a2ae8aa"
   },
   "source_audit_hash_definition": "UTF-8 source text bytes with CRLF normalized to LF",
   "source_replay_cases": {
-    "path": "D:\\GitHub\\intro2DS\\tmp\\manual_auto_v8_20261203_drive58\\case_details.csv",
-    "sha256": "99b4d8b33606f7ce8aa6f0caeb59c819dc7b68ab5653f2244775016b84ee88a8"
+    "path": "book/data/label_audit/case_details.csv",
+    "sha256": "39cae801f8321fd1bd13baec639349079053c8f07912a88b2d5b7c17753548d1"
+  },
+  "manual_evaluation_scope": {
+    "manual_matches": 1262,
+    "member_24120046_matches": 333,
+    "definition": "Manual GT frozen to the recorded training labels. Blank-GT assignments outside the scoring scope remain explicit and do not become false positives."
   }
 }

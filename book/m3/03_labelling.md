@@ -2,6 +2,8 @@
 title: 3. Gán nhãn dữ liệu và chia tập
 short_title: 03. Gán nhãn và chia tập
 label: m3-03-labelling
+execute:
+  cache: false
 jupytext:
   text_representation:
     extension: .md
@@ -67,7 +69,7 @@ Các gate thiên về gán ít nhưng có bằng chứng tương đối rõ; abs
 
 ## 3.4. Tập manual trên bốn range
 
-Đơn vị thống kê là một entry M2 trên paper manual, tính một lần. Ground truth lưu match đã xác nhận; các entry còn lại có GT trống. **GT trống không đồng nghĩa đã xác nhận không có reference khớp.** Tập manual bao phủ 20 paper trên bốn tập ID.
+Đơn vị thống kê là một entry M2 trên paper manual, tính một lần. Tập GT dùng chung cho kiểm chứng rule và lần huấn luyện gồm 1.262 match. Các entry ngoài tập nhãn này giữ GT trống. **GT trống không đồng nghĩa đã xác nhận không có reference khớp.** Tập manual bao phủ 20 paper trên bốn tập ID.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -103,7 +105,7 @@ display(manual_table.style.hide(axis="index").format({
     c: "{:,.0f}" for c in manual_table.columns if c != "MSSV"}))
 ```
 
-20 paper có 1.938 entry xét, trong đó 1.264 entry có GT và 674 GT trống. Đây là quy mô tập chẩn đoán được chọn manual; không phải mẫu ngẫu nhiên đại diện toàn corpus.
+20 paper có 1.938 entry xét, trong đó 1.262 entry có GT và 676 GT trống. Đây là quy mô tập chẩn đoán được chọn manual; không phải mẫu ngẫu nhiên đại diện toàn corpus.
 
 ## 3.5. Kết quả replay rule trên manual
 
@@ -117,29 +119,30 @@ columns = {
     "auto_wrong_target_on_manual_gt": "Sai trên GT",
     "auto_abstained_on_manual_gt": "Bỏ qua GT",
     "auto_assigned_on_blank_gt": "Gán trên GT trống",
-    "verified_false_positive_on_blank_gt": "FP xác minh trên GT trống",
     "incomparable_manual_matches": "Chưa so được",
 }
 result = auto[list(columns)].rename(columns=columns).replace({"MSSV": {"TOTAL": "Tổng"}})
 display(result.style.hide(axis="index").format({c: "{:,.0f}" for c in result.columns if c != "MSSV"}))
 ```
 
-Trong 1.264 match manual, rule khôi phục đúng 1.226 và bỏ qua 38; không có chọn sai target trên các entry có GT. Rule gán tổng cộng 1.227 entry, gồm 1.226 đúng GT và một gán trên GT trống đã được xác minh là false positive. Không có ca chưa so được trong replay này. Các đẳng thức `1.264 = 1.226 + 38` và `1.227 = 1.226 + 1` giúp phân biệt bỏ sót với gán sai.
+Trong 1.262 match manual, rule khôi phục đúng 1.224 và bỏ qua 38; không có chọn sai target trên các entry có GT. Rule gán tổng cộng 1.227 entry: 1.224 đúng GT và 3 gán trên GT trống. Các đẳng thức `1.262 = 1.224 + 38` và `1.227 = 1.224 + 3` đối chiếu các số đếm trong bảng.
+
+Ba gán trên GT trống gồm **1 ca false positive đã xác minh** và **2 ca ngoài phạm vi chấm theo tập GT chốt**. Ca FP được tính vào mẫu số precision; hai ca còn lại không được tính vào mẫu số này. GT trống không tự được xem là nhãn âm.
 
 ```{code-cell} python
 :tags: [remove-input]
-verified = auto["auto_matches_total"] - auto["auto_on_blank_gt_unverified"]
+verified = auto["auto_matches_total"] - auto["auto_on_blank_gt_not_scored"]
 precision = auto["auto_correct_on_manual_gt"] / verified
 recall = auto["auto_correct_on_manual_gt"] / auto["manual_matches"]
 metric_table = pd.DataFrame({
     "MSSV": auto["member_id"].replace({"TOTAL": "Toàn nhóm"}),
-    "Precision trên auto đã xác minh": [f"{p:.2%} ({n:,}/{d:,})" for p,n,d in zip(precision,auto["auto_correct_on_manual_gt"],verified)],
+    "Precision trên gán được đối chiếu": [f"{p:.2%} ({n:,}/{d:,})" for p,n,d in zip(precision,auto["auto_correct_on_manual_gt"],verified)],
     "Recall trên GT manual": [f"{r:.2%} ({n:,}/{d:,})" for r,n,d in zip(recall,auto["auto_correct_on_manual_gt"],auto["manual_matches"])],
 })
 display(metric_table.style.hide(axis="index"))
 ```
 
-Precision micro là **99,92% (1.226/1.227)**, tính cả FP được xác minh trên GT trống; recall là **96,99% (1.226/1.264)**. Đây là độ đúng của rule trên tập manual này, không phải precision của toàn auto pool và không phải MRR@5 của model. Không tính specificity/true-negative rate vì GT trống chưa được xác nhận âm đầy đủ.
+Precision trên các gán được đối chiếu là **99,92% (1.224/1.225)**, tính cả FP đã xác minh và loại hai gán trên GT trống ngoài phạm vi chấm. Recall là **96,99% (1.224/1.262)**. Các chỉ số chỉ áp dụng cho phạm vi đối chiếu này, không phải precision toàn auto pool hoặc MRR@5 của model. GT trống không tự tạo nhãn âm; không tính specificity/true-negative rate khi chưa xác nhận đầy đủ nhóm âm.
 
 Biểu đồ tách phần GT khôi phục/bỏ qua và tỷ lệ precision/recall, để mức precision cao không che mất các match bị abstain.
 
@@ -158,10 +161,10 @@ fig.update_layout(barmode="stack", title="Khôi phục match manual theo range",
                   xaxis_title="MSSV", yaxis_title="Số entry có GT", template="plotly_white",
                   legend_title_text="Kết quả", height=420)
 fig.show()
-precision_member = hits / per_member["auto_matches_total"] * 100
+precision_member = hits / (per_member["auto_matches_total"] - per_member["auto_on_blank_gt_not_scored"]) * 100
 recall_member = hits / per_member["manual_matches"] * 100
 fig_metrics = go.Figure()
-for values, label, color in [(precision_member, "Precision đã xác minh", "#168678"),
+for values, label, color in [(precision_member, "Precision trên gán được đối chiếu", "#168678"),
                               (recall_member, "Recall trên GT manual", "#4C72B0")]:
     fig_metrics.add_bar(x=member_order, y=values, name=label, marker_color=color,
                         text=[f"{v:.2f}%" for v in values], textposition="outside",
@@ -224,9 +227,9 @@ Labeling xuất nhãn manual/auto cùng assignments, registries, splits và mani
 
 Kết quả replay ủng hộ việc dùng rule để tạo các match có độ đồng thuận cao với manual trong tập kiểm tra, đồng thời chỉ ra 38 match bị bỏ qua và rủi ro candidate trộn metadata. Chất lượng nhãn auto production cần đánh giá riêng trên phạm vi đó. MRR@5 đo model xếp hạng trên split và được báo cáo ở [chương 6](06_evaluation.md), không suy từ precision/recall của rule.
 
-Tập nhãn của gói model và tập replay rule có checksum/phạm vi riêng. Số GT
-manual và các entry khác nhau giữa hai tập được đối chiếu ở chương 6; không
-ghép thêm GT từ replay vào predictions của lần train đã ghi. Các bảng trong
-chương này giữ nguyên phạm vi replay trên 20 paper manual.
+Tập GT manual dùng để đối chiếu rule trùng tập GT manual của gói model: 1.262
+match trên 20 paper. Dự đoán của rule vẫn được giữ cho mọi entry đã xét; các gán
+trên GT trống được đếm riêng và chỉ kết luận false positive khi có bằng chứng
+target sai. Các kết quả model sử dụng cùng split đã chốt ở [chương 5](05_modeling.md).
 
 Nguồn số liệu: các bảng CSV trong `data/label_audit/`; `provenance.json` lưu checksum và phạm vi nguồn báo cáo. Các bảng và biểu đồ của chương được tính khi biên dịch, không đọc corpus ngoài repo và không gọi API để dựng kết quả.

@@ -4,5 +4,6 @@ book/data/m3/ablation_lgbm/** text eol=lf
 book/data/m3/robustness_eval/** text eol=lf
 book/data/m3/feature_analysis*.json text eol=lf
 book/data/benchmarks/** text eol=lf
+book/data/label_audit/** text eol=lf
 book/data/m2_profiling.json text eol=lf
 book/data/profiling_source_issues.csv text eol=lf

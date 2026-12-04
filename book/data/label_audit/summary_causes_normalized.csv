@@ -1,7 +1,8 @@
-﻿member_id,outcome,group,count
+member_id,outcome,group,count
 24120027,abstained_on_manual_gt,near_title_similarity_below_0_95,1
 24120046,abstained_on_manual_gt,exact_title_author_signal_insufficient,11
 24120046,abstained_on_manual_gt,exact_title_year_gap_over_2,3
+24120046,auto_assigned_on_blank_gt,outside_frozen_manual_gt,2
 24120058,abstained_on_manual_gt,exact_title_author_signal_insufficient,2
 24120058,abstained_on_manual_gt,exact_title_year_gap_over_2,1
 24120058,abstained_on_manual_gt,id_hit_full_author_conflict,2

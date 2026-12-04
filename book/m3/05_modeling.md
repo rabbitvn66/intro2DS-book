@@ -40,6 +40,7 @@ data = mr.load()
 metrics, experiments = data["metrics"], data["experiments"]
 display(mr.table([{"Commit": metrics["commit"], "Seed": metrics["seed"],
     "Paper manual": metrics["inputs"]["manual_publications"]["rows"],
+    "Entry manual có GT": data["summary"]["manual_gt"],
     "Paper auto đăng ký": metrics["inputs"]["auto_publications"]["rows"],
     "Cặp candidate": metrics["inputs"]["pairs"]["rows"],
     "Entry có GT": metrics["inputs"]["labels"]["rows"],

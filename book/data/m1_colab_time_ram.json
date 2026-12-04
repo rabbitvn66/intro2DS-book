@@ -7,25 +7,71 @@
       "member": "24120027",
       "input_count": 5000,
       "wall_seconds": 41400,
-      "rss_peak_bytes": 62914560
+      "rss_peak_bytes": 62914560,
+      "paper_arxiv_id": null,
+      "paper_wall_seconds": null,
+      "discovery_wall_seconds": null,
+      "rss_mean_bytes": null,
+      "disk_peak_bytes": null,
+      "output_bytes": null
     },
     {
       "member": "24120046",
       "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null
+      "wall_seconds": 45285,
+      "rss_peak_bytes": 70862766,
+      "paper_arxiv_id": null,
+      "paper_wall_seconds": null,
+      "discovery_wall_seconds": null,
+      "rss_mean_bytes": null,
+      "disk_peak_bytes": null,
+      "output_bytes": null,
+      "configuration": {
+        "runtime": "Google Colab",
+        "accelerator": "CPU"
+      },
+      "reported_values": {
+        "source": "user_confirmation",
+        "wall_time_hms": "12:34:45",
+        "rss_peak_value": 67.58,
+        "rss_peak_unit": "MiB"
+      }
     },
     {
       "member": "24120058",
       "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null
+      "wall_seconds": 55440,
+      "rss_peak_bytes": 70076334,
+      "paper_arxiv_id": null,
+      "paper_wall_seconds": null,
+      "discovery_wall_seconds": null,
+      "rss_mean_bytes": null,
+      "disk_peak_bytes": null,
+      "output_bytes": null,
+      "configuration": {
+        "runtime": "Google Colab",
+        "accelerator": "CPU"
+      },
+      "reported_values": {
+        "source": "user_confirmation",
+        "wall_time_value": 15.4,
+        "wall_time_unit": "hours",
+        "approximate": true,
+        "rss_peak_value": 66.83,
+        "rss_peak_unit": "MiB"
+      }
     },
     {
       "member": "24120085",
       "input_count": 5000,
       "wall_seconds": null,
-      "rss_peak_bytes": null
+      "rss_peak_bytes": null,
+      "paper_arxiv_id": null,
+      "paper_wall_seconds": null,
+      "discovery_wall_seconds": null,
+      "rss_mean_bytes": null,
+      "disk_peak_bytes": null,
+      "output_bytes": null
     }
   ]
 }

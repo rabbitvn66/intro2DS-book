@@ -27,10 +27,12 @@ Thời gian trung bình/publication bằng wall time chia 5.000 ID, bao gồm ID
 không có TeX hoặc kết thúc với lỗi. Dung lượng đầu ra chỉ tính ba bảng Parquet
 công khai, không cộng bản hierarchy nội bộ hoặc log.
 
-## 9.2. Thời gian và RAM theo range
+## 9.2. Thời gian theo range và trung bình theo bài
 
-Các ô chưa có phép đo được giữ trống. Bảng và hai biểu đồ đọc chung dữ liệu
-Colab; khi điền số liệu của một range, cột tương ứng được cập nhật khi build.
+Wall time và trung bình giây/bài được vẽ trong hai khung với đơn vị riêng.
+Trung bình sử dụng 5.000 ID được giao làm mẫu số; đây không phải độ trễ đo
+riêng của một bài. Các ô chưa có phép đo được giữ trống. Bảng và biểu đồ đọc
+chung dữ liệu Colab và được tính lại khi build.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -44,12 +46,25 @@ for base in [Path.cwd(), *Path.cwd().parents]:
 import colab_benchmarks as cb
 pio.renderers.default = "plotly_mimetype"
 runs = cb.load_runs("m2")
-display(cb.table(runs, "m2"))
-for figure in cb.figures(runs):
+display(cb.table(runs, "m2", section="time"))
+for figure in cb.figures(runs, "m2", section="time"):
     figure.show()
 ```
 
-## 9.3. Cách đọc kết quả
+## 9.3. Bộ nhớ và dung lượng đầu ra
+
+RAM cực đại và dung lượng đầu ra được trình bày riêng vì một chỉ số đo bộ nhớ
+trong lúc thực thi, còn chỉ số kia đo các file Parquet được giữ sau xử lý.
+Dung lượng là tổng ba bảng công khai, bao gồm mọi shard nếu có chia shard.
+
+```{code-cell} python
+:tags: [remove-input]
+display(cb.table(runs, "m2", section="resources"))
+for figure in cb.figures(runs, "m2", section="resources"):
+    figure.show()
+```
+
+## 9.4. Cách đọc kết quả
 
 So sánh giữa các range cần cùng phạm vi công đoạn và chính sách cache. Số version,
 khối lượng source và tài nguyên Colab được cấp có thể khác nhau, nên thời gian

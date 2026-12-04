@@ -13,16 +13,51 @@
     {
       "member": "24120046",
       "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null,
-      "output_bytes": null
+      "wall_seconds": 9568,
+      "rss_peak_bytes": 2974264852,
+      "output_bytes": 510164952,
+      "measurement_scope": "processing_export_merge_validation_checksum",
+      "configuration": {
+        "runtime": "Google Colab",
+        "accelerator": "CPU"
+      },
+      "reported_values": {
+        "source": "user_confirmation",
+        "wall_time_hms": "02:39:28",
+        "rss_peak_value": 2.77,
+        "rss_peak_unit": "GiB"
+      },
+      "stages": {
+        "end_to_end": {
+          "scope": "processing_export_merge",
+          "wall_seconds": 9518,
+          "rss_peak_bytes": 1857573356,
+          "reported_values": {
+            "wall_time_hms": "02:38:38",
+            "rss_peak_value": 1.73,
+            "rss_peak_unit": "GiB"
+          }
+        }
+      }
     },
     {
       "member": "24120058",
       "input_count": 5000,
-      "wall_seconds": null,
-      "rss_peak_bytes": null,
-      "output_bytes": null
+      "wall_seconds": 7884,
+      "rss_peak_bytes": 2899102925,
+      "output_bytes": 503751147,
+      "configuration": {
+        "runtime": "Google Colab",
+        "accelerator": "CPU"
+      },
+      "reported_values": {
+        "source": "user_confirmation",
+        "wall_time_value": 2.19,
+        "wall_time_unit": "hours",
+        "approximate": true,
+        "rss_peak_value": 2.7,
+        "rss_peak_unit": "GiB"
+      }
     },
     {
       "member": "24120085",
